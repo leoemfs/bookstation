@@ -49,7 +49,7 @@ Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA 
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
-- **Comandos de sessão (S1 a S4) e editor v2 (E1 a E7)**, 23/12/2026: propostas em `futuro/SESSOES-E-EDITOR-V2.md`, prévia `previas/editor-v2.html`. **Aguardando aprovação.** O editor depende do PR #6 mesclado.
+- **Editor v2 (E1 a E7)**, 23/12/2026: proposta em `futuro/SESSOES-E-EDITOR-V2.md`, prévia `previas/editor-v2.html`. **Aguardando aprovação.** PR #6 já mesclado (23/12).
 - Gmail só para os apps (dono dos projetos Google Cloud, conta da IA e servidor). Um projeto Google por app.
 - Personalização das barras: barra de baixo que se recolhe ao rolar (opção liga/desliga). A de cima fica fixa.
 
@@ -72,3 +72,4 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - F4: lista de capítulos (filtro, reordenar, duplicar, arquivar, lixeira), página do capítulo, cenas (planejamento), estrutura por marcos, v0.5.0 (19/11/2026).
   Decisão: a cena é planejamento; o texto continua no capítulo (dá para dar texto próprio à cena depois).
 - Editor igual ao do CP Hub no celular: faixa de formatação colada em cima do teclado, com Pronto, v0.5.1 (23/11/2026).
+- Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

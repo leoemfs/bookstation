@@ -1,6 +1,6 @@
 # Propostas: comandos de sessão e editor v2 (23/12/2026)
 
-> Situação: **aguardando aprovação do Leonardo**. Nada construído.
+> Situação: **comandos (parte A) feitos** em 23/12/2026. **Editor v2 (parte B) aguardando aprovação.**
 > Ideias vistas no CP Hub (só leitura) e **copiadas/adaptadas** para cá. Os dois projetos continuam independentes.
 
 ## A. Comandos de sessão (`.claude/commands/`, não mexem no app) · P
@@ -17,7 +17,7 @@
 - S4 arquiva só a sessão atual, nunca outra.
 
 ## B. Editor v2 (prévia: `docs/previas/editor-v2.html`)
-Base: PR #6 (v0.5.1, faixa colada no teclado), que precisa ser mesclado antes.
+Base: PR #6 (v0.5.1, faixa colada no teclado), mesclado em 23/12/2026.
 
 | # | Item | Origem | Tam. |
 |---|---|---|---|
