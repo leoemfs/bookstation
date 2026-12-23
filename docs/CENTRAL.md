@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor com faixa no teclado (v0.5.1, 23/11). Próxima da fila: **F5** (fichas, relações, comandos / e "aparece em").
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12). Próxima da fila: **F5** (fichas, relações, comandos / e "aparece em").
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -49,7 +49,7 @@ Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA 
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
-- **Editor v2 (E1 a E7)**, 23/12/2026: proposta em `futuro/SESSOES-E-EDITOR-V2.md`, prévia `previas/editor-v2.html`. **Aguardando aprovação.** PR #6 já mesclado (23/12).
+- **Nota do autor (E7 do editor v2)**: bloco que não sai no leitor, na contagem nem no Copiar para IA. Ficou para depois (`futuro/SESSOES-E-EDITOR-V2.md`).
 - Gmail só para os apps (dono dos projetos Google Cloud, conta da IA e servidor). Um projeto Google por app.
 - Personalização das barras: barra de baixo que se recolhe ao rolar (opção liga/desliga). A de cima fica fixa.
 
@@ -72,4 +72,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - F4: lista de capítulos (filtro, reordenar, duplicar, arquivar, lixeira), página do capítulo, cenas (planejamento), estrutura por marcos, v0.5.0 (19/11/2026).
   Decisão: a cena é planejamento; o texto continua no capítulo (dá para dar texto próprio à cena depois).
 - Editor igual ao do CP Hub no celular: faixa de formatação colada em cima do teclado, com Pronto, v0.5.1 (23/11/2026).
+- Editor v2 (E1 a E6), v0.6.0 (23/12/2026): barra em uma linha, Estilo e Aa compactos, checklist, subir/descer parágrafo, travessão, menu ⋮ no topo, buscar e trocar.
+  Decisões: "Trocar todos" só muda o que for igual ao digitado (maiúsculas e acentos), para trocar "Ana" sem estragar "semana". Lista numerada e Limpar formatação ficaram no fim da barra; "Pronto" só aparece no celular; o ⋮ só existe nos capítulos.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

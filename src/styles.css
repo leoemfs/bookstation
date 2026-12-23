@@ -45,7 +45,14 @@ svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-widt
 
 /* conteúdo */
 main.scroll { max-width: var(--max); margin: 0 auto; padding: calc(var(--top-h) + 14px) max(16px, env(safe-area-inset-right, 0px)) calc(120px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-main.scroll.com-busca { padding-top: calc(var(--top-h) + 72px); }
+.busca.trocar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding-left: max(14px, calc((100vw - var(--max)) / 2 + 16px)); padding-right: max(14px, calc((100vw - var(--max)) / 2 + 16px)); }
+.busca.trocar input { min-height: 44px; font-size: 16px; }
+.busca-btn { min-height: 44px; border: 0; border-radius: 12px; padding: 0 12px; background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+.busca-btn:disabled { opacity: .45; }
+.busca-res { grid-column: 1 / -1; display: flex; align-items: center; height: 36px; }
+.busca-res output { flex: 1; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.busca-res .ib { height: 36px; }
+main.scroll.com-busca { padding-top: calc(var(--top-h) + 172px); }
 .h { font-family: var(--f-book); font-size: 25px; font-weight: 600; margin: 4px 2px 12px; text-wrap: balance; }
 .sub { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: -4px 2px 14px; }
 .lbl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 22px 2px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -166,17 +173,28 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
 .salvo i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .salvo.ing i { background: var(--accent); }
 main.escrever { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
-.ed-barra { font-family: var(--f-ui); color: var(--text); font-size: 15px; line-height: 1.2; position: sticky; top: calc(var(--top-h) + 8px); z-index: 5; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin: 0 -6px 14px; box-shadow: 0 6px 18px rgb(0 0 0 / .18); }
-.ed-linha { display: flex; align-items: center; gap: 4px; }
-.ed-tipo { color: var(--text); font-family: var(--f-ui); flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; font-size: 14px; }
-.ed-btn { width: 40px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: none; border: 0; color: var(--text); font-size: 16px; font-weight: 700; flex: none; }
+.ed-barra { font-family: var(--f-ui); color: var(--text); line-height: 1.2; position: sticky; top: calc(var(--top-h) + 8px); z-index: 5; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 4px 6px; display: flex; align-items: center; margin: 0 -6px 14px; box-shadow: 0 6px 18px rgb(0 0 0 / .18); }
+/* Uma linha que rola para o lado; a beirada some aos poucos para mostrar que tem mais. */
+.ed-linha { flex: 1; min-width: 0; display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; padding-right: 24px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+.ed-linha::-webkit-scrollbar { display: none; }
+.ed-btn { flex: none; min-width: 42px; height: 44px; padding: 0 9px; border-radius: 10px; display: grid; place-items: center; background: none; border: 0; color: var(--text); font-size: 16px; }
 .ed-btn.on { background: var(--accent-soft); color: var(--accent); }
-.ed-btn:disabled { opacity: .3; }
-.ed-btn i, .ed-btn s, .ed-btn u { font-weight: 600; }
-.ed-hl { background: #6b5517; color: #fff; border-radius: 6px; padding: 1px 7px; }
-.ed-txt { font-size: 15px; font-weight: 600; }
-.ed-mais { width: auto; padding: 0 10px; margin-left: auto; color: var(--muted); }
-.act.on { border-color: var(--accent-line); }
+.ed-btn:disabled { opacity: .35; }
+.ed-btn:focus-visible { outline-offset: -2px; }
+.ed-hl { background: #6b5517; color: #fff; border-radius: 4px; padding: 1px 6px; }
+.ed-larga { font-size: 14px; font-weight: 600; white-space: nowrap; }
+/* menu pequeno (Estilo, Aa e o ⋮ do topo) */
+.pop { position: absolute; z-index: 5; background: var(--raised); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 6px; box-shadow: 0 12px 30px rgb(0 0 0 / .45); font: 15px/1.3 var(--f-ui); }
+.pop-item { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 42px; padding: 9px 12px; background: none; border: 0; border-radius: 10px; text-align: left; }
+.pop-item:hover, .pop-item.on { background: var(--accent-soft); }
+.pop-item:disabled { opacity: .4; }
+.pop-linha { display: flex; gap: 6px; padding: 4px; }
+.pop-linha button { flex: 1; min-height: 44px; background: none; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
+.pop-linha button.on { color: var(--accent); border-color: var(--accent); }
+.pop-linha button:disabled { opacity: .4; }
+.ed-pop { top: calc(100% + 6px); left: 8px; width: 250px; }
+.menu-topo { position: relative; flex: none; }
+.menu-topo .pop { top: calc(100% + 8px); right: 0; width: 230px; }
 .pagina { --pg: #efe3c4; --ink: #3a2f1c; background: var(--pg); color: var(--ink); border-radius: 16px; padding: 22px 20px 30px; font-family: var(--f-book); font-size: 17px; line-height: 1.7; }
 .cap-num { font: 600 11px/1 var(--f-ui); letter-spacing: .16em; text-transform: uppercase; opacity: .55; text-align: center; margin-bottom: 8px; }
 .cap-titulo { width: 100%; background: none; border: 0; outline: none; text-align: center; font: 600 22px/1.3 var(--f-book); color: var(--ink); margin-bottom: 14px; padding: 0; }
@@ -188,6 +206,13 @@ main.escrever { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); 
 .ed-texto h1 { font-size: 1.45em; } .ed-texto h2 { font-size: 1.25em; } .ed-texto h3 { font-size: 1.1em; }
 .ed-texto blockquote { margin: 0 0 .8em; padding-left: 14px; border-left: 3px solid currentColor; opacity: .85; font-style: italic; }
 .ed-texto ul, .ed-texto ol { padding-left: 1.4em; margin: 0 0 .8em; }
+.ed-texto ul[data-type='taskList'] { list-style: none; padding-left: 0; }
+.ed-texto ul[data-type='taskList'] li { display: flex; gap: 10px; align-items: flex-start; }
+.ed-texto ul[data-type='taskList'] li > label { flex: none; height: 1.7em; display: flex; align-items: center; }
+.ed-texto ul[data-type='taskList'] li > label input { width: 18px; height: 18px; margin: 0; accent-color: #a86b12; color-scheme: light; }
+.pagina.pg-preta .ed-texto li > label input { color-scheme: dark; }
+.ed-texto ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
+.ed-texto ul[data-type='taskList'] li p { margin-bottom: .3em; }
 .ed-texto hr { border: 0; text-align: center; margin: 1.2em 0; } .ed-texto hr::after { content: '⁂'; opacity: .6; }
 .ed-texto hr.ProseMirror-selectednode { outline: 2px solid #a86b12; border-radius: 6px; }
 .ed-texto mark { background: #f5d76e; color: #2a2108; padding: 0 2px; border-radius: 2px; }
@@ -206,16 +231,6 @@ main.escrever { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); 
 .achado { background: rgb(245 215 110 / .55); border-radius: 2px; }
 .achado.atual { background: #f59e0b; color: #1a1204; }
 .busca .ib:disabled { opacity: .35; }
-.seg.grande { gap: 6px; }
-.seg.grande button { flex: 1; padding: 11px 6px; font-size: 14px; border: 1px solid var(--border); background: var(--surface); }
-.seg.grande button.on { border-color: var(--accent-line); }
-.seg.grande button:disabled { opacity: .4; }
-.cores { display: flex; gap: 8px; }
-.cores button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 4px; font-size: 12.5px; color: var(--muted); }
-.cores button.on { border-color: var(--accent); color: var(--accent); }
-.cores i { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border-strong); }
-.acts.quatro { grid-template-columns: repeat(4, 1fr); }
-.acts.quatro .act { font-size: 11px; padding: 10px 4px; }
 .versoes { display: flex; flex-direction: column; }
 .ver { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 4px; border-top: 1px solid var(--border); font-size: 14px; }
 .ver:first-child { border-top: 0; }
@@ -231,7 +246,7 @@ body.modo-foco main.scroll { padding-top: calc(16px + env(safe-area-inset-top, 0
 body.modo-foco .pagina { min-height: calc(100vh - 40px); }
 .foco-sair { position: fixed; z-index: 30; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); background: rgb(0 0 0 / .5); color: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font-size: 12.5px; backdrop-filter: blur(6px); }
 .foco-conta { position: fixed; z-index: 30; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); background: var(--bg); padding: 4px 10px; border-radius: 999px; opacity: .85; }
-.escrever.com-busca .ed-barra { top: calc(var(--top-h) + 66px); }
+.escrever.com-busca .ed-barra { top: calc(var(--top-h) + 165px); }
 
 /* ---------- teclado do celular (copiado do CP Hub, E42) ----------
  * Digitando: a barra de baixo e o + somem. No celular, a barra de formatação só aparece editando,
@@ -243,15 +258,11 @@ body.kb-open .tabbar { display: none !important; }
   .ed.editing .ed-barra {
     position: fixed; left: 0; right: 0; top: auto; bottom: var(--kb, 0px); z-index: 40;
     margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none;
-    padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px));
-    flex-direction: row; gap: 4px; overflow-x: auto; scrollbar-width: none; background: var(--surface);
+    padding: 4px max(6px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
   }
-  .ed.editing .ed-barra::-webkit-scrollbar { display: none; }
-  .ed.editing .ed-linha { display: contents; }
-  .ed.editing .ed-barra > * , .ed.editing .ed-linha > * { flex: none; }
-  .ed.editing .ed-tipo { flex: none; width: 128px; }
-  .ed.editing .ed-mais { margin-left: 0; }
-  .ed.editing .ed-pronto { display: grid !important; position: sticky; right: 0; margin-left: auto; width: auto; padding: 0 12px; background: var(--surface); color: var(--accent); box-shadow: -10px 0 12px var(--surface); }
+  .ed.editing .ed-pronto { display: grid !important; color: var(--accent); border-left: 1px solid var(--border); border-radius: 0 10px 10px 0; }
+  /* O menu abre para cima, sem passar da área visível acima do teclado. */
+  .ed.editing .ed-pop { top: auto; bottom: calc(100% + 6px); max-height: calc(100dvh - var(--kb, 0px) - var(--top-h) - 72px); overflow-y: auto; }
   /* Espaço no fim do texto para a faixa não cobrir a última linha. */
   .ed.editing .ed-texto { padding-bottom: 64px; }
 }

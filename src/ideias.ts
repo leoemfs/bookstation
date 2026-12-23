@@ -59,6 +59,10 @@ export function textoDoc(doc: Doc | null): string {
       (b.content ?? []).forEach((item, i) => { const buf: string[] = []; andar(item, buf); blocos.push(`${b.type === 'orderedList' ? `${i + 1}.` : '•'} ${buf.join('')}`); });
       continue;
     }
+    if (b.type === 'taskList') {
+      for (const item of b.content ?? []) { const buf: string[] = []; andar(item, buf); blocos.push(`${item.attrs?.checked ? '☑' : '☐'} ${buf.join('')}`); }
+      continue;
+    }
     const buf: string[] = [];
     andar(b, buf);
     blocos.push(buf.join(''));
