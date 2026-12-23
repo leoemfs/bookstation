@@ -1,6 +1,6 @@
 # Propostas: comandos de sessão e editor v2 (23/12/2026)
 
-> Situação: **comandos (parte A) feitos** em 23/12/2026. **Editor v2 (parte B) aguardando aprovação.**
+> Situação: **comandos (parte A) feitos** em 23/12/2026. **Editor v2 (parte B): prévia aprovada e E1 a E6 feitos** (v0.6.0, 23/12/2026). Falta só o E7 (nota do autor).
 > Ideias vistas no CP Hub (só leitura) e **copiadas/adaptadas** para cá. Os dois projetos continuam independentes.
 
 ## A. Comandos de sessão (`.claude/commands/`, não mexem no app) · P

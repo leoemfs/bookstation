@@ -5,7 +5,8 @@ import { contar, numero, salvarTexto } from '../capitulos.ts';
 import { chaveBusca, EditorTexto } from '../Editor.tsx';
 import { ativo } from '../editorAtivo.ts';
 import { novoId, quando } from '../livros.ts';
-import { useApp } from '../store.tsx';
+import { ir as irPara, useApp } from '../store.tsx';
+import { trocarTodos } from '../textoEditor.ts';
 import { Topo } from '../Topo.tsx';
 import { antesDeRestaurar, doCapitulo, guardarComNome, registrarAuto, textoDe, type Versao } from '../versoes.ts';
 import { avisar, Icon, Sheet } from '../ui.tsx';
@@ -15,15 +16,16 @@ const ATALHOS: [string, string][] = [
   ['Itálico', 'Ctrl I'],
   ['Sublinhado', 'Ctrl U'],
   ['Tachado', 'Ctrl Shift S'],
+  ['Checklist', 'Ctrl Shift 9'],
   ['Desfazer / refazer', 'Ctrl Z / Ctrl Y'],
   ['Título 1, 2, 3', 'Ctrl Alt 1, 2, 3'],
   ['Parágrafo normal', 'Ctrl Alt 0'],
-  ['Buscar no texto', 'Ctrl F'],
+  ['Buscar e trocar', 'Ctrl F'],
   ['Histórico', 'Ctrl H'],
   ['Sem distrações', 'Ctrl Shift F (Esc sai)'],
 ];
 
-type Folha = null | 'historico' | 'atalhos' | { ver: Versao } | 'nomear';
+type Folha = null | 'historico' | 'atalhos' | { ver: Versao } | 'nomear' | 'nomear-menu';
 
 /** Tela de escrever um capítulo. */
 export function Escrever({ livroId, capId }: { livroId: string; capId: string }) {
@@ -34,6 +36,10 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
   const [conta, setConta] = useState(() => ({ palavras: cap?.palavras ?? 0, caracteres: cap?.caracteres ?? 0 }));
   const [buscando, setBuscando] = useState(false);
   const [termo, setTermo] = useState('');
+  const [por, setPor] = useState('');
+  const [trocados, setTrocados] = useState<number | null>(null);
+  const [menu, setMenu] = useState(false);
+  const areaMenu = useRef<HTMLDivElement>(null);
   const [achados, setAchados] = useState({ n: 0, atual: 0 });
   const [foco, setFoco] = useState(false);
   const [folha, setFolha] = useState<Folha>(null);
@@ -52,6 +58,19 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
     document.body.classList.toggle('modo-foco', foco);
     return () => document.body.classList.remove('modo-foco');
   }, [foco]);
+
+  // O menu ⋮ fecha ao tocar fora ou com Esc.
+  useEffect(() => {
+    if (!menu) return;
+    const fora = (ev: PointerEvent) => { if (!areaMenu.current?.contains(ev.target as Node)) setMenu(false); };
+    const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setMenu(false); };
+    document.addEventListener('pointerdown', fora);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', fora);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [menu]);
 
   // Atalhos do computador.
   useEffect(() => {
@@ -87,10 +106,12 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
   };
   const setAparencia = (a: Partial<Aparencia>) => mudar((d) => ({ ...d, livros: d.livros.map((l) => (l.id === livroId ? { ...l, aparencia: { ...l.aparencia, ...a } } : l)) }));
 
-  function buscar(t: string, atual = 0) {
+  // Com o "Trocar por" preenchido, só destaca o que for igual ao digitado (maiúsculas e acentos): o que está destacado é o que muda.
+  function buscar(t: string, atual = 0, troca = por) {
     const e = ativo.editor;
     if (!e) return;
-    e.view.dispatch(e.state.tr.setMeta(chaveBusca, { termo: t, atual }));
+    setTrocados(null);
+    e.view.dispatch(e.state.tr.setMeta(chaveBusca, { termo: t, atual, exato: troca !== '' }));
     const s = chaveBusca.getState(e.state);
     setAchados({ n: s?.achados.length ?? 0, atual: s?.atual ?? 0 });
     const a = s?.achados[s.atual];
@@ -110,6 +131,15 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
     if (e) e.view.dispatch(e.state.tr.setMeta(chaveBusca, { termo: '', atual: 0 }));
     setAchados({ n: 0, atual: 0 });
   }
+  function trocar() {
+    const e = ativo.editor;
+    if (!e || !por) return;
+    const n = chaveBusca.getState(e.state)?.achados ?? [];
+    if (!n.length) return;
+    e.view.dispatch(trocarTodos(e.state.tr, n, por));
+    setAchados({ n: 0, atual: 0 });
+    setTrocados(n.length);
+  }
   const ir = (d: number) => achados.n && buscar(termo, (achados.atual + d + achados.n) % achados.n);
 
   function restaurar(v: Versao) {
@@ -121,6 +151,17 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
     avisar('Versão restaurada. O texto de antes ficou guardado no histórico.');
   }
 
+  const opcoes: [string, () => void, boolean?][] = [
+    ['Buscar e trocar', abrirBusca],
+    ['Histórico de versões', () => setFolha('historico')],
+    ['Guardar versão com nome', () => { setNome(''); setFolha('nomear-menu'); }, !cap.conteudo],
+    ['Sem distrações', () => setFoco(true)],
+    ['Copiar para IA', () => irPara({ tela: 'ia', id: livroId, alvo: `cap.${cap.id}` })],
+    ['Atalhos do computador', () => setFolha('atalhos')],
+  ];
+  const resultado = trocados !== null ? `${trocados} ${trocados === 1 ? 'trocado' : 'trocados'}. Dá para desfazer.`
+    : !termo.trim() ? '' : achados.n ? `${achados.atual + 1} de ${achados.n}` : por ? 'Nenhum igual ao digitado' : 'Nenhum encontrado';
+
   return (
     <>
       <Topo
@@ -129,18 +170,32 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
         direita={
           <>
             <span className={`salvo${salvando ? ' ing' : ''}`} role="status"><i />{salvando ? 'Salvando…' : 'Salvo'}</span>
-            <button className="ib" aria-label="Buscar no capítulo" onClick={() => (buscando ? fecharBusca() : abrirBusca())}><Icon n={buscando ? 'fechar' : 'busca'} /></button>
+            <div className="menu-topo" ref={areaMenu}>
+              <button className="ib" aria-label="Mais opções" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon n="opcoes" /></button>
+              {menu && (
+                <div className="pop" role="group" aria-label="Mais opções">
+                  {opcoes.map(([l, fn, off]) => <button type="button" key={l} className="pop-item" disabled={off} onClick={() => { setMenu(false); fn(); }}>{l}</button>)}
+                </div>
+              )}
+            </div>
           </>
         }
       />
       {buscando && (
-        <div className="busca">
-          <input ref={campoBusca} value={termo} placeholder="Buscar no capítulo" aria-label="Buscar no capítulo"
+        <div className="busca trocar">
+          <input ref={campoBusca} value={termo} placeholder="Buscar" aria-label="Buscar no capítulo"
             onChange={(ev) => { setTermo(ev.target.value); buscar(ev.target.value); }}
             onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); ir(ev.shiftKey ? -1 : 1); } if (ev.key === 'Escape') fecharBusca(); }} />
-          <span className="meta" style={{ minWidth: 58, textAlign: 'center' }}>{termo.trim() ? (achados.n ? `${achados.atual + 1} de ${achados.n}` : 'nenhum') : ''}</span>
-          <button className="ib" aria-label="Achado anterior" disabled={!achados.n} onClick={() => ir(-1)}><span style={{ fontSize: 16 }}>↑</span></button>
-          <button className="ib" aria-label="Próximo achado" disabled={!achados.n} onClick={() => ir(1)}><span style={{ fontSize: 16 }}>↓</span></button>
+          <button type="button" className="busca-btn" onClick={fecharBusca}>Fechar</button>
+          <input value={por} placeholder="Trocar por" aria-label="Trocar por"
+            onChange={(ev) => { setPor(ev.target.value); buscar(termo, 0, ev.target.value); }}
+            onKeyDown={(ev) => { if (ev.key === 'Escape') fecharBusca(); }} />
+          <button type="button" className="busca-btn" disabled={!por || !achados.n} onClick={trocar}>Trocar todos</button>
+          <div className="busca-res">
+            <output>{resultado}</output>
+            <button className="ib" aria-label="Achado anterior" disabled={!achados.n} onClick={() => ir(-1)}><span style={{ fontSize: 16 }}>↑</span></button>
+            <button className="ib" aria-label="Próximo achado" disabled={!achados.n} onClick={() => ir(1)}><span style={{ fontSize: 16 }}>↓</span></button>
+          </div>
         </div>
       )}
       <main className={`scroll escrever${buscando ? ' com-busca' : ''}`}>
@@ -158,7 +213,6 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
             doc={cap.conteudo}
             aparencia={ap}
             onAparencia={setAparencia}
-            acoes={{ buscar: abrirBusca, historico: () => setFolha('historico'), foco: () => setFoco(true), atalhos: () => setFolha('atalhos') }}
             onDigitando={(t) => { setSalvando(true); setConta(contar(t)); }}
             onChange={(doc, texto) => { salvar((d) => ({ ...d, capitulos: salvarTexto(d.capitulos, cap.id, doc, texto, Date.now()) })); setSalvando(false); }}
           />
@@ -188,8 +242,8 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
           <button className="btn ghost full" style={{ marginTop: 12 }} disabled={!cap.conteudo} onClick={() => { setNome(''); setFolha('nomear'); }}>Guardar esta versão com nome</button>
         </Sheet>
       )}
-      {folha === 'nomear' && (
-        <Sheet titulo="Guardar versão" onClose={() => setFolha('historico')}>
+      {(folha === 'nomear' || folha === 'nomear-menu') && (
+        <Sheet titulo="Guardar versão" onClose={() => setFolha(folha === 'nomear' ? 'historico' : null)}>
           <div className="field"><label htmlFor="nv">Nome da versão</label><input id="nv" className="inp" autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Antes da revisão" /></div>
           <button className="btn full" onClick={() => { mudar((d) => ({ ...d, versoes: guardarComNome(d.versoes, d.capitulos.find((c) => c.id === cap.id)!, nome, Date.now(), novoId()) })); setFolha('historico'); avisar('Versão guardada'); }}>Guardar</button>
         </Sheet>

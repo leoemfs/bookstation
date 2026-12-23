@@ -61,7 +61,6 @@ export function RascunhoTela({ livroId, rascId }: { livroId: string; rascId: str
             doc={r.conteudo}
             aparencia={livro.aparencia}
             onAparencia={(a) => mudar((d) => ({ ...d, livros: d.livros.map((l) => (l.id === livroId ? { ...l, aparencia: { ...l.aparencia, ...a } } : l)) }))}
-            acoes={{}}
             onDigitando={(t) => { setSalvando(true); setPalavras(contar(t).palavras); }}
             onChange={(doc, texto) => { muda({ conteudo: doc, palavras: contar(texto).palavras }); setSalvando(false); }}
           />
