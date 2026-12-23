@@ -9,6 +9,7 @@
 | 18/11/2026 | P5: fichas | https://claude.ai/artifact/UDfj9Yo4psMvAvL6gx52qj | `docs/previas/fichas.html` | **aprovada** (18/11) |
 | 18/11/2026 | P6: leitor do livro | https://claude.ai/artifact/TxusD6ABSfWRdgtYYPYix6 | `docs/previas/leitor.html` | **aprovada** (18/11) |
 | 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11) |
+| 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | aguardando aprovação |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.

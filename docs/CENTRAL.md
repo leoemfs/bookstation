@@ -49,6 +49,7 @@ Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA 
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
+- **Comandos de sessão (S1 a S4) e editor v2 (E1 a E7)**, 23/12/2026: propostas em `futuro/SESSOES-E-EDITOR-V2.md`, prévia `previas/editor-v2.html`. **Aguardando aprovação.** O editor depende do PR #6 mesclado.
 - Gmail só para os apps (dono dos projetos Google Cloud, conta da IA e servidor). Um projeto Google por app.
 - Personalização das barras: barra de baixo que se recolhe ao rolar (opção liga/desliga). A de cima fica fixa.
 

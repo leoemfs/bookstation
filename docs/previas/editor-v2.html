@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BookStation Editor v2</title>
+<meta name="claude:search" content="Prévia clicável do editor de capítulos do BookStation, versão 2. Um celular de exemplo com texto editável, barra de formatação em uma linha colada no teclado, menu Estilo, aparência da página e menu de três pontos com buscar e substituir. Visual escuro com dourado; protótipo de tela, mockup de editor de livros.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=Caveat:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#08080a;--surface:#121214;--raised:#1c1c1f;--border:#2a2a2f;--text:#f4f2ee;--muted:#a3a0a8;--accent:#e0a84a;--soft:rgb(224 168 74/.14);--ui:"Inter",system-ui,sans-serif;--book:"Literata",Georgia,serif;--hand:"Caveat","Segoe Print",cursive}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#000;color:var(--text);font:16px/1.55 var(--ui);overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1000px;margin:auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:40px;align-items:start}
+h1{font:600 34px/1.05 var(--book);margin:12px 0 14px}h2{font-size:17px;margin:24px 0 6px}
+aside p,aside li{color:#cbc8cf;max-width:62ch}aside ul{padding-left:20px;margin:0}aside li{margin:7px 0}aside b{color:var(--text)}
+.phone{height:780px;background:var(--bg);border:1px solid var(--border);border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:4px;padding:8px;border-bottom:1px solid var(--border);flex:none}
+.top .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .t span{color:var(--muted)}
+.salvo{font-size:13px;color:#4ade80}.ib{width:44px;height:44px;border-radius:12px;font-size:22px}.ib:hover,.tb:hover{background:var(--raised)}.back{color:var(--accent)}
+.busca{padding:8px 12px;background:var(--raised);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;flex:none}
+.busca input{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px 12px;min-height:44px}
+.busca button{background:var(--soft);color:var(--accent);border-radius:12px;padding:0 12px;font-size:14px}.busca output{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.scroll{flex:1;overflow-y:auto;padding:12px;min-height:0}
+.pg{border-radius:14px;padding:22px 20px;font-family:var(--book);font-size:17px;line-height:1.7;min-height:100%;background:#efe3c4;color:#3a2f1c}
+.pg.branca{background:#fbfaf7;color:#22201c}.pg.preta{background:#111113;color:#e8e4dc}.pg.simples{font-family:var(--ui)}
+.pg small{font:600 13px var(--ui);opacity:.65}.pg h3{font-size:23px;line-height:1.2;margin:2px 0 14px}
+#tx{outline:none}#tx p{margin:0 0 12px}#tx .h1{font-size:1.5em;font-weight:700;line-height:1.25}#tx .h2{font-size:1.28em;font-weight:700}#tx .h3{font-size:1.1em;font-weight:700}
+#tx .quote{border-left:3px solid;padding-left:14px;font-style:italic}#tx .hand{font-family:var(--hand);font-size:1.35em;line-height:1.3;padding-left:14px;border-left:3px solid}
+#tx .ul,#tx .task{padding-left:24px;position:relative}#tx .ul::before,#tx .task::before{content:"•";position:absolute;left:6px}#tx .task::before{content:"☐";left:0}
+#tx .rec{text-indent:1.6em}#tx .sep{text-align:center}
+#tx .nota{font:14px/1.5 var(--ui);background:rgb(120 80 200/.14);border:1px dashed rgb(120 80 200/.6);border-radius:10px;padding:8px 12px}#tx .nota::before{content:"Nota do autor (não sai no livro)";display:block;font-weight:600;font-size:13px}
+#tx mark{background:#e9b949;color:#1a1204;border-radius:3px}
+.foot{flex:none;padding:8px 16px 22px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.dock{flex:none;position:relative;background:var(--surface);border-top:1px solid var(--border)}
+.bar{display:flex;align-items:center;padding:4px 6px}
+.line{flex:1;display:flex;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 90%,transparent);mask:linear-gradient(90deg,#000 90%,transparent);padding-right:22px}
+.line::-webkit-scrollbar{display:none}
+.tb{flex:none;min-width:42px;height:44px;border-radius:10px;padding:0 9px;font-size:16px}.tb.on{background:var(--soft);color:var(--accent)}.tb.w{font-size:14px;font-weight:600}
+.tb i{font-family:var(--book)}.hl{background:#6b5517;padding:1px 6px;border-radius:4px}.div{width:1px;height:24px;background:var(--border);margin:0 4px;flex:none}.ok{color:var(--accent);font-weight:600;font-size:14px;height:44px;padding:0 8px}
+.pop{position:absolute;z-index:5;background:var(--raised);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:0 12px 30px rgb(0 0 0/.55)}
+.dock .pop{bottom:calc(100% + 6px);left:8px;width:250px}.top-pop{top:58px;right:8px;width:230px}
+.pop>button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:9px 12px;border-radius:10px;min-height:42px}.pop>button:hover,.pop>button.on{background:var(--soft)}
+.pop .r{display:flex;gap:6px;padding:4px}.pop .r button{flex:1;border:1px solid var(--border);border-radius:10px;min-height:44px;font-size:14px}.pop .r button.on{color:var(--accent);border-color:var(--accent)}
+.kb{background:#202024;padding:8px 4px 18px;display:grid;gap:8px}.kb div{display:flex;gap:5px;justify-content:center}.kb button{flex:1;max-width:36px;height:42px;background:#38383e;border-radius:7px;font-size:18px;padding:0}.kb .g{max-width:none;flex:5}.kb .m{max-width:none;flex:1.6;font-size:14px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:20px}.phone{width:100%;max-width:400px;margin:auto;height:min(780px,92vh);min-height:600px}}
+</style></head><body>
+<main>
+<section class="phone" aria-label="Celular de exemplo">
+  <div class="top"><button class="ib back" aria-label="Voltar (sem ação na prévia)">‹</button><div class="t"><span>Capítulos / </span><b>Cap. 7</b></div><span class="salvo" id="sv" role="status">Salvo</span><button class="ib" id="dots" aria-label="Mais opções" aria-expanded="false">⋮</button></div>
+  <div class="pop top-pop" id="menu" hidden></div>
+  <div class="busca" id="busca" hidden><input id="de" aria-label="Buscar" placeholder="Buscar"><button id="fx">Fechar</button><input id="por" aria-label="Trocar por" placeholder="Trocar por"><button id="tr">Trocar todos</button><output id="res"></output></div>
+  <div class="scroll"><div class="pg" id="pg"><small>Capítulo 7</small><h3>A carta na maré baixa</h3>
+    <div id="tx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do capítulo" spellcheck="false"><p class="rec">Helena desceu os degraus do cais antes do sol. A maré tinha levado os barcos para longe e deixado, na areia, uma garrafa verde.</p><p>— Você também ouviu o sino? — perguntou Tomás.</p><p>Ela não respondeu. Quebrou o lacre com a unha e leu:</p><p class="hand">Não confie no faroleiro. Volte antes da lua nova.</p><p class="nota">Conferir: a lua nova cai no capítulo 9?</p><p>Tomás olhou para o farol. A luz estava apagada.</p></div></div></div>
+  <div class="foot" id="foot"><span id="ct"></span><span>Toque no texto para editar</span></div>
+  <div class="dock" id="dock"><div class="pop" id="pop" hidden></div>
+    <div class="bar" role="toolbar" aria-label="Formatação"><div class="line" id="line"></div><button class="tb" id="un" aria-label="Desfazer">↶</button><span class="div"></span><button class="ok" id="ok">Pronto</button></div>
+    <div class="kb" id="kb" aria-label="Teclado de exemplo"></div></div>
+</section>
+<aside><h1>Editor de capítulos, versão 2</h1>
+<p>Mexa no celular ao lado: escreva, selecione um trecho e use a barra. O texto é um exemplo.</p>
+<h2>Vem do Central Pessoal</h2><ul>
+<li><b>Uma linha só</b>, que rola para o lado. <b>Desfazer</b> e <b>Pronto</b> ficam sempre à mostra.</li>
+<li><b>Estilo</b> abre um menu pequeno colado na barra, sem fechar o teclado.</li>
+<li><b>Checklist</b> e <b>subir ou descer o parágrafo</b> (setas, no fim da linha).</li>
+<li><b>Buscar</b>, histórico e modo foco saem da barra e vão para o <b>⋮</b> do topo.</li></ul>
+<h2>Feito para livros</h2><ul>
+<li><b>Travessão</b> para diálogos, com um toque.</li>
+<li><b>Nota do autor</b>: lembrete no meio do texto que não sai na leitura nem na cópia para IA.</li>
+<li><b>Trocar todos</b>: muda um nome no capítulo inteiro (no ⋮, em Buscar e trocar).</li></ul>
+<h2>Continua igual</h2><ul><li>Aparência por livro (<b>Aa</b>), bloco manuscrito, recuo, separador, contador e salvar sozinho.</li><li>No computador, a mesma linha fica presa no topo da página.</li></ul></aside>
+</main>
+<script>{
+const $=i=>document.getElementById(i),tx=$('tx'),pg=$('pg'),pop=$('pop'),menu=$('menu');
+if(matchMedia('(pointer:coarse)').matches)tx.inputMode='none';
+let hist=[tx.innerHTML],fut=[],range=null,open='',tm;
+const TIPOS=[['','Parágrafo'],['h1','Título 1'],['h2','Título 2'],['h3','Título 3'],['quote','Citação'],['ul','Lista'],['task','Checklist'],['hand','Manuscrito'],['nota','Nota do autor']];
+const T=[['estilo','Estilo ▾','Estilo','w'],['aa','Aa','Aparência','w'],['bold','<b>N</b>','Negrito'],['italic','<i>I</i>','Itálico'],['hl','<span class="hl">A</span>','Destaque'],['trav','—','Travessão'],['underline','<u>S</u>','Sublinhado'],['ul','•≡','Lista'],['task','☐','Checklist'],['rec','⇥','Recuo'],['hand','✎','Manuscrito'],['nota','Nota','Nota do autor','w'],['sep','⁂','Separador'],['up','↑','Subir o parágrafo'],['down','↓','Descer o parágrafo'],['strikeThrough','<s>T</s>','Tachado'],['redo','↷','Refazer']];
+$('line').innerHTML=T.map(t=>`<button class="tb ${t[3]||''}" data-a="${t[0]}" aria-label="${t[2]}" title="${t[2]}">${t[1]}</button>`).join('');
+$('kb').innerHTML=['qwertyuiop','asdfghjklç','zxcvbnm'].map((r,i)=>`<div>${[...r].map(k=>`<button data-k="${k}">${k}</button>`).join('')}${i==2?'<button class="m" data-k="del" aria-label="Apagar">⌫</button>':''}</div>`).join('')+'<div><button class="m" data-k=",">,</button><button class="g" data-k=" " aria-label="Espaço">espaço</button><button class="m" data-k=".">.</button><button class="m" data-k="ent" aria-label="Nova linha">↵</button></div>';
+const save=()=>{const s=getSelection();if(s.rangeCount&&tx.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()};
+const back=()=>{tx.focus({preventScroll:true});if(range&&tx.contains(range.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(range)}else fim(tx.lastElementChild)};
+const fim=el=>{const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);range=r.cloneRange()};
+const bloco=()=>{let n=range&&range.startContainer;while(n&&n.parentNode!==tx)n=n.parentNode;return n&&n.nodeType==1?n:tx.lastElementChild};
+const tipo=b=>(TIPOS.find(t=>t[0]&&b?.classList.contains(t[0]))||[''])[0];
+function pinta(){const b=bloco();document.querySelectorAll('#line .tb').forEach(x=>{const a=x.dataset.a;let on=false;if(/^(bold|italic|underline|strikeThrough)$/.test(a))on=document.queryCommandState(a);else if(/^(ul|task|hand|nota)$/.test(a))on=tipo(b)==a;else if(a=='rec')on=!!b?.classList.contains('rec');else if(a==open)on=true;x.classList.toggle('on',on)});
+ $('un').disabled=hist.length<2;$('un').style.opacity=hist.length<2?.35:1;
+ const c=tx.cloneNode(true);c.querySelectorAll('.nota,.sep').forEach(n=>n.remove());$('ct').textContent=([...c.children].map(p=>p.textContent).join(' ').match(/[\p{L}\p{N}]+/gu)||[]).length+' palavras'}
+function mudou(){if(!tx.firstElementChild){tx.innerHTML='<p><br></p>';fim(tx.firstElementChild)}if(hist.at(-1)!==tx.innerHTML){hist.push(tx.innerHTML);fut=[]}$('sv').textContent='Salvando…';clearTimeout(tm);tm=setTimeout(()=>$('sv').textContent='Salvo',600);save();pinta()}
+function volta(de,pa){if(de===hist?hist.length<2:!fut.length)return;pa.push(de.pop());tx.innerHTML=hist.at(-1);range=null;back();pinta()}
+function setTipo(b,t){const era=tipo(b);TIPOS.forEach(x=>x[0]&&b.classList.remove(x[0]));if(t&&era!==t)b.classList.add(t)}
+function fecha(){open='';pop.hidden=true;menu.hidden=true;$('dots').setAttribute('aria-expanded',false)}
+function abre(q){const era=open;fecha();if(era!==q){open=q;pop.hidden=false;desenha()}pinta()}
+function desenha(){if(open=='estilo')pop.innerHTML=TIPOS.slice(0,7).map(t=>`<button data-t="${t[0]}" class="${tipo(bloco())==t[0]?'on':''}">${t[1]}${tipo(bloco())==t[0]?'<span>✓</span>':''}</button>`).join('');
+ if(open=='aa'){const c=x=>pg.classList.contains(x);pop.innerHTML=`<div class="r">${[['papel','Papel',!c('branca')&&!c('preta')],['branca','Branca',c('branca')],['preta','Preta',c('preta')]].map(x=>`<button data-p="${x[0]}" class="${x[2]?'on':''}">${x[1]}</button>`).join('')}</div><div class="r"><button data-f="0" class="${c('simples')?'':'on'}">Literária</button><button data-f="1" class="${c('simples')?'on':''}">Simples</button></div><div class="r"><button data-z="-1" aria-label="Diminuir a letra">A−</button><button data-z="1" aria-label="Aumentar a letra">A+</button></div>`}}
+function faz(a){back();const b=bloco();if(a=='estilo'||a=='aa')return abre(a);fecha();
+ if(a=='redo')return volta(fut,hist);
+ if(a=='hl'){const m=range.startContainer.parentElement?.closest('mark');if(m){m.replaceWith(...m.childNodes)}else if(!range.collapsed){const k=document.createElement('mark');try{k.append(range.extractContents());range.insertNode(k)}catch{}}}
+ else if(a=='trav')document.execCommand('insertText',false,'— ');
+ else if(a=='rec')b.classList.toggle('rec');
+ else if(a=='sep'){const s=document.createElement('p'),p=document.createElement('p');s.className='sep';s.textContent='⁂';p.innerHTML='<br>';b.after(s,p);fim(p)}
+ else if(a=='up'||a=='down'){const o=a=='up'?b.previousElementSibling:b.nextElementSibling;if(o){a=='up'?o.before(b):o.after(b);fim(b);b.scrollIntoView({block:'nearest'})}}
+ else if(TIPOS.some(t=>t[0]==a))setTipo(b,a);
+ else document.execCommand(a);
+ mudou()}
+const edita=on=>{$('dock').hidden=!on;$('foot').hidden=on;if(!on)fecha()};
+$('dock').addEventListener('pointerdown',e=>{if(!e.target.closest('.line'))e.preventDefault()});
+$('dock').addEventListener('mousedown',e=>e.preventDefault());
+$('line').addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(x)faz(x.dataset.a)});
+$('kb').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;back();k=='del'?document.execCommand('delete'):k=='ent'?document.execCommand('insertParagraph'):document.execCommand('insertText',false,k)});
+pop.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if('t' in d){back();const b=bloco();if(tipo(b)!==d.t)setTipo(b,d.t);fecha();mudou();return}
+ if(d.p){pg.classList.remove('branca','preta');if(d.p!='papel')pg.classList.add(d.p)}if(d.f)pg.classList.toggle('simples',d.f=='1');if(d.z)pg.style.fontSize=Math.min(24,Math.max(13,(parseFloat(pg.style.fontSize)||17)+ +d.z))+'px';desenha()});
+$('un').onclick=()=>volta(hist,fut);$('ok').onclick=()=>{tx.blur();edita(false)};
+tx.addEventListener('focus',()=>edita(true));tx.addEventListener('input',mudou);document.addEventListener('selectionchange',()=>{if(tx.contains(getSelection().anchorNode)){save();pinta()}});
+const M=[['busca','Buscar e trocar'],['','Histórico de versões'],['','Guardar versão com nome'],['','Sem distrações'],['','Copiar para IA']];
+menu.innerHTML=M.map(m=>`<button data-m="${m[0]}">${m[1]}</button>`).join('');
+$('dots').onclick=()=>{const v=menu.hidden;fecha();menu.hidden=!v;$('dots').setAttribute('aria-expanded',v)};
+menu.onclick=e=>{const b=e.target.closest('button');if(!b)return;fecha();if(b.dataset.m){$('busca').hidden=false;edita(false);$('de').focus()}else{$('sv').textContent='Já existe no app';setTimeout(()=>$('sv').textContent='Salvo',1500)}};
+const nos=()=>{const w=document.createTreeWalker(tx,4),o=[];while(w.nextNode())o.push(w.currentNode);return o},conta=()=>{const q=$('de').value;return q?nos().reduce((s,n)=>s+n.data.split(q).length-1,0):0};
+$('de').oninput=()=>$('res').textContent=$('de').value?conta()+' encontrados':'';$('fx').onclick=()=>$('busca').hidden=true;
+$('tr').onclick=()=>{const q=$('de').value,n=conta();if(!n)return;nos().forEach(x=>x.data=x.data.split(q).join($('por').value));range=null;mudou();$('res').textContent=n+(n==1?' trocado':' trocados')+'. Dá para desfazer.'};
+pinta();
+}</script></body></html>
