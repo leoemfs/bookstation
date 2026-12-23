@@ -28,3 +28,7 @@ O dono, Leonardo, **não é desenvolvedor**. Responda sempre em **português sim
 
 ## Fluxo
 anotar → especificar → prévia → aprovar → construir → testar. A cada mudança, atualizar a Central.
+
+## Comandos de sessão (`.claude/commands/`, só deste projeto)
+`/iniciar-sessao` (onde paramos) · `/nova-sessao [assunto]` (mensagem pronta) · `/encerrar-sessao` (só confere) ·
+`/excluir-sessao` (sem nada pendente, arquiva a sessão atual).
