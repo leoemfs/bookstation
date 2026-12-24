@@ -53,6 +53,13 @@ volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta
   Desligado em Ajustes, vira fundo sólido (`data-vidro='nao'`). Formulários (`Sheet`) têm sempre fundo sólido.
 - Cores em `src/styles.css`: `--accent` preenche; `--accent-text` escreve (no tema claro o dourado puro não dá para ler).
 
+## Tutoriais de uso (N2, v0.13.0)
+- `src/tutoriais.ts`: todos os textos (`PASSOS` da barra, `GUIAS` das áreas) e as regras, com testes. **Mudou uma tela? Conferir o guia dela aqui.**
+- `src/Tutoriais.tsx`: balão, janela do guia e cartões (`<ConviteBarra>`, `<CartaoGuia id>`). `src/telas/ComoUsar.tsx`: a lista (`#/ajuda`).
+- `src/sinais.ts`: recados entre a barra, o ⋮ e o tutorial. A barra e o ⋮ contam o que abriu e fechou (`fatos`); “Próximo” manda abrir ou fechar (`ordens`).
+- O anel e o lugar do balão são só CSS, por `body[data-tutorial]`. Área nova: pôr em `GUIAS`, em `guiaDaTela` e o cartão na tela.
+- Vistos e dispensados ficam em `ajustes` (entram no backup).
+
 ## O que reaproveitar do CP Hub (copiando, nunca importando)
 | Peça do CP Hub | Uso aqui |
 |---|---|

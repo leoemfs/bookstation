@@ -5,6 +5,7 @@ import { novoId } from '../livros.ts';
 import { contarLugares } from '../referencias.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
+import { CartaoGuia } from '../Tutoriais.tsx';
 import { avisar, Icon, Sheet, type IconName } from '../ui.tsx';
 import { emLugares } from './Aparece.tsx';
 
@@ -107,6 +108,7 @@ export function Fichas({ livroId, area }: { livroId: string; area: string }) {
       {q !== null && <div className="busca"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Buscar em ${info.pl.toLowerCase()}`} aria-label="Buscar" /><button className="ib" aria-label="Fechar busca" onClick={() => setQ(null)}><Icon n="fechar" /></button></div>}
       <main className={`scroll${q !== null ? ' com-busca' : ''}`}>
         <AbasFichas livroId={livroId} atual={info.area} />
+        <CartaoGuia id="fichas" />
         {(temFiltros || arrumando) && (
           <div className="barra-filtro" style={{ marginBottom: 10 }}>
             <div className="row">

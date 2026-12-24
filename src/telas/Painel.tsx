@@ -11,6 +11,7 @@ import { AREAS_LIVRO } from '../areas.ts';
 import { CAPS_TONS } from '../tons.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
+import { ConviteBarra } from '../Tutoriais.tsx';
 import { avisar, baixarArquivo, Capa, comprimirImagem, Icon, PillSituacao, Sheet } from '../ui.tsx';
 
 type Folha = null | 'situacao' | 'editar' | 'excluir';
@@ -63,6 +64,7 @@ export function Painel({ id }: { id: string }) {
         ]}
       />
       <main className="scroll">
+        <ConviteBarra livroId={l.id} />
         <div className="bk">
           <Capa livro={l} w={86} h={124} />
           <div style={{ minWidth: 0, flex: 1 }}>

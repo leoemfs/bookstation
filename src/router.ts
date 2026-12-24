@@ -1,4 +1,4 @@
-/** Rotas por hash: #/ (Biblioteca), #/novo, #/livro/<id>, #/livro/<id>/<area>, #/lixeira, #/ajustes, #/ideias, #/comunidade. */
+/** Rotas por hash: #/ (Biblioteca), #/novo, #/livro/<id>, #/livro/<id>/<area>, #/lixeira, #/ajustes, #/ideias, #/comunidade, #/ajuda (Como usar). */
 
 import { tipoDaArea, type AreaFicha } from './fichas.ts';
 
@@ -16,7 +16,8 @@ export type Rota =
   | { tela: 'lixeira' }
   | { tela: 'ajustes' }
   | { tela: 'ideias' }
-  | { tela: 'comunidade' };
+  | { tela: 'comunidade' }
+  | { tela: 'ajuda' };
 
 export function lerRota(hash: string): Rota {
   const p = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -28,7 +29,7 @@ export function lerRota(hash: string): Rota {
   if (p[0] === 'livro' && p[1] && p[2] === 'ia') return { tela: 'ia', id: p[1], alvo: p[3] ?? '' };
   if (p[0] === 'livro' && p[1] && p[2] && p[3] && tipoDaArea(p[2])) return { tela: 'ficha', id: p[1], area: p[2] as AreaFicha, ficha: p[3] };
   if (p[0] === 'livro' && p[1]) return p[2] ? { tela: 'area', id: p[1], area: p[2] } : { tela: 'livro', id: p[1] };
-  if (p[0] === 'lixeira' || p[0] === 'ajustes' || p[0] === 'ideias' || p[0] === 'comunidade') return { tela: p[0] };
+  if (p[0] === 'lixeira' || p[0] === 'ajustes' || p[0] === 'ideias' || p[0] === 'comunidade' || p[0] === 'ajuda') return { tela: p[0] };
   return { tela: 'biblioteca' };
 }
 

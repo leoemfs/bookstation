@@ -5,7 +5,7 @@ Ambiente para organizar, planejar, escrever e acompanhar livros, do primeiro rab
 Cada livro é um **pequeno universo independente**: capítulos, cenas, rascunhos, ideias, personagens,
 locais, climas, imagens e referências pertencem a uma obra e se ligam entre si, sem misturar com outras.
 
-**Situação:** versão 0.12.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
+**Situação:** versão 0.13.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra, N2 tutoriais). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
 
 ## O que já funciona (F1)
 - **Biblioteca:** livros em cartões com capa, gênero, descrição, última edição e situação; filtros por situação e
@@ -22,6 +22,8 @@ locais, climas, imagens e referências pertencem a uma obra e se ligam entre si,
   (no livro: Capítulos · Painel · Fichas; fora: Ideias · Continuar · Buscar). Puxar a barra para cima, ou tocar no tracinho,
   abre a **gaveta** com todas as áreas do livro e outros livros;
   o voltar do celular fecha as folhas (puxar para baixo também), sobe pelas telas e, na Biblioteca, sai do app.
+- **Tutoriais (N2):** “Conheça a barra” ensina a barra em 8 passos feitos de verdade; cada área tem um guia curto, com um cartão
+  na primeira visita (Capítulos, Fichas, Ideias, Guia do livro, Copiar para IA). Tudo em **⋮ › Como usar**.
 - **PWA:** instala no celular e no computador e abre sem internet depois da primeira visita.
 - Dados **só no aparelho** (IndexedDB, com reserva no localStorage). Cada mudança é gravada na hora; ao fechar o app,
   uma cópia de emergência vai para o localStorage e, ao abrir, o app usa a cópia mais nova.

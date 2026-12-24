@@ -12,7 +12,7 @@
 | 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | **aprovada** (23/12); a nota do autor fica para depois |
 | 24/12/2026 | F5 parte 4: fichas de objeto e de evento, no `/` e no texto | https://claude.ai/artifact/973AtxDtb3LFugPM66sUQH | `docs/previas/objeto-evento.html` | v1, **aprovada (24/12)**, construída na v0.10.0 |
 | 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | **aprovada** (24/12): três peças com gaveta, + compacto, dourado, vidro fosco ligado |
-| 24/12/2026 | P9: tutoriais de uso (tutorial da barra, “Como usar o app”, guia de cada área) | https://claude.ai/artifact/RApYaX54iXVGunYdwKXJJ7 | `docs/previas/tutoriais.html` | v1, **aguardando escolha** |
+| 24/12/2026 | P9: tutoriais de uso (tutorial da barra, “Como usar o app”, guia de cada área) | https://claude.ai/artifact/RApYaX54iXVGunYdwKXJJ7 | `docs/previas/tutoriais.html` | **aprovada** (24/12), com as opções recomendadas; construída na v0.13.0 |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -130,7 +130,13 @@ Inspirada na barra do CP Hub (E49: casa · peça do meio · +), com as mesmas me
 - **Vidro fosco:** interruptor em Ajustes › Personalização. Sobre a página clara do editor, a barra e os menus ficam mais fechados, para ler bem.
 - **Cor:** dourado (recomendado, para diferenciar os apps) ou o verde do CP Hub.
 
-## P9: tutoriais de uso (v1, aguardando escolha)
+## P9: tutoriais de uso (aprovada em 24/12, construída na v0.13.0)
+**Escolhido:** fazendo de verdade · um cartão convida · cartão na 1ª visita.
+
+Diferenças da prévia: o título do guia é “Como usar: Fichas”; o guia de Ideias diz onde o + tem “Ideia rápida” (em Fichas não tem);
+no computador, o balão ensina a clicar fora ou apertar Esc, porque o mouse não puxa os menus.
+Como na prévia, Biblioteca, Escrever e Guardar seus livros não têm cartão: abrem por ⋮ › Como usar.
+
 Mesmo jeito do CP Hub (tutorial da barra e guia por módulo), com os textos escritos para o BookStation.
 - **Tutorial da barra:** 8 passos dentro de um livro (atalhos, puxar a barra, gaveta, +, fechar menus, ⋮, casa, fim).
   Fazendo de verdade, com balão e anel (recomendado), ou só lendo (6 passos).

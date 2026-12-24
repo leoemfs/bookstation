@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12, PR #12). **Aguardando o Leonardo:** mesclar o PR #12 e escolher os **tutoriais** na prévia P9. Depois, próximo da fila: **F8** (leitor).
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12, PR #12). **N2**: tutoriais de uso (v0.13.0, 24/12, no mesmo PR). **Aguardando o Leonardo:** mesclar o PR #12. Próximo da fila: **F8** (leitor).
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -34,7 +34,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | P6 | Leitor do próprio livro (páginas, ajustes de leitura) | `previas/leitor.html` | **aprovada** |
 | P7 | Comunidade a fundo (página do livro publicado, perfil de autor, denúncia, idade) | `previas/comunidade.html` | **aprovada** |
 | P8 | Nova barra, menu ⋮ em todas as telas, menu do +, vidro fosco e visual igual ao do CP Hub | `previas/barra-navegacao.html` | **aprovada** (24/12) |
-| P9 | Tutoriais de uso: tutorial da barra, “Como usar o app” e guia de cada área | `previas/tutoriais.html` | **aguardando escolha** |
+| P9 | Tutoriais de uso: tutorial da barra, “Como usar o app” e guia de cada área | `previas/tutoriais.html` | **aprovada** (24/12) |
 
 ## Fila aprovada (18/11/2026: todas as prévias P1 a P7 aprovadas)
 Ordem de construção, uma fase por PR, seguindo as prévias como planta:
@@ -55,9 +55,8 @@ Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA 
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
-- **Tutoriais de uso (N2), pedido de 24/12:** ensinar a usar o app, **principalmente a barra**. Prévia P9 (aguardando escolha).
 - **Voltar do celular no passo 2 de Novo livro** sai da tela em vez de voltar ao passo 1 (desde a v0.12.0 o que foi digitado fica guardado).
-- **Testar no celular de verdade (v0.12.0):** puxar a barra para cima, puxar os menus para baixo e o vidro fosco ao rolar.
+- **Testar no celular de verdade (v0.12.0 e v0.13.0):** puxar a barra para cima, puxar os menus para baixo, o vidro fosco ao rolar e o tutorial da barra inteiro.
 - **Testar no celular de verdade:** o toque no nome citado (v0.9.0) e o guia do livro com o teclado aberto (v0.11.0).
 - **Bíblia do universo:** estava como “F6” no app, mas não tem definição nem prévia. Agora diz “Ainda sem fase definida”. Decidir o que é.
 - **Criar o próprio modelo de estrutura:** a prévia P2 cita “criar o seu”; hoje há 4 modelos prontos. Precisa de prévia.
@@ -110,4 +109,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   As folhas que sobem de baixo (menu do + e as outras) **fecham ao puxar para baixo**. O ‹ de “Copiar para IA” volta ao capítulo, e o do passo 2 de “Novo livro” volta ao passo 1 sem perder o título.
 - **N1, nova barra**, v0.12.0 (24/12/2026), pela P8: casa · peça com 3 atalhos e gaveta · + compacto; ⋮ em todas as telas com Ajustes e Comunidade (Em breve); vidro fosco em Ajustes › Personalização, ligado de início; fundo, cartões e menus com as medidas do CP Hub, em dourado. Do editor à Biblioteca: 1 toque (eram 3). Foram para o ⋮: lupa, ordenar e Lixeira (Biblioteca), ⋯ do Painel, Reordenar e arquivados (Capítulos), arquivadas (Fichas, Ideias) e as opções da ficha. O que foi digitado em “Novo livro” não se perde mais ao sair da tela.
   Ao juntar com a F5 parte 4 e a F6: Objetos e Eventos na gaveta e no +; o **Reordenar** dos eventos foi para o ⋮, igual ao dos capítulos.
+- **N2, tutoriais de uso**, v0.13.0 (24/12/2026), pela P9: “Conheça a barra” (8 passos feitos de verdade, com balão e anel; “Próximo” faz pela pessoa; dá para pular e refazer), 8 guias curtos com cartão na primeira visita e a tela **Como usar** no ⋮ (Novo/Visto).
+  Decisões (24/12): o convite aparece na Biblioteca e no Painel até fazer ou dispensar, e só depois do primeiro livro. Ao mudar uma tela, conferir o texto do guia dela (`src/tutoriais.ts`).
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

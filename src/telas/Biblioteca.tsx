@@ -3,6 +3,7 @@ import { SITUACOES } from '../data.ts';
 import { contagens, filtrar, naLixeira, ordenar, quando, type Filtro, type Ordem } from '../livros.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
+import { ConviteBarra } from '../Tutoriais.tsx';
 import { Capa, Icon, PillSituacao, Sheet } from '../ui.tsx';
 import { useImportar } from '../Importar.tsx';
 import { capsNaLixeira, totais } from '../capitulos.ts';
@@ -47,6 +48,7 @@ export function Biblioteca({ buscando, setBuscando }: { buscando: boolean; setBu
         </div>
       )}
       <main className={`scroll${buscando ? ' com-busca' : ''}`}>
+        {!buscando && <ConviteBarra />}
         <h1 className="h">Biblioteca</h1>
         {temLivros ? (
           <>

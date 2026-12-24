@@ -478,3 +478,48 @@ body.kb-open .tabbar { display: none !important; }
 .marco .n { flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--raised); display: grid; place-items: center; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .qs { display: flex; flex-direction: column; gap: 8px; }
 .qs button { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.45; text-align: left; }
+
+/* ---------- tutoriais de uso (prévia P9) ---------- */
+.convite { margin-bottom: 14px; }
+.convite.destaque { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.convite-cab { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.convite-cab > div { flex: 1; min-width: 0; } .convite-cab b { font-size: 15.5px; }
+.convite-cab .ib { flex: none; margin: -8px -8px 0 0; color: var(--muted); }
+.convite-cab .ic, .guias .ic, .guia-passo .ic { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); }
+.convite .btn { min-height: 44px; padding: 10px 14px; }
+.guias .srow { justify-content: flex-start; text-align: left; }
+.guias .srow > span:nth-child(2) { flex: 1; min-width: 0; }
+.guias .ic { width: 36px; height: 36px; border-radius: 12px; } .guias .ic svg { width: 19px; height: 19px; }
+.bts { display: flex; gap: 8px; } .bts .btn { flex: 1; min-height: 46px; padding: 10px 14px; }
+/* guia de uma área */
+.guia-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .guia-cab small { flex: none; font-weight: 400; font-size: 13px; color: var(--muted); }
+.guia-passo { margin: 0 4px; min-height: 206px; } .guia-passo .ic { width: 52px; height: 52px; border-radius: 16px; margin-bottom: 12px; } .guia-passo .ic svg { width: 26px; height: 26px; }
+.guia-passo h4 { margin: 0 0 6px; font: 600 20px/1.25 var(--f-book); }
+.guia-passo p, .balao p { margin: 0; font-size: 15.5px; line-height: 1.5; color: var(--muted); } .guia-passo b, .balao p b { color: var(--text); font-weight: 600; }
+.pontinhos { display: flex; justify-content: center; gap: 6px; margin: 14px 0; } .pontinhos i { width: 7px; height: 7px; border-radius: 9px; background: var(--border-strong); } .pontinhos .on { width: 20px; background: var(--accent); }
+.guia-todos { display: block; width: 100%; min-height: 44px; margin-top: 6px; }
+/* balão do tutorial da barra: em cima dela; com um menu dela aberto, vai para o alto e encolhe */
+.balao { position: fixed; z-index: 45; left: var(--folga); right: var(--folga); bottom: calc(var(--barra-base) + var(--peca) + 22px); max-width: var(--barra-max); margin: 0 auto; padding: 14px 16px 12px; border-radius: 20px; border: 1px solid var(--accent); background: var(--surface); box-shadow: 0 14px 40px rgb(0 0 0 / .55); animation: fade .16s; }
+.balao small { color: var(--accent-text); font-weight: 600; font-size: 13px; }
+.balao h4 { margin: 2px 0 4px; font: 600 18px/1.25 var(--f-book); }
+.balao p { font-size: 14.5px; }
+.balao .bts { margin-top: 12px; } .balao .btn { min-height: 44px; }
+.faz { display: flex; align-items: center; gap: 9px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; font-size: 14.5px; } .faz svg { width: 19px; height: 19px; }
+body:has(.menu-lista) .balao .faz, body:has(.sheet.de-vidro) .balao .faz { display: none; }
+body:has(.menu-lista.baixo) .balao, body:has(.sheet.de-vidro) .balao { bottom: auto; top: calc(6px + env(safe-area-inset-top, 0px)); padding: 8px 14px; }
+body:has(.menu-lista.baixo) .balao .bts, body:has(.sheet.de-vidro) .balao .bts { margin-top: 8px; }
+/* sai da frente de formulários, do teclado e do modo sem distrações */
+body:has(.sheet:not(.de-vidro)) .balao, body.kb-open .balao, body.modo-foco .balao { display: none; }
+/* enquanto dura: a barra não se recolhe, os convites somem e os menus cabem ao lado do balão */
+body[data-tutorial] .tabbar.some { transform: none; }
+body[data-tutorial] .convite { display: none; }
+body[data-tutorial] .menu-lista.cima { max-height: calc(100dvh - var(--top-h) - 300px); }
+body[data-tutorial] .menu-lista.baixo { max-height: calc(100dvh - var(--barra-base) - var(--peca) - 212px); }
+body[data-tutorial] .sheet.de-vidro { max-height: calc(100dvh - 196px - env(safe-area-inset-top, 0px)); }
+/* anel: mostra onde tocar */
+body[data-tutorial='atalho'] .alca + .tb, body[data-tutorial='peca'] .peca, body[data-tutorial='mais'] .tabbar .mais, body[data-tutorial='casa'] .tabbar .casa,
+body[data-tutorial='pontos'] .top > .ib:last-child, body[data-tutorial='pontos'] .menu-lista.cima, body[data-tutorial='menu'] .menu-lista.baixo, body[data-tutorial='gaveta'] .sheet.de-vidro { outline: 3px solid var(--accent); outline-offset: 3px; animation: anel 1.3s ease-in-out infinite; }
+body[data-tutorial='atalho'] .alca + .tb { outline-width: 2px; outline-offset: 0; border-radius: 26px; }
+body[data-tutorial='pontos'] .top > .ib:last-child { outline-width: 2px; outline-offset: -2px; }
+body[data-tutorial] .menu-lista, body[data-tutorial] .sheet.de-vidro { outline-width: 2px !important; outline-offset: -2px !important; }
+@keyframes anel { 50% { outline-color: color-mix(in srgb, var(--accent) 35%, transparent); } }

@@ -10,6 +10,7 @@ import { novoId } from './livros.ts';
 import { ABAS_FICHAS, aceso, areaAberta, continuar, livrosRecentes } from './navegacao.ts';
 import { conferirRefs, mapaFichas } from './refsDoc.ts';
 import { hashDe, type Rota } from './router.ts';
+import { fatos, ordens } from './sinais.ts';
 import { ir, useApp } from './store.tsx';
 import { ICONE_FICHA, NovaFicha } from './telas/Fichas.tsx';
 import { CapturaIdeia } from './telas/Ideias.tsx';
@@ -28,6 +29,14 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
   // mudou de tela: nada continua aberto por cima dela
   const onde = hashDe(rota);
   useEffect(() => setAberto(null), [onde]);
+  // o tutorial da barra acompanha os dois menus, e "Próximo" abre e fecha por ela
+  useEffect(() => ordens.ouve((o) => setAberto(o === 'fechar' ? null : o)), []);
+  const menu = aberto === 'gaveta' || aberto === 'mais' ? aberto : null;
+  useEffect(() => {
+    if (!menu) return;
+    fatos.avisa(`abre:${menu}`);
+    return () => fatos.avisa(`fecha:${menu}`);
+  }, [menu]);
   if (rota.tela === 'novo') return null;
 
   const fechar = () => setAberto(null);

@@ -4,6 +4,7 @@ import { filtrarIdeias, ideiaParaRascunho, novaIdeia, tagsEmUso } from '../ideia
 import { novoId, quando } from '../livros.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
+import { CartaoGuia } from '../Tutoriais.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
 
 /** Seletor de tags: as padrão + as próprias + criar nova. */
@@ -74,6 +75,7 @@ export function Ideias({ livroId }: { livroId: string | null }) {
       <Topo cima={livro ? livro.titulo : 'Biblioteca'} tela={livro ? 'Ideias' : 'Ideias soltas'} menu={[{ ic: 'arquivo', t: arquivadas ? 'Voltar às ideias' : `Ver arquivadas${nArq ? ` (${nArq})` : ''}`, off: !arquivadas && !nArq, fn: () => { setArquivadas(!arquivadas); setTag(null); } }]} />
       <main className="scroll">
         {!livro && <div className="sub" style={{ marginTop: 0 }}>Ideias que ainda não têm livro. Depois dá para levar cada uma para um livro.</div>}
+        {livro && !arquivadas && <CartaoGuia id="ideias" />}
         {!arquivadas && <CapturaIdeia livroId={livroId} />}
         {(usadas.length > 0 || arquivadas) && (
           <>

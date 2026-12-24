@@ -5,9 +5,11 @@ import { limparLixeira } from './livros.ts';
 import { Barra } from './Barra.tsx';
 import { lerRota, type Rota } from './router.ts';
 import { Ctx, ir } from './store.tsx';
+import { Tutoriais } from './Tutoriais.tsx';
 import { avisar, Toasts } from './ui.tsx';
 import { Ajustes } from './telas/Ajustes.tsx';
 import { Biblioteca } from './telas/Biblioteca.tsx';
+import { ComoUsar } from './telas/ComoUsar.tsx';
 import { EmBreve } from './telas/EmBreve.tsx';
 import { Lixeira } from './telas/Lixeira.tsx';
 import { NovoLivro } from './telas/NovoLivro.tsx';
@@ -159,8 +161,10 @@ export function App() {
       {rota.tela === 'ajustes' && <Ajustes />}
       {rota.tela === 'ideias' && <Ideias livroId={null} key="soltas" />}
       {rota.tela === 'comunidade' && <EmBreve area="comunidade" />}
+      {rota.tela === 'ajuda' && <ComoUsar />}
 
       <Barra rota={rota} buscando={buscando} onBuscar={buscar} />
+      <Tutoriais rota={rota} />
       <Toasts />
     </Ctx.Provider>
   );

@@ -5,6 +5,7 @@ import { copiarCenas, doCapitulo } from '../cenas.ts';
 import { novoId } from '../livros.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
+import { CartaoGuia } from '../Tutoriais.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
 import { AbasLivro } from './AbasLivro.tsx';
 
@@ -44,6 +45,7 @@ export function Capitulos({ livroId }: { livroId: string }) {
       />
       <main className="scroll">
         <AbasLivro livroId={livroId} atual="capitulos" />
+        <CartaoGuia id="capitulos" />
         {caps.length > 0 ? (
           <>
             <div className="barra-filtro">
