@@ -10,6 +10,7 @@
 | 18/11/2026 | P6: leitor do livro | https://claude.ai/artifact/TxusD6ABSfWRdgtYYPYix6 | `docs/previas/leitor.html` | **aprovada** (18/11) |
 | 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11) |
 | 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | **aprovada** (23/12); a nota do autor fica para depois |
+| 24/12/2026 | F5 parte 4: fichas de objeto e de evento, no `/` e no texto | https://claude.ai/artifact/973AtxDtb3LFugPM66sUQH | `docs/previas/objeto-evento.html` | v1, **aprovada (24/12)**, construída na v0.10.0 |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -44,7 +45,7 @@
 - **Comando /:** abre lista do livro por tipo (/personagem, /local, /clima, /objeto, /evento), filtra ao digitar, setas + Enter, "+ Criar".
   Insere **vínculo real**: sublinhado cheio (personagem), tracejado (local), pontilhado (clima).
 - **Tocar numa referência:** resumo da ficha, "aparece em" e botões Abrir ficha / Editar.
-  (Construído na v0.9.0 com um botão só, Abrir ficha, porque a ficha já abre editável; /objeto e /evento esperam a prévia deles.)
+  (Construído na v0.9.0 com um botão só, Abrir ficha, porque a ficha já abre editável; /objeto e /evento na v0.10.0: linha dupla e traço e ponto.)
 - **+** no editor: inserir personagem, local, clima, objeto, evento, cena, manuscrito, separador, imagem, rascunho, ideia.
 - Rodapé: palavras e caracteres ao vivo. No celular real, a barra de formatação fica presa acima do teclado.
 
@@ -96,3 +97,20 @@
   classificação e avisos; "o texto é meu" (obrigatório) e "feito com IA" (selo).
 - **Meu painel:** leituras, curtidas, seguidores, **leituras por capítulo** (onde leitores param), publicações
   (atualizar, despublicar, estatísticas), privacidade (perfil, quem sigo, 18+, bloqueados).
+
+## F5 parte 4: objeto e evento (v1, aprovada em 24/12, construída na v0.10.0)
+Segue o visual da P5 e do app (v0.9.0). O celular da prévia funciona, e cada decisão tem botões que mudam o celular na hora.
+- Aprovada **como estava**, com as opções sugeridas. As outras opções ficam só como registro.
+- **Abas (sugestão):** Objetos e Eventos, cada um na sua, depois de Climas (mesma ordem no `/`). Outra opção: uma aba só.
+- **Objeto:** categorias Objeto, Documento, Arma, Joia, Vestimenta, Ferramenta, Veículo, Relíquia. Descrição, perguntas para pensar e
+  três seções: *Como é* (aparência, material, tamanho, marcas), *Papel no livro* (**com quem está**, para que serve, por que importa,
+  o que esconde, destino) e *História do objeto* (origem, quem fez, de quem foi).
+- **Evento:** categorias Acontecimento, Encontro, Conflito, Descoberta, Perda, Celebração, Desastre, Fato histórico. Descrição, perguntas,
+  *Causa e consequência* (o que leva a isso, o que acontece, o que muda depois) e *O que se sabe* (quem sabe a verdade, o que contam,
+  o que escondem, marcas que deixou).
+- **Quando (sugestão):** fase (antes, durante ou depois da história) + texto livre, sem calendário. A lista fica agrupada pela fase, com
+  **Reordenar** (▲▼). A F9 aproveita essa ordem. Outras opções: só o texto; sem data por enquanto.
+- **No texto:** objeto com linha dupla; evento com traço e ponto (sugestão; outras: linha grossa, ondulada).
+- **Ligações nas duas pontas:** “Ligado a” no objeto, “Quem e onde” no evento, e **“Ligado a” também no personagem** (antes só o local mostrava).
+  No clima, o “Ligado a” também entrou: os locais ligados, que ficavam em “Usado em”, passaram para lá. “Usado em” ficou com capítulos, cenas e rascunhos.
+- **+ e painel:** Objeto e Evento no + (Fichas, livro e editor) e nas áreas do painel. Imagens só na F7.
