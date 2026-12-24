@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CAPAS, GENEROS, ROTEIROS, SITUACOES, type Livro } from '../data.ts';
 import { copiarConteudo, exportarLivro, nomeArquivo } from '../backup.ts';
 import { atualizar, duplicar, novoId, paraLixeira, quando } from '../livros.ts';
+import { fichasDoLivro, tipoDaArea } from '../fichas.ts';
 import { doLivro, novoCapitulo, numero, ultimoEditado } from '../capitulos.ts';
 import { CAPS_TONS } from '../tons.ts';
 import { ir, useApp } from '../store.tsx';
@@ -12,10 +13,10 @@ const AREAS: [IconName, string, string, string][] = [
   ['lista', 'Capítulos', 'capitulos', ''],
   ['rascunho', 'Rascunhos', 'rascunhos', ''],
   ['ideia', 'Ideias', 'ideias', ''],
-  ['pessoa', 'Personagens', 'personagens', 'chega na F5'],
-  ['local', 'Locais', 'locais', 'chega na F5'],
-  ['clima', 'Climas', 'climas', 'chega na F5'],
-  ['imagem', 'Imagens', 'imagens', 'chega na F5'],
+  ['pessoa', 'Personagens', 'personagens', ''],
+  ['local', 'Locais', 'locais', ''],
+  ['clima', 'Climas', 'climas', ''],
+  ['imagem', 'Imagens', 'imagens', 'chega na F7'],
   ['bussola', 'Guia do livro', 'guia', 'identidade e tom'],
   ['estrela', 'Bíblia do universo', 'biblia', 'regras do mundo'],
 ];
@@ -43,6 +44,7 @@ export function Painel({ id }: { id: string }) {
   const semCap = rascs.filter((r) => !r.capituloId).length;
   const ideias = dados.ideias.filter((i) => i.livroId === l.id && !i.arquivada);
   const set = (patch: Partial<Livro>) => mudar((d) => ({ ...d, livros: atualizar(d.livros, l.id, patch, Date.now()) }));
+  const nFichas = (area: string) => { const n = fichasDoLivro(dados.fichas, l.id, tipoDaArea(area)!).length; return `${n} ${n === 1 ? 'ficha' : 'fichas'}`; };
   const fechar = () => setFolha(null);
 
   return (
@@ -119,7 +121,7 @@ export function Painel({ id }: { id: string }) {
             <button key={area} className="card tile" onClick={() => ir({ tela: 'area', id: l.id, area })}>
               <span className="ic"><Icon n={ic} /></span>
               <b>{nome}</b>
-              <small>{area === 'capitulos' ? `${caps.length} · ${dados.cenas.filter((s) => caps.some((c) => c.id === s.capituloId)).length} cenas` : area === 'rascunhos' ? `${rascs.length} ${rascs.length === 1 ? 'rascunho' : 'rascunhos'}` : area === 'ideias' ? `${ideias.length} para organizar` : sub}</small>
+              <small>{area === 'capitulos' ? `${caps.length} · ${dados.cenas.filter((s) => caps.some((c) => c.id === s.capituloId)).length} cenas` : area === 'rascunhos' ? `${rascs.length} ${rascs.length === 1 ? 'rascunho' : 'rascunhos'}` : area === 'ideias' ? `${ideias.length} para organizar` : tipoDaArea(area) ? nFichas(area) : sub}</small>
             </button>
           ))}
         </div>
@@ -135,7 +137,7 @@ export function Painel({ id }: { id: string }) {
         <Sheet titulo={l.titulo} onClose={fechar}>
           <div className="menu">
             <button onClick={() => setFolha('editar')}><span className="ic"><Icon n="caneta" /></span>Editar título, gênero e capa</button>
-            <button onClick={() => { const nid = novoId(); mudar((d) => { const c = copiarConteudo(d, l.id, nid, novoId, Date.now()); return { ...d, livros: duplicar(d.livros, l.id, Date.now(), nid).map((x) => (x.id === nid ? { ...x, estrutura: c.estrutura } : x)), capitulos: c.capitulos, cenas: c.cenas }; }); fechar(); avisar('Livro duplicado'); }}><span className="ic"><Icon n="copia" /></span>Duplicar livro</button>
+            <button onClick={() => { const nid = novoId(); mudar((d) => { const c = copiarConteudo(d, l.id, nid, novoId, Date.now()); return { ...d, livros: duplicar(d.livros, l.id, Date.now(), nid).map((x) => (x.id === nid ? { ...x, estrutura: c.estrutura } : x)), capitulos: c.capitulos, cenas: c.cenas, fichas: c.fichas }; }); fechar(); avisar('Livro duplicado'); }}><span className="ic"><Icon n="copia" /></span>Duplicar livro</button>
             <button onClick={() => { baixarArquivo(nomeArquivo(l.titulo, Date.now()), exportarLivro(l, dados, Date.now())); fechar(); avisar('Arquivo do livro baixado'); }}><span className="ic"><Icon n="baixar" /></span>Exportar este livro</button>
             <button onClick={() => { set({ arquivado: !l.arquivado }); fechar(); avisar(l.arquivado ? 'Livro voltou para a Biblioteca' : 'Livro arquivado'); }}><span className="ic"><Icon n="arquivo" /></span>{l.arquivado ? 'Desarquivar' : 'Arquivar'}</button>
             <button className="danger" onClick={() => setFolha('excluir')}><span className="ic"><Icon n="lixo" /></span>Excluir</button>
