@@ -3,7 +3,9 @@ import { CAPAS, GENEROS, ROTEIROS, SITUACOES, type Livro } from '../data.ts';
 import { copiarConteudo, exportarLivro, nomeArquivo } from '../backup.ts';
 import { atualizar, duplicar, novoId, paraLixeira, quando } from '../livros.ts';
 import { fichasDoLivro, tipoDaArea } from '../fichas.ts';
-import { doLivro, novoCapitulo, numero, ultimoEditado } from '../capitulos.ts';
+import { doLivro, novoCapitulo, numero, trecho, ultimoEditado } from '../capitulos.ts';
+import { textoDoc } from '../ideias.ts';
+import { mapaFichas, refsDoDoc } from '../refsDoc.ts';
 import { CAPS_TONS } from '../tons.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
@@ -40,6 +42,8 @@ export function Painel({ id }: { id: string }) {
   const caps = doLivro(dados.capitulos, l.id);
   const palavras = caps.reduce((s, c) => s + c.palavras, 0);
   const ultimo = ultimoEditado(dados.capitulos, l.id);
+  // com fichas citadas, refaz o trecho: uma delas pode ter mudado de nome depois
+  const parou = ultimo && (refsDoDoc(ultimo.conteudo).size ? trecho(textoDoc(ultimo.conteudo, mapaFichas(dados.fichas))) : ultimo.trecho);
   const rascs = dados.rascunhos.filter((r) => r.livroId === l.id);
   const semCap = rascs.filter((r) => !r.capituloId).length;
   const ideias = dados.ideias.filter((i) => i.livroId === l.id && !i.arquivada);
@@ -68,7 +72,7 @@ export function Painel({ id }: { id: string }) {
           <button className="card hero" style={{ marginTop: 16 }} onClick={() => ir({ tela: 'editor', id: l.id, cap: ultimo.id })}>
             <div className="k">Continuar escrevendo</div>
             <h3>Cap. {numero(dados.capitulos, ultimo)}{ultimo.titulo ? ` · ${ultimo.titulo}` : ''}</h3>
-            <div className="meta">{ultimo.trecho ? `Parou em “${ultimo.trecho}”` : 'Ainda sem texto'} · {ultimo.palavras.toLocaleString('pt-BR')} palavras</div>
+            <div className="meta">{parou ? `Parou em “${parou}”` : 'Ainda sem texto'} · {ultimo.palavras.toLocaleString('pt-BR')} palavras</div>
           </button>
         ) : (
           <button className="card hero" style={{ marginTop: 16 }} onClick={() => { const cid = novoId(); mudar((d) => ({ ...d, capitulos: [...d.capitulos, novoCapitulo(d.capitulos, l.id, Date.now(), cid)] })); ir({ tela: 'editor', id: l.id, cap: cid }); }}>

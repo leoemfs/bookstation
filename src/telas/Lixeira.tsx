@@ -93,7 +93,7 @@ export function Lixeira() {
         <Sheet onClose={() => setApagarFicha(null)}>
           <div className="confirm">
             <h4>Excluir a ficha de vez?</h4>
-            <p>Tudo o que foi escrito nela sai, com as relações e ligações. Isso não pode ser desfeito.</p>
+            <p>Tudo o que foi escrito nela sai, com as relações e ligações. No texto, o nome citado continua como palavra comum. Isso não pode ser desfeito.</p>
             <div className="row2">
               <button className="btn ghost" onClick={() => setApagarFicha(null)}>Cancelar</button>
               <button className="btn danger" onClick={() => { const id = apagarFicha; mudar((d) => ({ ...d, fichas: d.fichas.filter((x) => x.id !== id) })); setApagarFicha(null); avisar('Excluída de vez'); }}>Excluir</button>

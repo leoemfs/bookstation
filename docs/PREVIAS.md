@@ -44,6 +44,7 @@
 - **Comando /:** abre lista do livro por tipo (/personagem, /local, /clima, /objeto, /evento), filtra ao digitar, setas + Enter, "+ Criar".
   Insere **vínculo real**: sublinhado cheio (personagem), tracejado (local), pontilhado (clima).
 - **Tocar numa referência:** resumo da ficha, "aparece em" e botões Abrir ficha / Editar.
+  (Construído na v0.9.0 com um botão só, Abrir ficha, porque a ficha já abre editável; /objeto e /evento esperam a prévia deles.)
 - **+** no editor: inserir personagem, local, clima, objeto, evento, cena, manuscrito, separador, imagem, rascunho, ideia.
 - Rodapé: palavras e caracteres ao vivo. No celular real, a barra de formatação fica presa acima do teclado.
 

@@ -2,10 +2,12 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Ficha } from '../data.ts';
 import { atualizarFicha, caminho, categoria, CATEGORIAS, CORES_FICHA, duplicarFicha, fichaParaLixeira, PERGUNTAS_PERSONAGEM, podeConter, preenchidos, SECOES, tipoInfo, type Secao } from '../fichas.ts';
 import { novoId } from '../livros.ts';
+import { apareceEm } from '../referencias.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
 import { Inicial } from './Fichas.tsx';
+import { ApareceEm, emLugares } from './Aparece.tsx';
 import { LigadoA, RelacoesDaFicha, UsadoEm } from './Relacoes.tsx';
 
 /** Caixa de texto que cresce com o que se escreve. */
@@ -55,6 +57,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
   const cor = CORES_FICHA[f.cor % CORES_FICHA.length];
   const cat = categoria(f);
   const dentro = caminho(dados.fichas, f);
+  const lugares = f.tipo === 'personagem' ? apareceEm(dados, f).length : 0;
   const nome = <Texto className="nome" valor={f.nome} mudar={(v) => set({ nome: v.replace(/\n/g, ' ') })} placeholder="Nome" rotulo="Nome" />;
   const chipsDe = (cs: typeof CATEGORIAS.local) => cs.map((c) => <button key={c.v} aria-pressed={cat.v === c.v} className={`chip${cat.v === c.v ? ' on' : ''}`} onClick={() => set({ categoria: c.v })}>{c.l}</button>);
   const descricao = (ph: string) => (
@@ -70,7 +73,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
 
         {f.tipo === 'personagem' && (
           <>
-            <div className="fh"><Inicial ficha={f} /><div>{nome}<div className="meta">{cat.l}{f.campos.ocupacao?.trim() && ` · ${f.campos.ocupacao.trim()}`}</div></div></div>
+            <div className="fh"><Inicial ficha={f} /><div>{nome}<div className="meta">{cat.l}{f.campos.ocupacao?.trim() && ` · ${f.campos.ocupacao.trim()}`}</div>{lugares > 0 && <div className="refs">{emLugares(lugares)}</div>}</div></div>
             <div className="qcard">
               <b>Perguntas para pensar (opcional)</b>
               <ul>{PERGUNTAS_PERSONAGEM.slice(perg, perg + 3).map((p) => <li key={p}>{p}</li>)}</ul>
@@ -84,6 +87,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
               </SecaoAbre>
             ) : <SecaoAbre key={s.k} titulo={s.t} n={preenchidos(f, s)} de={s.campos.length} inicio={s.k === 'per'}>{linhas(s)}</SecaoAbre>)}
             <RelacoesDaFicha ficha={f} />
+            <ApareceEm ficha={f} />
           </>
         )}
 
@@ -104,6 +108,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
             </div>
             <SecaoAbre titulo={secoes[1].t} n={preenchidos(f, secoes[1])} de={secoes[1].campos.length} inicio={false}>{linhas(secoes[1])}</SecaoAbre>
             <LigadoA ficha={f} />
+            <ApareceEm ficha={f} />
           </>
         )}
 
@@ -118,8 +123,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
           </>
         )}
 
-        <div className="meta" style={{ margin: '14px 2px' }}>O “aparece em” (capítulos e cenas) chega na próxima parte.</div>
-        <div className="row2">
+        <div className="row2" style={{ marginTop: 16 }}>
           <button className="btn ghost" onClick={() => ir({ tela: 'ia', id: livroId, alvo: `ficha.${f.id}` })}>Copiar p/ IA</button>
           <button className="btn ghost" onClick={() => setFolha('menu')}>Mais opções</button>
         </div>
@@ -147,7 +151,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
         <Sheet onClose={fechar}>
           <div className="confirm">
             <h4>Mover ficha para a lixeira?</h4>
-            <p>O texto dos capítulos não muda. As relações e ligações dela somem das outras fichas e voltam se você recuperar (até 30 dias).</p>
+            <p>O texto dos capítulos não muda: o nome citado continua lá. As relações e ligações dela somem das outras fichas e voltam se você recuperar (até 30 dias).</p>
             <div className="row2">
               <button className="btn ghost" onClick={fechar}>Cancelar</button>
               <button className="btn danger" onClick={() => { mudar((d) => ({ ...d, fichas: fichaParaLixeira(d.fichas, f.id, Date.now()) })); avisar('Ficha na lixeira'); ir({ tela: 'area', id: livroId, area: info.area }, true); }}>Excluir</button>

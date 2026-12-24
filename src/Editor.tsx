@@ -3,8 +3,10 @@
  * - Barra em uma linha que rola para o lado; "Estilo" e "Aa" abrem um menu pequeno colado nela (editor v2).
  *   Desfazer (e Pronto, no celular) ficam sempre à mostra. Buscar, histórico e modo foco estão no ⋮ do topo.
  * - Avisa as mudanças pouco depois de parar de digitar (quem chama salva) e ao sair da tela.
+ * - "/" cita uma ficha do livro (F5): menu junto do cursor; tocar na referência mostra o resumo da ficha.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
@@ -13,10 +15,18 @@ import StarterKit from '@tiptap/starter-kit';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import Highlight from '@tiptap/extension-highlight';
 import { Placeholder } from '@tiptap/extensions';
-import type { Aparencia, CorPagina, Doc } from './data.ts';
+import type { Aparencia, CorPagina, Doc, Ficha, TipoFicha } from './data.ts';
 import { ativo } from './editorAtivo.ts';
 import { alternarManuscrito } from './manuscrito.ts';
-import { achar, moverBloco, type Achado } from './textoEditor.ts';
+import { MenuBarra } from './MenuBarra.tsx';
+import { Referencia } from './Referencia.ts';
+import { opcoesBarra } from './referencias.ts';
+import { conferirRefs, mapaFichas, refDe } from './refsDoc.ts';
+import { useApp } from './store.tsx';
+import { abrirFicha, ResumoFicha } from './telas/Aparece.tsx';
+import { NovaFicha } from './telas/Fichas.tsx';
+import { achar, barraNoCursor, colarPontuacao, moverBloco, porBarra, trocarPorRef, type Achado } from './textoEditor.ts';
+import { avisar } from './ui.tsx';
 
 /** Recuo da primeira linha e bloco manuscrito: marcações do parágrafo. */
 const Paragrafo = Extension.create({
@@ -156,13 +166,40 @@ function acompanhar(e: Editor) {
   });
 }
 
-export function EditorTexto({ doc, onChange, onDigitando, aparencia, onAparencia }: {
+/** Leva até uma referência do texto e pisca nela, para achar com os olhos. */
+function mostrarRef(e: Editor, alvo: { ficha?: string; pos?: number }) {
+  let onde = -1;
+  e.state.doc.descendants((n, pos) => { if (onde < 0 && n.type.name === 'ref' && (alvo.ficha ? n.attrs.id === alvo.ficha : pos === alvo.pos)) onde = pos; });
+  const el = onde < 0 ? null : (e.view.nodeDOM(onde) as HTMLElement | null);
+  el?.scrollIntoView({ block: 'center' });
+  el?.animate?.([{ backgroundColor: 'rgb(224 168 74 / .6)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-in' });
+}
+
+type FolhaRef = { ver: string; pos: number } | { criar: TipoFicha; nome: string; onde: { from: number; to: number } };
+
+export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparencia, onAparencia }: {
+  /** Id do capítulo ou rascunho aberto. */
+  chave: string;
+  livroId: string;
   doc: Doc | null;
   onChange: (doc: Doc, texto: string) => void;
   onDigitando?: (texto: string) => void;
   aparencia: Aparencia;
   onAparencia: (a: Partial<Aparencia>) => void;
 }) {
+  const { dados } = useApp();
+  const fichas = useMemo(() => mapaFichas(dados.fichas.filter((f) => f.livroId === livroId)), [dados.fichas, livroId]);
+  const fichasAgora = useRef(fichas);
+  fichasAgora.current = fichas;
+  // O texto abre com o nome atual de cada ficha citada.
+  const [inicial] = useState(() => conferirRefs(doc, fichas));
+  const [folhaRef, setFolhaRef] = useState<FolhaRef | null>(null);
+  // Menu "/": tipo escolhido na mão, "/" que a pessoa mandou fechar e linha marcada. Cada um vale só para aquela "/".
+  const [escolha, setEscolha] = useState<{ from: number; tipo: TipoFicha } | null>(null);
+  const [dispensada, setDispensada] = useState<number | null>(null);
+  const [marca, setMarca] = useState({ chave: '', i: 0 });
+  const teclas = useRef<(ev: KeyboardEvent) => boolean>(() => false);
+  const jaFocou = useRef(false);
   const [pop, setPop] = useState<null | 'estilo' | 'aa'>(null);
   const barra = useRef<HTMLDivElement>(null);
   const linha = useRef<HTMLDivElement>(null);
@@ -185,12 +222,35 @@ export function EditorTexto({ doc, onChange, onDigitando, aparencia, onAparencia
       TaskList,
       TaskItem.configure({ nested: true, a11y: { checkboxLabel: (n) => `Feito: ${n.textContent || 'item vazio'}` } }),
       Paragrafo,
+      Referencia.configure({ fichas: () => fichasAgora.current }),
       Busca,
       Placeholder.configure({ placeholder: ({ node }) => (node.type.name === 'heading' ? 'Título' : 'Comece a escrever…') }),
     ],
-    content: doc ?? undefined,
+    content: inicial ?? undefined,
     shouldRerenderOnTransaction: true,
-    editorProps: { attributes: { class: 'ed-texto', 'aria-label': 'Texto do capítulo', role: 'textbox', 'aria-multiline': 'true', spellcheck: 'true', lang: 'pt-BR' } },
+    editorProps: {
+      attributes: { class: 'ed-texto', 'aria-label': 'Texto do capítulo', role: 'textbox', 'aria-multiline': 'true', spellcheck: 'true', lang: 'pt-BR' },
+      handleKeyDown: (_, ev) => teclas.current(ev),
+      handleTextInput: (view, from, to, texto) => {
+        const tr = colarPontuacao(view.state, from, to, texto);
+        if (tr) view.dispatch(tr);
+        return !!tr;
+      },
+      handleDOMEvents: {
+        // Tocar na referência abre o resumo: o cursor não anda e o teclado não sobe.
+        mousedown: (_, ev) => {
+          if (ev.button !== 0 || !(ev.target as Element).closest('.ref')) return false;
+          ev.preventDefault();
+          return true;
+        },
+        click: (view, ev) => {
+          const el = (ev.target as Element).closest('.ref');
+          if (!el) return false;
+          view.state.doc.descendants((n, pos) => { if (n.type.name === 'ref' && view.nodeDOM(pos) === el) { setFolhaRef({ ver: n.attrs.id, pos }); (view.dom as HTMLElement).blur(); } });
+          return true;
+        },
+      },
+    },
     onUpdate: ({ editor: e }) => {
       pendente.current = e;
       onDigitando?.(e.getText({ blockSeparator: '\n' }));
@@ -199,6 +259,7 @@ export function EditorTexto({ doc, onChange, onDigitando, aparencia, onAparencia
     },
     onFocus: ({ editor: e }) => {
       setEditando(true);
+      jaFocou.current = true;
       // O teclado leva um instante para abrir: confere de novo depois.
       window.setTimeout(() => cursorVisivel(e), 350);
     },
@@ -212,10 +273,17 @@ export function EditorTexto({ doc, onChange, onDigitando, aparencia, onAparencia
 
   useEffect(() => {
     ativo.editor = editor;
+    // Veio de "Aparece em" (ou voltou de uma ficha aberta pelo texto): vai até a citação.
+    // Na 1ª abertura o TipTap pode criar o editor duas vezes: o pedido só vale para o que ficou vivo.
+    const alvo = ativo.alvo;
+    if (editor && !editor.isDestroyed && alvo?.chave === chave) {
+      ativo.alvo = null;
+      window.setTimeout(() => { if (!editor.isDestroyed) mostrarRef(editor, alvo); }, 80);
+    }
     return () => {
       if (ativo.editor === editor) ativo.editor = null;
     };
-  }, [editor]);
+  }, [editor, chave]);
 
   // Ao sair da tela (ou fechar o app), salva o que ainda estava esperando.
   useEffect(() => {
@@ -257,8 +325,60 @@ export function EditorTexto({ doc, onChange, onDigitando, aparencia, onAparencia
     return () => el.removeEventListener('wheel', roda);
   }, [editor]);
 
+  // Saiu daquela "/": o que foi escolhido para ela não vale mais.
+  const noCursor = editor && barraNoCursor(editor.state);
+  const temBarra = !!noCursor;
+  useEffect(() => {
+    if (!temBarra) { setDispensada(null); setEscolha(null); }
+  }, [temBarra]);
+
+  // O + da barra de baixo e o botão "/" abrem o menu por aqui.
+  const citar = (tipo?: TipoFicha) => {
+    if (!editor) return;
+    if (!editor.isFocused) editor.commands.focus(jaFocou.current ? null : 'end');
+    editor.view.dispatch(porBarra(editor.state));
+    editor.commands.focus();
+    const b = barraNoCursor(editor.state);
+    setPop(null);
+    setDispensada(null);
+    setEscolha(b && tipo ? { from: b.from, tipo } : null);
+  };
+  useEffect(() => {
+    ativo.citar = citar;
+    return () => { if (ativo.citar === citar) ativo.citar = null; };
+  });
+
   if (!editor) return null;
   const e = editor;
+  const barraRef = editando && !pop && !folhaRef && noCursor && noCursor.from !== dispensada ? noCursor : null;
+  const opcoes = barraRef && opcoesBarra(dados.fichas, livroId, barraRef.q, escolha?.from === barraRef.from ? escolha.tipo : null);
+  const chaveMarca = barraRef && opcoes ? `${barraRef.from} ${barraRef.q} ${opcoes.tipo}` : '';
+  const marcado = marca.chave === chaveMarca ? marca.i : 0;
+
+  const porFicha = (f: Ficha, onde: { from: number; to: number }) => {
+    // a "/" ainda está onde estava? (a folha de criar fica aberta por cima do texto)
+    const b = onde.to <= e.state.doc.content.size && e.state.doc.textBetween(onde.from, onde.from + 1) === '/' ? onde : { from: e.state.selection.to, to: e.state.selection.to };
+    e.view.dispatch(trocarPorRef(e.state, b, refDe(f)));
+    e.commands.focus();
+  };
+  const escolher = (i: number) => {
+    if (!barraRef || !opcoes) return;
+    const f = opcoes.itens[i];
+    if (f) return porFicha(f, barraRef);
+    setDispensada(barraRef.from);
+    setFolhaRef({ criar: opcoes.tipo, nome: opcoes.criar, onde: barraRef });
+    e.commands.blur();
+  };
+  teclas.current = (ev) => {
+    if (!barraRef || !opcoes || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return false;
+    const n = opcoes.itens.length + 1;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') setMarca({ chave: chaveMarca, i: (marcado + (ev.key === 'ArrowDown' ? 1 : n - 1)) % n });
+    else if (ev.key === 'Enter' || ev.key === 'Tab') escolher(marcado);
+    else if (ev.key === 'Escape') { ev.stopPropagation(); setDispensada(barraRef.from); }
+    else return false;
+    return true;
+  };
+  const vista = folhaRef && 'ver' in folhaRef ? fichas.get(folhaRef.ver) : undefined;
   const recuo = !!e.getAttributes('paragraph').recuo;
   const manuscrito = !!e.getAttributes('paragraph').manuscrito;
   const bloco = blocoAtual(e);
@@ -277,6 +397,11 @@ export function EditorTexto({ doc, onChange, onDigitando, aparencia, onAparencia
         <div className="ed-linha" ref={linha}>
           <Btn label="Estilo" className="ed-larga" abre={pop === 'estilo'} onClick={() => setPop(pop === 'estilo' ? null : 'estilo')}>Estilo ▾</Btn>
           <Btn label="Aparência" className="ed-larga" abre={pop === 'aa'} onClick={() => setPop(pop === 'aa' ? null : 'aa')}>Aa</Btn>
+          <Btn label="Inserir referência" className="ed-ref" abre={!!opcoes} onClick={() => {
+            if (!barraRef) citar();
+            else if (barraRef.q) setDispensada(barraRef.from);
+            else e.chain().focus().deleteRange(barraRef).run();
+          }}>/</Btn>
           <Btn label="Negrito" on={e.isActive('bold')} onClick={faz(() => e.chain().focus().toggleBold().run())}><b>N</b></Btn>
           <Btn label="Itálico" on={e.isActive('italic')} onClick={faz(() => e.chain().focus().toggleItalic().run())}><i style={{ fontFamily: 'var(--f-book)' }}>I</i></Btn>
           <Btn label="Destaque" on={e.isActive('highlight')} onClick={faz(() => e.chain().focus().toggleHighlight().run())}><span className="ed-hl">A</span></Btn>
@@ -324,6 +449,17 @@ export function EditorTexto({ doc, onChange, onDigitando, aparencia, onAparencia
         )}
       </div>
       <EditorContent editor={e} />
+      {barraRef && opcoes && <MenuBarra editor={e} pos={barraRef.from} opcoes={opcoes} marcado={marcado} onTipo={(tipo) => setEscolha({ from: barraRef.from, tipo })} onEscolher={escolher} />}
+      {/* Fora da página do livro, para não herdar a letra nem as cores dela. */}
+      {folhaRef && createPortal(
+        'criar' in folhaRef ? (
+          <NovaFicha livroId={livroId} tipo={folhaRef.criar} nome={folhaRef.nome} onClose={() => setFolhaRef(null)}
+            aoCriar={(f) => { setFolhaRef(null); porFicha(f, folhaRef.onde); avisar('Ficha criada. Complete quando quiser.'); }} />
+        ) : vista ? (
+          <ResumoFicha ficha={vista} onClose={() => setFolhaRef(null)} onAbrir={() => { ativo.alvo = { chave, pos: folhaRef.pos }; abrirFicha(vista); }} />
+        ) : null,
+        document.body,
+      )}
     </div>
   );
 }

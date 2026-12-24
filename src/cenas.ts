@@ -7,7 +7,7 @@ export function doCapitulo(cenas: Cena[], capituloId: string): Cena[] {
 
 export function novaCena(cenas: Cena[], livroId: string, capituloId: string, agora: number, id: string, titulo = ''): Cena {
   const ordens = cenas.filter((c) => c.capituloId === capituloId).map((c) => c.ordem);
-  return { id, livroId, capituloId, ordem: ordens.length ? Math.max(...ordens) + 1 : 1, titulo, momento: '', clima: '', resumo: '', perguntas: PERGUNTAS_CENA.map(() => ''), mostrarModelo: true, criadoEm: agora, editadoEm: agora };
+  return { id, livroId, capituloId, ordem: ordens.length ? Math.max(...ordens) + 1 : 1, titulo, momento: '', clima: '', resumo: '', fichas: [], perguntas: PERGUNTAS_CENA.map(() => ''), mostrarModelo: true, criadoEm: agora, editadoEm: agora };
 }
 
 export function moverCena(cenas: Cena[], id: string, delta: -1 | 1): Cena[] {

@@ -3,6 +3,7 @@ import { ROTEIROS, type Capitulo, type Ficha, type Ideia, type Livro, type Rascu
 import { textoFicha } from './fichas.ts';
 import { textoVinculos, type Universo } from './relacoes.ts';
 import { textoDoc } from './ideias.ts';
+import { mapaFichas } from './refsDoc.ts';
 
 export type Pedido = 'coerencia' | 'continuidade' | 'correcao' | 'estilo' | 'livre';
 export const PEDIDOS: { v: Pedido; l: string; texto: string }[] = [
@@ -28,6 +29,7 @@ export interface OpcoesIA {
 
 export function montarTextoIA(o: OpcoesIA): string {
   const partes: string[] = [];
+  const fichas = o.universo && mapaFichas(o.universo.fichas);
   const pedido = o.pedido === 'livre' ? (o.pedidoLivre ?? '').trim() : PEDIDOS.find((p) => p.v === o.pedido)!.texto;
   if (pedido) partes.push(pedido);
   if (o.incluirLivro) {
@@ -42,8 +44,8 @@ export function montarTextoIA(o: OpcoesIA): string {
   for (const f of o.fichas ?? []) partes.push([textoFicha(f, o.universo?.fichas ?? o.fichas ?? []), o.universo ? textoVinculos(o.universo, f) : ''].filter(Boolean).join('\n'));
   if (o.ideias?.length) partes.push(['## Ideias para considerar', ...o.ideias.map((i) => `- ${i.texto.trim()}`)].join('\n'));
   for (const { cap, numero } of o.capitulos) {
-    partes.push(`## Capítulo ${numero}${cap.titulo.trim() ? ` · ${cap.titulo.trim()}` : ''}\n${textoDoc(cap.conteudo).trim() || '(sem texto)'}`);
+    partes.push(`## Capítulo ${numero}${cap.titulo.trim() ? ` · ${cap.titulo.trim()}` : ''}\n${textoDoc(cap.conteudo, fichas).trim() || '(sem texto)'}`);
   }
-  if (o.rascunho) partes.push(`## Rascunho${o.rascunho.titulo.trim() ? `: ${o.rascunho.titulo.trim()}` : ''}\n${textoDoc(o.rascunho.conteudo).trim() || '(sem texto)'}`);
+  if (o.rascunho) partes.push(`## Rascunho${o.rascunho.titulo.trim() ? `: ${o.rascunho.titulo.trim()}` : ''}\n${textoDoc(o.rascunho.conteudo, fichas).trim() || '(sem texto)'}`);
   return partes.join('\n\n') + '\n';
 }
