@@ -115,7 +115,7 @@ button.card:hover, a.card:hover { border-color: var(--border-strong); }
 
 /* folha (sheet) */
 .shade { position: fixed; inset: 0; z-index: 40; background: var(--shade); animation: fade .15s; }
-.sheet { position: fixed; z-index: 41; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; background: var(--raised); border-radius: 24px 24px 0 0; padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); animation: sobe .2s ease; }
+.sheet { position: fixed; z-index: 41; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; background: var(--raised); border-radius: 24px 24px 0 0; padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); animation: sobe .2s ease; }
 .sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border-strong); margin: 0 auto 12px; }
 .sheet h5 { margin: 0 4px 12px; font-size: 13px; color: var(--muted); font-weight: 500; }
 @keyframes sobe { from { transform: translate(-50%, 30%); opacity: .4; } }

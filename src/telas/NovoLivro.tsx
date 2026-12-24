@@ -26,7 +26,7 @@ export function NovoLivro() {
 
   return (
     <>
-      <Topo cima={passo === 1 ? 'Biblioteca' : 'Novo livro'} tela={passo === 1 ? 'Novo livro' : 'Como começar'} />
+      <Topo cima={passo === 1 ? 'Biblioteca' : 'Novo livro'} tela={passo === 1 ? 'Novo livro' : 'Como começar'} voltar={passo === 2 ? () => setPasso(1) : undefined} />
       <main className="scroll">
         <div className="passos"><i className="on" /><i className={passo === 2 ? 'on' : ''} /></div>
         {passo === 1 ? (

@@ -39,6 +39,11 @@ ids, com o resultado de cada documento guardado em memória (não há índice sa
 - **Copiar, importar ou duplicar livro:** as fichas ganham id novo, então as referências e as listas `fichas[]` são refeitas
   (`src/backup.ts`). Campo novo que guarde id de ficha precisa entrar aí também.
 
+## Navegação e o voltar do celular
+Cada tela aberta é uma entrada do histórico, e `src/trilha.ts` guarda a lista (regras puras, com testes). `ir()` (`src/store.tsx`)
+volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta ‹ (`subir()`) nunca empilha. Uma folha aberta
+(`Sheet`) ocupa uma entrada a mais. Por isso, **navegar sempre por `ir()` ou `subir()`**, nunca mexendo em `location.hash`.
+
 ## O que reaproveitar do CP Hub (copiando, nunca importando)
 | Peça do CP Hub | Uso aqui |
 |---|---|

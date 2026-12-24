@@ -5,7 +5,7 @@ Ambiente para organizar, planejar, escrever e acompanhar livros, do primeiro rab
 Cada livro é um **pequeno universo independente**: capítulos, cenas, rascunhos, ideias, personagens,
 locais, climas, imagens e referências pertencem a uma obra e se ligam entre si, sem misturar com outras.
 
-**Situação:** versão 0.8.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 partes 1 e 2 fichas, relações e ligações). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
+**Situação:** versão 0.9.1 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 partes 1 a 3 fichas, relações, ligações e `/` no editor). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
 
 ## O que já funciona (F1)
 - **Biblioteca:** livros em cartões com capa, gênero, descrição, última edição e situação; filtros por situação e
@@ -19,7 +19,7 @@ locais, climas, imagens e referências pertencem a uma obra e se ligam entre si,
   restaurar (substituir tudo ou importar um livro sem apagar nada), política de privacidade.
 - **Navegação:** barra de cima com ‹ e título em dois níveis; barra de baixo com 5 ações e **+** no meio
   (Biblioteca · Ideias · + · Comunidade · Ajustes; dentro do livro: Painel · Capítulos · + · Fichas · Ideias);
-  o voltar do celular fecha as folhas.
+  o voltar do celular fecha as folhas (puxar para baixo também), sobe pelas telas e, na Biblioteca, sai do app.
 - **PWA:** instala no celular e no computador e abre sem internet depois da primeira visita.
 - Dados **só no aparelho** (IndexedDB, com reserva no localStorage). Cada mudança é gravada na hora; ao fechar o app,
   uma cópia de emergência vai para o localStorage e, ao abrir, o app usa a cópia mais nova.

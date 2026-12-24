@@ -10,6 +10,7 @@
 | 18/11/2026 | P6: leitor do livro | https://claude.ai/artifact/TxusD6ABSfWRdgtYYPYix6 | `docs/previas/leitor.html` | **aprovada** (18/11) |
 | 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11) |
 | 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | **aprovada** (23/12); a nota do autor fica para depois |
+| 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | v1, **aguardando escolha** |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -96,3 +97,13 @@
   classificação e avisos; "o texto é meu" (obrigatório) e "feito com IA" (selo).
 - **Meu painel:** leituras, curtidas, seguidores, **leituras por capítulo** (onde leitores param), publicações
   (atualizar, despublicar, estatísticas), privacidade (perfil, quem sigo, 18+, bloqueados).
+
+## P8: nova barra de navegação (v1)
+Inspirada na barra do CP Hub (E49: casa · peça do meio · +), com as mesmas medidas, vidro e menus. A prévia deixa trocar as opções.
+- **Barra:** três peças com gaveta (recomendada) · três peças · barra única com 4 atalhos.
+  No livro e no editor: casa (Biblioteca) · Capítulos, Painel, Fichas · **+**. Fora do livro: casa · Ideias, Continuar, Buscar · **+**.
+- **Gaveta:** puxar a barra para cima (ou tocar no tracinho) mostra todas as áreas do livro e os outros livros.
+- **⋮ em todas as telas:** primeiro as ações da tela, depois Ajustes e Comunidade (Em breve), a busca por último. No editor, também “Ir para a Biblioteca”.
+- **Menu do +:** compacto, em cima do + (recomendado), ou folha como hoje. Os dois fecham ao puxar para baixo.
+- **Vidro fosco:** interruptor em Ajustes › Personalização. Sobre a página clara do editor, a barra e os menus ficam mais fechados, para ler bem.
+- **Cor:** dourado (recomendado, para diferenciar os apps) ou o verde do CP Hub.

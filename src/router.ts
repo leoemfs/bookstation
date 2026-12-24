@@ -54,6 +54,7 @@ export function acima(r: Rota): Rota | null {
   if (r.tela === 'editor' || r.tela === 'capitulo') return { tela: 'area', id: r.id, area: 'capitulos' };
   if (r.tela === 'cena') return { tela: 'capitulo', id: r.id, cap: r.cap };
   if (r.tela === 'ficha') return { tela: 'area', id: r.id, area: r.area };
+  if (r.tela === 'ia' && r.alvo.startsWith('cap.')) return { tela: 'editor', id: r.id, cap: r.alvo.slice(4) };
   if (r.tela === 'area' || r.tela === 'ia') return { tela: 'livro', id: r.id };
   return { tela: 'biblioteca' };
 }

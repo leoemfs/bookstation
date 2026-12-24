@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova barra BookStation</title>
+<meta name="claude:search" content="Prévia navegável da nova barra de navegação do BookStation, um app de escrever livros. Um celular desenhado funciona com o toque: três versões da barra de baixo, menu de três pontinhos em todas as telas, menu do +, vidro fosco e cor de destaque. Visual escuro com dourado. Também chamada de protótipo ou mock-up de navegação.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap">
+<style>
+/* Página: celular de um lado, escolhas do outro. O celular usa os mesmos tamanhos, vidro e menus do CP Hub (Central Pessoal). */
+:root{color-scheme:dark;--f-ui:Roboto,"Inter",system-ui,sans-serif;--f-book:"Literata",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#17130c;color:#f5f2ea;font:16px/1.5 var(--f-ui);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid #e0a84a;outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pag{max-width:1080px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:18px;justify-items:center}
+.pag>*{width:100%;max-width:440px}
+h1{font:600 32px/1.08 var(--f-book);margin:0}
+h2{font:600 21px/1.2 var(--f-book);margin:0 0 8px}
+.pag p{margin:6px 0 0;color:#c9c1af}
+.escolha{display:grid;gap:8px}
+.escolha h2{margin:0}
+.tri{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:5px;border-radius:16px;background:#2a2317}
+.tri button{min-height:44px;border:0;border-radius:12px;background:none;color:#c9c1af;font-size:14px;font-weight:600;line-height:1.2;padding:6px}
+.tri button.on{background:#e0a84a;color:#1a1204}
+.dizer{font-size:14.5px;color:#c9c1af;margin:0!important}
+.copiar{min-height:48px;border:0;border-radius:14px;background:#e0a84a;color:#1a1204;font-weight:700;padding:0 18px;width:100%}
+.lado{display:grid;gap:26px}
+.passos{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 18px;font-size:15px;align-items:baseline}
+.passos b{font-variant-numeric:tabular-nums;font-size:22px;text-align:right}
+.passos i{font-style:normal;color:#c9c1af;font-size:13px;text-align:right}
+.passos .antes{color:#8f8671;font-weight:500}.passos .agora{color:#e0a84a}
+.dupla{display:grid;gap:10px}
+.dupla figure{margin:0;display:grid;gap:8px}
+.dupla figcaption{font-size:14px;color:#c9c1af}
+.dupla .chao{position:relative;height:92px;border-radius:18px;overflow:hidden;background:#000}
+
+/* ---------- celular ---------- */
+.fone{--bg:#000;--surface:#0f0f10;--raised:#1c1c1e;--border:#2a2a2e;--forte:#3a3a40;--text:#f5f5f7;--muted:#a1a1aa;--faint:#71717a;
+  --accent:#e0a84a;--acc-t:#e8b45c;--on:#1a1204;--red:#f87171;
+  --glass:rgb(22 22 26/.6);--painel:rgb(20 20 24/.7);--desf:blur(18px) saturate(140%);--shade:rgb(0 0 0/.35);--hero:linear-gradient(160deg,#2a1f0e,#121113 70%);
+  --soft:color-mix(in srgb,var(--accent) 15%,transparent);
+  background:var(--bg);color:var(--text);font:15px/1.45 var(--f-ui)}
+.fone.verde{--accent:#22c55e;--acc-t:#4ade80;--on:#04130a;--hero:linear-gradient(160deg,#0c2417,#101211 70%)}
+.fone.claro{--bg:#f4f5f7;--surface:#fff;--raised:#eceef1;--border:#d3d7dd;--forte:#bfc5cd;--text:#111316;--muted:#5b6270;--faint:#8a919c;--acc-t:#8a5608;--red:#b91c1c;
+  --glass:rgb(255 255 255/.6);--painel:rgb(255 255 255/.72);--hero:linear-gradient(160deg,#f5e6c8,#fff 70%);color-scheme:light}
+.fone.claro.verde{--acc-t:#166534;--hero:linear-gradient(160deg,#d8f3e2,#fff 70%)}
+.fone.solido{--glass:var(--surface);--painel:var(--surface);--desf:none}
+.tela{position:relative;height:min(800px,calc(100vh - 150px));min-height:580px;border-radius:34px;overflow:hidden;border:1px solid #4a3f2b;box-shadow:0 24px 60px rgb(0 0 0/.45);user-select:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:70px 14px 118px;scrollbar-width:none;overscroll-behavior:contain}
+.scroll::-webkit-scrollbar{display:none}
+.topo{position:absolute;inset:0 0 auto;z-index:5;height:56px;display:flex;align-items:center;gap:4px;padding:0 8px;background:var(--glass);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);border-bottom:1px solid var(--border)}
+.topo .t{flex:1;display:flex;align-items:center;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden}
+.topo .t.so{padding-left:8px}
+.topo .t button{background:none;border:0;padding:8px 6px;color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;border-radius:9px}
+.topo .t button:active{background:var(--soft);color:var(--acc-t)}
+.topo .t span{color:var(--muted);font-weight:500;margin-right:6px}.topo .t b{overflow:hidden;text-overflow:ellipsis;flex:none;max-width:68%}.topo .t b:only-child{max-width:100%}
+.ib{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:12px;flex:none}
+.ib.on{background:var(--raised)}.ib.back{color:var(--acc-t)}
+.salvo{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.salvo::before{content:"";width:7px;height:7px;border-radius:50%;background:#4ade80}
+/* barra de baixo: mesmas medidas do CP Hub (E49) */
+.barra{--p:68px;position:absolute;z-index:6;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;touch-action:none;transition:transform .24s ease,opacity .24s ease}
+.barra.some{transform:translateY(calc(100% + 24px))}
+.peca,.casa{background:var(--glass);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);box-shadow:0 8px 24px rgb(0 0 0/.4)}
+.casa{flex:none;width:var(--p);height:var(--p);border-radius:50%;border:2px solid var(--accent);color:var(--acc-t);display:grid;place-items:center;padding:0}
+.casa.on{background:color-mix(in srgb,var(--accent) 24%,var(--glass))}
+.casa svg,.mais svg{width:26px;height:26px}
+.peca{flex:1;height:var(--p);border-radius:calc(var(--p)/2);border:1px solid var(--border);display:flex;align-items:center;padding:0 6px;position:relative}
+.tb{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;padding:0;color:var(--muted);font-size:10.5px;font-weight:500}
+.tb i{width:52px;max-width:100%;height:34px;border-radius:14px;display:grid;place-items:center}
+.tb.on,.tb.meio{color:var(--acc-t)}
+.tb.meio i{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc-t) 45%,transparent)}
+.tb.on i{background:var(--soft)}
+.mais{flex:none;width:var(--p);height:var(--p);border-radius:50%;border:0;background:var(--accent);color:var(--on);display:grid;place-items:center;padding:0;box-shadow:0 8px 24px rgb(0 0 0/.4)}
+.mais svg{stroke-width:2.4;transition:transform .2s}.mais.on svg{transform:rotate(45deg)}
+.alca{position:absolute;left:50%;top:-24px;width:120px;margin-left:-60px;height:26px;background:none;border:0;padding:0}
+.alca::before{content:"";position:absolute;left:50%;bottom:9px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--forte)}
+.barra.unica{gap:0;background:var(--glass);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);border:1px solid var(--border);border-radius:36px;padding:5px;box-shadow:0 8px 24px rgb(0 0 0/.4);--p:58px}
+.unica .peca,.unica .casa{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.unica .peca{border:0;padding:0 4px}.unica .casa.on{background:var(--soft)}.unica .mais{box-shadow:none}.unica .tb i{width:44px}
+/* menus */
+.fundo{position:absolute;inset:0;z-index:7;background:var(--shade);animation:ap .15s}
+.fundo.leve{background:none}
+.pop{position:absolute;z-index:8;min-width:236px;max-width:280px;border:1px solid var(--border);border-radius:16px;background:var(--painel);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);box-shadow:0 14px 34px rgb(0 0 0/.5);overflow:hidden;animation:pop .14s ease-out}
+.pop.cima{top:54px;right:8px;transform-origin:top right;max-height:calc(100% - 70px);overflow-y:auto}
+.pop.baixo{right:12px;bottom:92px;transform-origin:bottom right;touch-action:none}
+.pop button{width:100%;min-height:46px;display:flex;align-items:center;gap:13px;padding:0 15px;background:none;border:0;border-top:1px solid var(--border);text-align:left;font-size:15px}
+.pop button:first-child{border-top:0}.pop button:active{background:var(--soft)}
+.pop svg{width:19px;height:19px;color:var(--muted)}
+.pop hr{border:0;height:6px;margin:0;background:rgb(0 0 0/.28);border-top:1px solid var(--border)}
+.claro .pop hr{background:rgb(0 0 0/.06)}
+.pop .busca,.pop .busca svg,.pop .dest,.pop .dest svg{color:var(--acc-t)}
+.pop .ruim,.pop .ruim svg{color:var(--red)}
+.tag{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:99px;background:rgb(96 165 250/.18);color:#8dbffc}
+.claro .tag{color:#1d4ed8}
+.apagado{color:var(--muted)}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}@keyframes ap{from{opacity:0}}@keyframes sobe{from{transform:translateY(60%)}}
+.folha{position:absolute;inset:auto 0 0;z-index:8;border-radius:26px 26px 0 0;border-top:1px solid var(--forte);background:var(--painel);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);padding:0 14px 20px;touch-action:none;max-height:86%;animation:sobe .22s cubic-bezier(.2,.8,.2,1)}
+.folha header{padding:10px 4px 12px;cursor:grab}
+.folha header::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--forte);margin:0 auto 12px}
+.folha h5{margin:0;font-size:15px;font-weight:600}
+.folha h6{margin:16px 4px 8px;font-size:13px;font-weight:500;color:var(--muted)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g3 button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid var(--border);border-radius:18px;font-size:13px;padding:8px 4px}
+.g3 svg{color:var(--acc-t)}.g3 .on{border-color:var(--accent);background:var(--soft)}.g3 small{font-size:11px;color:var(--faint);margin-top:-5px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g2 .cd{display:grid;gap:6px}.g2 i{width:36px;height:36px;border-radius:12px;background:var(--soft);color:var(--acc-t);display:grid;place-items:center}.g2 b{font-size:14.5px}
+.outros{display:flex;gap:10px}.outros button{display:flex;align-items:center;gap:10px;flex:1;background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid var(--border);border-radius:16px;padding:8px;text-align:left;font-size:13px;line-height:1.25}
+/* conteúdo */
+.cd{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px;color:var(--text)}
+.fila{display:flex;gap:14px;align-items:center}
+.pilha{display:grid;gap:10px}
+.capa{flex:none;width:64px;height:92px;border-radius:5px 10px 10px 5px;padding:8px;display:flex;align-items:flex-end;font:600 11px/1.15 var(--f-book);color:#fff;box-shadow:inset 6px 0 0 rgb(0 0 0/.25)}
+.capa.p{width:34px;height:48px;padding:0;font-size:0}
+.scroll h3{font:600 25px/1.2 var(--f-book);margin:2px 2px 12px}.cd h4{margin:0 0 3px;font:600 17px/1.25 var(--f-book)}.cd h4.u{font:600 15px/1.3 var(--f-ui)}
+.m{color:var(--muted);font-size:13px}
+.r{font-size:13px;color:var(--faint);margin:20px 4px 8px}
+.pl{display:inline-block;margin-top:6px;font-size:11.5px;padding:3px 9px;border-radius:99px;background:rgb(74 222 128/.14);color:#4ade80;font-weight:500}
+.pl.a{background:rgb(96 165 250/.16);color:#7db4fb}.pl.v{background:rgb(196 165 253/.17);color:#c4a5fd}.pl.d{background:var(--soft);color:var(--acc-t)}
+.claro .pl{color:#15803d}.claro .pl.a{color:#1d4ed8}.claro .pl.v{color:#6d28d9}.claro .pl.d{color:var(--acc-t)}
+.hero{background:var(--hero);border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+.n{flex:none;width:36px;height:36px;border-radius:12px;background:var(--raised);color:var(--muted);display:grid;place-items:center;font-weight:600}
+.av{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:600 19px var(--f-book);color:#fff}
+.seg{display:flex;gap:4px;padding:5px;border-radius:16px;background:var(--raised);margin-bottom:12px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:12px;background:none;color:var(--muted);font-weight:600;font-size:14px}
+.seg .on{background:var(--soft);color:var(--acc-t);box-shadow:inset 0 0 0 1px var(--accent)}
+.fichas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px}
+.fichas span{flex:none;padding:8px 13px;border-radius:99px;background:var(--raised);color:var(--muted);font-size:13px;border:1px solid transparent}
+.fichas .on{background:var(--soft);color:var(--acc-t);border-color:var(--accent)}
+.papel{background:#efe3c4;color:#3a2f1c;border-radius:18px;padding:22px 18px 30px;font:17px/1.7 var(--f-book)}
+.papel h3{text-align:center;font-size:22px;margin:0 0 14px}.fone .papel p{margin:0 0 .8em;color:inherit}
+/* sobre a página clara do editor, barra e menus ficam mais fechados para ler bem */
+.fone.folhaclara:not(.solido):not(.claro) :is(.barra,.pop,.folha){--glass:rgb(22 22 26/.86);--painel:rgb(20 20 24/.88)}
+.grupo{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.lin{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:11px 14px;background:none;border:0;border-top:1px solid var(--border);text-align:left;font-size:15px}
+.lin:first-child{border-top:0}.lin div{flex:1}.lin small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
+.lin .seg{margin:0;padding:3px;border-radius:12px}.lin .seg button{min-height:34px;font-size:13px;padding:0 9px;border-radius:9px}
+.ch{flex:none;width:46px;height:28px;border-radius:99px;background:var(--forte);position:relative;transition:background .2s}
+.ch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+[aria-checked=true] .ch{background:var(--accent)}[aria-checked=true] .ch::after{transform:translateX(18px)}
+.nada{text-align:center;color:var(--muted);padding:60px 20px}.nada b{display:block;color:var(--text);font-size:17px;margin:10px 0 4px}.nada svg{width:34px;height:34px;color:var(--acc-t)}
+.cbusca{width:100%;height:46px;border-radius:14px;border:1px solid var(--accent);background:var(--raised);padding:0 14px;font-size:16px;margin-bottom:12px;user-select:text}
+.aviso{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:98px;background:var(--text);color:var(--bg);border-radius:12px;padding:10px 15px;font-size:14px;width:max-content;max-width:calc(100% - 40px);text-align:center}
+@media(min-width:860px){
+  .pag{grid-template-columns:420px minmax(0,1fr);gap:28px 56px;padding-top:32px;align-items:start}
+  .pag>*{max-width:none}.cab{grid-column:2;grid-row:1}.barras{grid-column:2;grid-row:2}.fone.tela{grid-column:1;grid-row:1/span 3;position:sticky;top:20px;height:min(840px,calc(100vh - 40px))}.lado{grid-column:2;grid-row:3}
+  h1{font-size:42px}
+}
+@media(max-width:390px){.barra{--p:60px;gap:7px;left:8px;right:8px}.barra.unica{--p:52px}.tb{font-size:10px}.tb i{width:46px}.peca{padding:0 4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="pag">
+  <div class="cab">
+    <h1>Nova barra do BookStation</h1>
+    <p>Use o celular da prévia de verdade: toque na casa, no +, nos ⋮ e puxe os menus para baixo. Os livros são de exemplo.</p>
+  </div>
+  <section class="escolha barras">
+    <h2>Barra de baixo</h2>
+    <div class="tri" id="op-barra"></div>
+    <p class="dizer" id="diz-barra"></p>
+  </section>
+  <div class="fone tela" id="fone"></div>
+  <div class="lado">
+    <section class="escolha"><h2>Menu do +</h2><div class="tri" id="op-mais"></div><p class="dizer" id="diz-mais"></p></section>
+    <section class="escolha"><h2>Cor de destaque</h2><div class="tri" id="op-cor"></div><p class="dizer" id="diz-cor"></p></section>
+    <section class="escolha"><h2>Vidro fosco</h2><div class="tri" id="op-vidro"></div><p class="dizer">Também liga e desliga na prévia: ⋮ › Ajustes › Personalização.</p></section>
+    <button class="copiar" id="copiar">Copiar minha escolha</button>
+    <section>
+      <h2>Toques saindo do editor</h2>
+      <div class="passos" id="passos"></div>
+      <p class="dizer" style="margin-top:10px!important">Com o teclado aberto a barra some para dar espaço ao texto. Os ⋮ continuam no alto, com “Ir para a Biblioteca”.</p>
+    </section>
+    <section>
+      <h2>Os dois apps lado a lado</h2>
+      <div class="dupla" id="dupla"></div>
+      <p>Iguais: fundo preto, cartões, peças da barra, vidro, menu ⋮, menu do + e linhas de Ajustes. Próprio do BookStation: a cor, a letra de livro nos títulos e as capas.</p>
+    </section>
+  </div>
+</main>
+<script>
+{
+const P={casa:'<path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h13V10"/>',busca:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',ideia:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',lixo:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',mais:'<path d="M12 5v14M5 12h14"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',local:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',caneta:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',rasc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',imagem:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',clima:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',bussola:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',estrela:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',enviar:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',baixar:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',ajustes:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',pontos:'<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',voltar:'<path d="M15 5l-7 7 7 7"/>',copia:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',arquivo:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',livro:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>',relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',foco:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',ordem:'<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/>',ligar:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',marcos:'<path d="M5 21V4l9 2 5-1v9l-5 1-9-2"/>',carteira:'<rect x="2.5" y="6" width="19" height="14" rx="2.5"/><path d="M2.5 10.5h19M6 6l9-2.5 1.5 2.5"/>',medidor:'<path d="M4 17a8.5 8.5 0 1 1 16 0"/><path d="M12 15l4-5"/>',banco:'<path d="M4 9l8-5 8 5zM5 20h14M7 12v5M12 12v5M17 12v5"/>'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const LIVROS=[{id:'l1',t:'Mais um dia de outono',g:'Romance',c:'#1f5d6b,#0f2b36',s:['Em escrita',''],q:'hoje · 6 capítulos'},{id:'l2',t:'O farol de sal',g:'Fantasia',c:'#4b3f7d,#1d1740',s:['Planejamento','a'],q:'ontem · 0 capítulos'},{id:'l3',t:'Cartas para o Sul',g:'Drama',c:'#8a4b2a,#3b1c10',s:['Em revisão','v'],q:'há 3 dias · 12 capítulos'}];
+const OP={barra:[['gaveta','Três peças com gaveta','Recomendo. A casa sempre leva à Biblioteca. Puxe a barra para cima (ou toque no tracinho) e todas as áreas do livro aparecem, como no Central.'],['pecas','Três peças','Igual, sem a gaveta. Ideias e as outras áreas ficam no Painel do livro.'],['unica','Barra única','Tudo numa peça só, com 4 atalhos. Cabe Ideias, mas fica menos parecida com o Central.']],
+ mais:[['lista','Compacto','Recomendo. Sobe em cima do +, como no Central. Fecha tocando fora ou puxando para baixo.'],['folha','Folha','Como é hoje, agora fechando ao puxar para baixo.']],
+ cor:[['dourado','Dourado','Recomendo. Cada app com a sua cor: dá para saber em qual você está.'],['verde','Verde do Central','Os dois apps com a mesma cor.']],
+ vidro:[['sim','Ligado',''],['nao','Desligado','']]};
+const E={barra:'gaveta',mais:'lista',cor:'dourado',vidro:'sim',tela:'biblioteca',livro:0,aba:'Capítulos',area:null,tema:'escuro',recolhe:true,buscando:false,q:''};
+let aberto=null,trilha=[];
+const $=s=>document.querySelector(s),fone=$('#fone');
+const capa=(l,p='')=>`<span class="capa ${p}" style="background:linear-gradient(160deg,${l.c})">${l.t}</span>`;
+const noLivro=()=>['painel','capitulos','fichas','ideias','editor','area'].includes(E.tela);
+const L=()=>LIVROS[E.livro];
+
+/* ---------- telas ---------- */
+const CAPS=[['A carta','2.140 palavras','Concluído',''],['Chuva na serra','1.870 palavras','Em revisão','v'],['O que Iracema viu','960 palavras','Em escrita','d'],['Sem título','sem texto ainda','Planejado','a'],['A volta do barco','sem texto ainda','Planejado','a'],['Dona Celeste','sem texto ainda','Planejado','a']];
+const T={
+ biblioteca:()=>{const ls=LIVROS.filter(l=>l.t.toLowerCase().includes(E.q.toLowerCase()));return (E.buscando?`<input class="cbusca" id="cbusca" placeholder="Buscar por título" aria-label="Buscar livros">`:'')+`<h3>Biblioteca</h3><div class="fichas"><span class="on">Todos 3</span><span>Em escrita 1</span><span>Planejamento 1</span><span>Em revisão 1</span></div><div class="pilha" id="livros">${livros(ls)}</div>`},
+ painel:()=>`<div class="fila" style="align-items:flex-start">${capa(L())}<div><h3 style="margin:0">${L().t}</h3><div class="m">${L().g}</div><span class="pl ${L().s[1]}">${L().s[0]}</span></div></div>
+  <button class="cd hero" data-ir="editor" style="margin-top:16px"><div class="m" style="color:var(--acc-t)">Continuar escrevendo</div><h4 style="margin-top:4px">Cap. 1 · A carta</h4><div class="m">Parou em “como quem guarda um segredo.”</div></button>
+  <div class="r">Áreas do livro</div><div class="g2">${AREAS.map((a,i)=>`<button class="cd" data-area="${a[1]}"><i>${I(a[0])}</i><b>${a[1]}</b><span class="m">${CONTA[i]}</span></button>`).join('')}</div>
+  <div class="r">Andamento</div><div class="cd"><b>6 capítulos</b><div class="m">4.970 palavras · 1 concluído, 1 em revisão, 1 em escrita</div></div><div class="r">Últimas alterações</div><div class="cd m">Livro editado · hoje<br>Livro criado · há 10 dias</div>`,
+ capitulos:()=>`<div class="seg">${['Capítulos','Rascunhos','Estrutura'].map(a=>`<button data-aba="${a}" class="${a===E.aba?'on':''}">${a}</button>`).join('')}</div>`+(E.aba==='Capítulos'?`<div class="fichas"><span class="on">Todos 6</span><span>Planejado 3</span><span>Em escrita 1</span><span>Concluído 1</span></div><div class="pilha">${CAPS.map((c,i)=>`<button class="cd fila" data-ir="editor"><span class="n">${i+1}</span><span><h4 class="u">${c[0]}</h4><span class="m">${c[1]}</span><br><span class="pl ${c[3]}">${c[2]}</span></span></button>`).join('')}</div>`:nada('rasc',E.aba,'Mesma tela de hoje.')),
+ fichas:()=>`<div class="fichas"><span class="on">Personagens 3</span><span>Locais 2</span><span>Climas 1</span><span>Relações 2</span></div><div class="pilha">${[['I','Iracema Duarte','Principal · em 3 capítulos','#2b7a5e'],['C','Dona Celeste','Secundária · em 2 capítulos','#7a4b2b'],['B','Barqueiro','Participação · em 1 capítulo','#3f5d8a']].map(f=>`<div class="cd fila"><span class="av" style="background:${f[3]}">${f[0]}</span><span><h4 class="u">${f[1]}</h4><span class="m">${f[2]}</span></span></div>`).join('')}</div>`,
+ ideias:()=>`<div class="pilha">${['E se a carta fosse dela mesma?','A chuva só para quando alguém mente.','O barqueiro nunca diz o próprio nome.'].map(t=>`<div class="cd">${t}<br><span class="pl d">Reviravolta</span></div>`).join('')}</div>`,
+ editor:()=>`<div class="papel"><h3>A carta</h3>${Array(6).fill('<p>A chuva começou antes do amanhecer e ninguém na vila quis comentar. Iracema fechou a janela devagar, como quem guarda um segredo.</p><p>Na mesa, o envelope continuava fechado. Tinha o nome dela, a letra dela, e uma data que ainda não tinha chegado.</p>').join('')}</div>`,
+ ajustes:()=>`<div class="r" style="margin-top:4px">Personalização</div><div class="grupo">${liga('vidro','Vidro fosco','A barra de cima, a de baixo e os menus deixam ver, embaçado, o que passa por trás. Desligado, ficam com fundo sólido.',E.vidro==='sim')}${liga('recolhe','Barra de baixo se recolhe ao rolar','',E.recolhe)}<div class="lin"><div>Tema</div><div class="seg" style="flex:none">${['escuro','claro'].map(t=>`<button data-tema="${t}" class="${E.tema===t?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div></div>
+  <div class="r">Sincronização e integrações</div><div class="grupo"><div class="lin"><div>Conta Google</div><span class="tag">Em breve</span></div><div class="lin"><div>IA dentro do app</div><span class="tag">Em breve</span></div></div>
+  <div class="r">Armazenamento</div><div class="grupo">${['Fazer backup em arquivo','Restaurar backup','Lixeira'].map(t=>`<button class="lin" data-diz="${t}: igual ao de hoje"><div>${t}</div><span class="m">›</span></button>`).join('')}</div><div class="r">Privacidade</div><div class="grupo"><button class="lin" data-diz="Política: igual à de hoje"><div>Política de privacidade</div><span class="m">›</span></button></div>`,
+ area:()=>nada('bussola',E.area,'Esta área continua como é hoje. Aqui a prévia mostra só a navegação.')};
+const nada=(i,t,d)=>`<div class="nada">${I(i)}<b>${t}</b>${d}</div>`;
+const livros=ls=>ls.map(l=>`<button class="cd fila" data-livro="${LIVROS.indexOf(l)}">${capa(l)}<span><h4>${l.t}</h4><span class="m">${l.g}<br>editado ${l.q}</span><br><span class="pl ${l.s[1]}">${l.s[0]}</span></span></button>`).join('')||nada('busca','Nenhum livro','Tente outra palavra.');
+const liga=(k,t,d,v)=>`<button class="lin" role="switch" aria-checked="${v}" data-liga="${k}"><div>${t}${d?`<small>${d}</small>`:''}</div><span class="ch"></span></button>`;
+const AREAS=[['lista','Capítulos'],['rasc','Rascunhos'],['ideia','Ideias'],['pessoa','Personagens'],['local','Locais'],['clima','Climas'],['imagem','Imagens'],['bussola','Guia do livro'],['estrela','Bíblia do universo']];
+const CONTA=['6 · 1 cena','1 rascunho','3 para organizar','3 fichas','2 fichas','1 ficha','chega na F7','identidade e tom','regras do mundo'];
+const NOMES={capitulos:'Capítulos',fichas:'Fichas',ideias:'Ideias',ajustes:'Ajustes',editor:'Cap. 1'};
+
+/* ---------- menus ---------- */
+const APP=[['ajustes','Ajustes',{ir:'ajustes'}],['globo','Comunidade',{diz:'Comunidade: em breve',breve:1}]];
+const MENU={
+ biblioteca:[[['ordem','Ordenar livros'],['lixo','Lixeira'],['enviar','Importar backup']],APP,[['busca','Buscar livros',{busca:1,c:'busca'}]]],
+ painel:[[['caneta','Editar livro'],['copia','Duplicar livro'],['baixar','Exportar livro'],['arquivo','Arquivar'],['lixo','Excluir',{c:'ruim'}]],APP],
+ capitulos:[[['ordem','Reordenar'],['arquivo','Ver arquivados'],['copia','Copiar para IA']],APP],
+ fichas:[[['arquivo','Ver arquivadas']],APP,[['busca','Buscar fichas',{c:'busca'}]]],
+ ideias:[[['arquivo','Ver arquivadas']],APP],
+ editor:[[['relogio','Histórico de versões'],['estrela','Guardar versão com nome'],['foco','Sem distrações'],['copia','Copiar para IA'],['livro','Ler',{breve:1}]],[['casa','Ir para a Biblioteca',{ir:'biblioteca'}],...APP],[['busca','Buscar e trocar',{c:'busca'}]]],
+ ajustes:[[['lixo','Lixeira']],[APP[1]]],area:[APP]};
+const CRIA={livro:[[['lista','Capítulo'],['ideia','Ideia rápida'],['rasc','Rascunho'],['pessoa','Personagem'],['local','Local'],['clima','Clima']],[['estrela','Categorias',{c:'dest',breve:1}]]],
+ fora:[[['livro','Novo livro'],['ideia','Ideia solta'],['enviar','Importar backup']]],
+ editor:[[['pessoa','Citar personagem'],['local','Citar local'],['clima','Citar clima'],['marcos','Separador'],['rasc','Trazer rascunho'],['ideia','Ideia rápida'],['lista','Novo capítulo']]]};
+const item=([i,t,o={}])=>`<button class="${o.c||''} ${o.breve?'apagado':''}" ${o.ir?`data-ir="${o.ir}"`:o.busca?'data-busca':`data-diz="${o.diz||(o.breve?t+': em breve':t+': igual ao de hoje')}"`}>${I(i)}${t}${o.breve?'<span class="tag">Em breve</span>':''}</button>`;
+const grupos=g=>g.map(x=>x.map(item).join('')).join('<hr>');
+const cria=()=>E.tela==='editor'?CRIA.editor:noLivro()?CRIA.livro:CRIA.fora;
+const JANELA={
+ pontos:()=>`<div class="fundo leve" data-fecha></div><div class="pop cima" role="menu">${grupos(MENU[E.tela])}</div>`,
+ mais:()=>E.mais==='lista'?`<div class="fundo" data-fecha></div><div class="pop baixo" data-puxa role="menu">${grupos(cria())}</div>`
+  :`<div class="fundo" data-fecha></div><div class="folha" data-puxa role="dialog"><header><h5>Criar em ${noLivro()?L().t:'Biblioteca'}</h5></header><div class="g3">${cria().flat().map(([i,t,o={}])=>`<button data-diz="${t}${o.breve?': em breve':': igual ao de hoje'}">${I(i)}${t}${o.breve?'<small>em breve</small>':''}</button>`).join('')}</div></div>`,
+ gaveta:()=>`<div class="fundo" data-fecha></div><div class="folha" data-puxa role="dialog" aria-label="Menu"><header><h5>${noLivro()?L().t:'Menu'}</h5></header>${noLivro()?`<div class="g3">${AREAS.map(a=>`<button data-area="${a[1]}" class="${a[1]===atual()?'on':''}">${I(a[0])}${a[1]}</button>`).join('')}</div><h6>Outros livros</h6>`:`<div class="g3"><button data-ir="editor">${I('caneta')}Continuar</button><button data-diz="Ideias soltas: igual ao de hoje">${I('ideia')}Ideias soltas</button><button data-diz="Lixeira: igual ao de hoje">${I('lixo')}Lixeira</button></div><h6>Livros recentes</h6>`}<div class="outros">${LIVROS.map((l,i)=>noLivro()&&i===E.livro?'':`<button data-livro="${i}">${capa(l,'p')}${l.t}</button>`).join('')}</div></div>`};
+const atual=()=>({capitulos:E.aba,editor:'Capítulos',fichas:'Personagens',ideias:'Ideias',area:E.area})[E.tela];
+
+/* ---------- barras ---------- */
+const tb=(i,t,o,on,meio)=>`<button class="tb ${on?'on':''} ${meio?'meio':''}" ${o}><i>${I(i)}</i>${t}</button>`;
+function barra(){
+ const u=E.barra==='unica',t=E.tela;
+ const meio=noLivro()?tb('lista','Capítulos','data-ir="capitulos"',t==='capitulos'||t==='editor')+tb('livro','Painel','data-ir="painel"',t==='painel',1)+tb('pessoa','Fichas','data-ir="fichas"',t==='fichas')+(u?tb('ideia','Ideias','data-ir="ideias"',t==='ideias'):'')
+  :tb('ideia','Ideias','data-diz="Ideias soltas: igual ao de hoje"')+tb('caneta','Continuar','data-ir="editor"')+tb('busca','Buscar','data-busca',E.buscando);
+ return `<nav class="barra ${u?'unica':''}" id="barra" aria-label="Navegação"><button class="casa ${t==='biblioteca'?'on':''}" data-ir="biblioteca" aria-label="Biblioteca (início)">${I('casa')}</button><div class="peca">${E.barra==='gaveta'?'<button class="alca" data-abre="gaveta" aria-label="Abrir o menu do livro"></button>':''}${meio}</div><button class="mais ${aberto==='mais'?'on':''}" data-abre="mais" aria-label="Criar">${I('mais')}</button></nav>`;
+}
+function topo(){
+ const t=E.tela,cima=t==='biblioteca'||t==='painel'?null:t==='editor'?['capitulos','Capítulos']:t==='ajustes'?['biblioteca','Biblioteca']:['painel',L().t];
+ const nome=t==='biblioteca'?'BookStation':t==='painel'?L().t:t==='area'?E.area:t==='capitulos'?E.aba:NOMES[t];
+ return `<header class="topo">${t!=='biblioteca'?`<button class="ib back" data-volta aria-label="Voltar">${I('voltar')}</button>`:''}<div class="t ${t==='biblioteca'?'so':''}">${cima?`<button data-ir="${cima[0]}">${cima[1]}</button><span>/</span>`:''}<b>${nome}</b></div>${t==='editor'?'<span class="salvo">Salvo</span>':''}<button class="ib ${aberto==='pontos'?'on':''}" data-abre="pontos" aria-label="Mais opções" aria-expanded="${aberto==='pontos'}">${I('pontos')}</button></header>`;
+}
+function tela(manter){
+ const y=manter?$('#rola')?.scrollTop||0:0;
+ fone.className=`fone tela ${E.cor==='verde'?'verde':''} ${E.vidro==='nao'?'solido':''} ${E.tema==='claro'?'claro':''} ${E.tela==='editor'?'folhaclara':''}`;
+ fone.innerHTML=`<div class="scroll" id="rola">${T[E.tela]()}</div>${topo()}${barra().replace('id="barra"',aberto==='gaveta'||(aberto==='mais'&&E.mais==='folha')?'id="barra" style="visibility:hidden"':'id="barra"')}${aberto?JANELA[aberto]():''}`;
+ const r=$('#rola');r.scrollTop=y;let y0=y;
+ r.onscroll=()=>{const v=r.scrollTop,b=$('#barra');if(!E.recolhe)return;if(v>y0+5&&v>40)b.classList.add('some');else if(v<y0-5||v<10)b.classList.remove('some');y0=v};
+ const c=$('#cbusca');if(c){c.value=E.q;c.oninput=()=>{E.q=c.value;$('#livros').innerHTML=livros(LIVROS.filter(l=>l.t.toLowerCase().includes(E.q.toLowerCase())))}}
+ const p=fone.querySelector('[data-puxa]');if(p)puxar(p);
+ if(E.barra==='gaveta')subir($('#barra'));
+}
+let relogio;
+function diz(t){fone.querySelector('.aviso')?.remove();const d=document.createElement('div');d.className='aviso';d.role='status';d.textContent=t;fone.append(d);clearTimeout(relogio);relogio=setTimeout(()=>d.remove(),1900)}
+function ir(t,x={}){aberto=null;E.buscando=false;E.q='';Object.assign(E,{tela:t},x);tela()}
+const fechar=()=>{aberto=null;tela(true)};
+
+/* ---------- gestos ---------- */
+let engole=0; // depois de arrastar, o "soltar" não vale como toque
+function puxar(el){let g=null;
+ el.onpointerdown=e=>{g={y:e.clientY,t:performance.now(),d:0}};
+ el.onpointermove=e=>{if(!g)return;const d=e.clientY-g.y;if(!g.d&&d<8)return;if(!g.d)el.setPointerCapture(e.pointerId);g.d=Math.max(1,d);el.style.transition=el.style.animation='none';el.style.transform=`translateY(${g.d}px)`};
+ el.onpointerup=el.onpointercancel=()=>{if(!g)return;const {d,t}=g;g=null;if(!d)return;engole=performance.now()+350;el.style.transition='transform .18s ease-out';if(d>el.offsetHeight*.25||d>30&&d/(performance.now()-t)>.5){el.style.transform='translateY(110%)';setTimeout(fechar,170)}else el.style.transform=''}}
+function subir(b){let y=null,m=0;
+ b.addEventListener('pointerdown',e=>{y=e.clientY;m=0});
+ b.addEventListener('pointermove',e=>{if(y===null)return;m=y-e.clientY;if(m>5)b.setPointerCapture(e.pointerId);if(m>28){y=null;engole=performance.now()+350;aberto='gaveta';tela(true)}});
+ b.addEventListener('pointerup',()=>y=null)}
+fone.addEventListener('click',e=>{
+ if(performance.now()<engole)return;
+ const b=e.target.closest('button,[data-fecha]');if(!b)return;const d=b.dataset;
+ if('fecha'in d)return fechar();
+ if(d.abre){aberto=aberto===d.abre?null:d.abre;return tela(true)}
+ if('volta'in d)return ir(E.tela==='editor'?'capitulos':['painel','ajustes'].includes(E.tela)?'biblioteca':'painel');
+ if(d.ir)return ir(d.ir,d.ir==='capitulos'?{aba:'Capítulos'}:d.ir==='ajustes'?{}:{});
+ if(d.livro)return ir('painel',{livro:+d.livro});
+ if(d.aba){E.aba=d.aba;return tela(true)}
+ if(d.area){const a=d.area;return ['Capítulos','Rascunhos','Estrutura'].includes(a)?ir('capitulos',{aba:a}):a==='Personagens'?ir('fichas'):a==='Ideias'?ir('ideias'):ir('area',{area:a})}
+ if('busca'in d){const v=!E.buscando;ir('biblioteca',{buscando:v});if(v)$('#cbusca').focus();return}
+ if(d.tema){E.tema=d.tema;return tela(true)}
+ if(d.liga){if(d.liga==='vidro')E.vidro=E.vidro==='sim'?'nao':'sim';else E.recolhe=!E.recolhe;tela(true);return opcoes()}
+ if(d.diz){if(aberto)fechar();diz(d.diz)}
+});
+
+/* ---------- escolhas fora do celular ---------- */
+function opcoes(){
+ for(const k in OP){$('#op-'+k).innerHTML=OP[k].map(([v,n])=>`<button data-k="${k}" data-v="${v}" class="${E[k]===v?'on':''}" aria-pressed="${E[k]===v}">${n}</button>`).join('');const d=$('#diz-'+k);if(d)d.textContent=OP[k].find(o=>o[0]===E[k])[2]}
+ const cp=[['medidor','Controle'],['carteira','Finanças'],['banco','Contas']];
+ const mini=(cls,on,its)=>`<div class="fone ${cls} ${E.vidro==='nao'?'solido':''} chao" inert><div class="barra ${E.barra==='unica'?'unica':''}"><span class="casa">${I('casa')}</span><div class="peca">${its.map((x,i)=>`<span class="tb ${i===on?'on':''} ${i===1?'meio':''}"><i>${I(x[0])}</i>${x[1]}</span>`).join('')}</div><span class="mais">${I('mais')}</span></div></div>`;
+ $('#dupla').innerHTML=`<figure><figcaption>Central Pessoal</figcaption>${mini('verde',1,cp).replace('unica','')}</figure><figure><figcaption>BookStation</figcaption>${mini(E.cor==='verde'?'verde':'',0,[['lista','Capítulos'],['livro','Painel'],['pessoa','Fichas']])}</figure>`;
+}
+$('.pag').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;E[b.dataset.k]=b.dataset.v;aberto=b.dataset.k==='mais'?'mais':null;opcoes();tela(true)});
+$('#passos').innerHTML='<i></i><i>hoje</i><i>nova</i>'+[['Biblioteca (início)',3,1],['Painel do livro',2,1],['Ajustes',4,2],['Outro livro',4,2]].map(([t,a,b])=>`<span>${t}</span><b class="antes">${a}</b><b class="agora">${b}</b>`).join('');
+$('#copiar').onclick=async()=>{const n=k=>OP[k].find(o=>o[0]===E[k])[1];const t=`Escolhi: barra "${n('barra')}", menu do + "${n('mais')}", cor "${n('cor')}", vidro fosco ${n('vidro').toLowerCase()} de início.`;const b=$('#copiar');try{await navigator.clipboard.writeText(t);b.textContent='Copiado. Cole na conversa.'}catch{b.textContent=t}setTimeout(()=>b.textContent='Copiar minha escolha',4000)};
+opcoes();tela();
+}
+</script>
+</body>
+</html>

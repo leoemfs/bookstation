@@ -1,6 +1,7 @@
 /** Componentes de tela do BookStation (ícones, folha, aviso, capa, alavanca). */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CAPAS, SITUACOES, type Livro, type Situacao } from './data.ts';
+import { comecaPuxar, deveFechar } from './puxarFolha.ts';
 
 const P = {
   lib: '<path d="M3 5h4v14H3zM9 5h4v14H9zM15.5 5.5l3.5-1 3 13.5-3.5 1z"/>',
@@ -75,9 +76,80 @@ export function consumirEntradaFolha(): boolean {
   temEntrada = false;
   return tinha;
 }
+/** Puxar a folha para baixo fecha (copiado do CP Hub, E56): pela alça, pelo título ou pelo conteúdo quando ele está no topo. */
+const NAO_PUXA = 'input, textarea, select, [contenteditable="true"]';
+function usePuxarParaFechar(ref: { current: HTMLDivElement | null }, fechar: { current: () => void }) {
+  useEffect(() => {
+    const folha = ref.current;
+    if (!folha) return;
+    const fundo = folha.previousElementSibling as HTMLElement;
+    let y0 = 0, x0 = 0, dy = 0, yAnt = 0, tAnt = 0, v = 0, volta = 0;
+    let estado: 'parado' | 'espera' | 'puxa' = 'parado';
+    const rolado = (el: Element | null) => {
+      for (let n = el; n; n = n === folha ? null : n.parentElement) if (n.scrollTop > 0) return true;
+      return false;
+    };
+    const por = (y: string, opacidade: string, transicao: string) => {
+      folha.style.transition = transicao && `transform ${transicao}`;
+      folha.style.transform = y && `translate(-50%, ${y})`;
+      fundo.style.transition = transicao && `opacity ${transicao}`;
+      fundo.style.opacity = opacidade;
+    };
+    const inicio = (e: TouchEvent) => {
+      const t = e.target as Element;
+      estado = 'parado';
+      if (e.touches.length !== 1 || t.closest(NAO_PUXA) || rolado(t)) return;
+      y0 = yAnt = e.touches[0].clientY;
+      x0 = e.touches[0].clientX;
+      tAnt = performance.now();
+      dy = v = 0;
+      estado = 'espera';
+    };
+    const move = (e: TouchEvent) => {
+      if (estado === 'parado') return;
+      const y = e.touches[0].clientY;
+      dy = y - y0;
+      if (estado === 'espera') {
+        const c = comecaPuxar(e.touches[0].clientX - x0, dy);
+        if (c === 'cancela') estado = 'parado';
+        if (c !== 'puxa') return;
+        estado = 'puxa';
+      }
+      if (e.cancelable) e.preventDefault();
+      const agora = performance.now();
+      v = (y - yAnt) / Math.max(1, agora - tAnt);
+      yAnt = y;
+      tAnt = agora;
+      const d = Math.max(0, dy);
+      por(`${d}px`, String(1 - Math.min(1, d / folha.offsetHeight)), '');
+    };
+    const fim = () => {
+      const puxou = estado === 'puxa';
+      estado = 'parado';
+      if (!puxou) return;
+      if (!deveFechar(dy, folha.offsetHeight, v)) return por('0px', '1', '.2s ease-out');
+      por('100%', '0', '.18s ease-in');
+      // se quem abriu decidir manter a folha aberta, ela volta ao lugar
+      volta = window.setTimeout(() => { fechar.current(); volta = window.setTimeout(() => por('', '', ''), 60); }, 170);
+    };
+    folha.addEventListener('touchstart', inicio, { passive: true });
+    folha.addEventListener('touchmove', move, { passive: false });
+    folha.addEventListener('touchend', fim);
+    folha.addEventListener('touchcancel', fim);
+    return () => {
+      clearTimeout(volta);
+      folha.removeEventListener('touchstart', inicio);
+      folha.removeEventListener('touchmove', move);
+      folha.removeEventListener('touchend', fim);
+      folha.removeEventListener('touchcancel', fim);
+    };
+  }, [ref, fechar]);
+}
 export function Sheet({ titulo, onClose, children }: { titulo?: ReactNode; onClose: () => void; children: ReactNode }) {
   const fechar = useRef(onClose);
   fechar.current = onClose;
+  const folha = useRef<HTMLDivElement>(null);
+  usePuxarParaFechar(folha, fechar);
   useEffect(() => {
     const f = () => fechar.current();
     abertas++;
@@ -100,7 +172,7 @@ export function Sheet({ titulo, onClose, children }: { titulo?: ReactNode; onClo
   return (
     <>
       <div className="shade" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true">
+      <div className="sheet" ref={folha} role="dialog" aria-modal="true">
         <div className="grab" />
         {titulo && <h5>{titulo}</h5>}
         {children}
