@@ -1,4 +1,5 @@
 import type { Versao } from './versoes.ts';
+import { conferirRefs, type MapaFichas } from './refsDoc.ts';
 /**
  * Modelo de dados do BookStation e normalize(): todo dado antigo ou backup passa por aqui.
  * Regra: todo campo novo precisa de valor padrão neste arquivo.
@@ -87,6 +88,8 @@ export interface Capitulo {
   resumo: string;
   /** O que este capítulo precisa mudar na história. */
   objetivo: string;
+  /** Fichas ligadas à mão em "Quem e onde" (as citadas no texto entram sozinhas). */
+  fichas: string[];
   /** Arquivado: sai da lista e da numeração, mas não é apagado. */
   arquivado: boolean;
   /** Na lixeira desde (ms) ou null. */
@@ -106,6 +109,8 @@ export interface Cena {
   momento: string;
   clima: string;
   resumo: string;
+  /** Fichas que participam da cena. */
+  fichas: string[];
   /** Respostas do modelo opcional: onde, quem, desejo, obstáculo, o que acontece, o que muda. */
   perguntas: string[];
   mostrarModelo: boolean;
@@ -219,6 +224,8 @@ export const AJUSTES_PADRAO: Ajustes = { barraRecolhe: true, tema: 'escuro' };
 
 const str = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+/** Lista de ids sem repetir. */
+const lista = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : []);
 const oneOf = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (ok.includes(v as T) ? (v as T) : d);
 
 function normalizeEstrutura(v: unknown): Record<string, string[]> {
@@ -283,6 +290,7 @@ export function normalizeCapitulo(raw: unknown, agora = Date.now()): Capitulo | 
     trecho: str(r.trecho),
     resumo: str(r.resumo),
     objetivo: str(r.objetivo),
+    fichas: lista(r.fichas),
     arquivado: r.arquivado === true,
     excluidoEm: typeof r.excluidoEm === 'number' ? r.excluidoEm : null,
     criadoEm,
@@ -328,7 +336,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     const cap = capitulos.find((c) => c.id === i.capituloId)!;
     const criadoEm = num(i.criadoEm, agora);
     const pg = Array.isArray(i.perguntas) ? i.perguntas : [];
-    return [{ id: str(i.id), livroId: cap.livroId, capituloId: cap.id, ordem: num(i.ordem, 0), titulo: str(i.titulo), momento: str(i.momento), clima: str(i.clima), resumo: str(i.resumo), perguntas: PERGUNTAS_CENA.map((_, k) => str(pg[k])), mostrarModelo: i.mostrarModelo !== false, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+    return [{ id: str(i.id), livroId: cap.livroId, capituloId: cap.id, ordem: num(i.ordem, 0), titulo: str(i.titulo), momento: str(i.momento), clima: str(i.clima), resumo: str(i.resumo), fichas: lista(i.fichas), perguntas: PERGUNTAS_CENA.map((_, k) => str(pg[k])), mostrarModelo: i.mostrarModelo !== false, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
   });
   const vistosFicha = new Set<string>();
   const lidas: Ficha[] = (Array.isArray(r.fichas) ? r.fichas : []).flatMap((x) => {
@@ -367,15 +375,20 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     vistosLig.add(chave);
     return [{ id: str(i.id), livroId: p[0].livroId, aId: p[0].id, bId: p[1].id }];
   });
+  // fichas citadas no texto ou ligadas a capítulos e cenas: só as do mesmo livro (as da lixeira contam); a que não existe vira texto comum
+  const porLivro = new Map<string, Map<string, Ficha>>(livros.map((l) => [l.id, new Map()]));
+  for (const f of fichas) porLivro.get(f.livroId)!.set(f.id, f);
+  const de = (livroId: string): MapaFichas => porLivro.get(livroId)!;
+  const livroDoCap = new Map(capitulos.map((c) => [c.id, c.livroId]));
   return {
     versao: 1,
     salvoEm: num(r.salvoEm, 0),
     livros,
-    capitulos,
-    cenas,
-    versoes,
+    capitulos: capitulos.map((c) => ({ ...c, conteudo: conferirRefs(c.conteudo, de(c.livroId)), fichas: c.fichas.filter((id) => de(c.livroId).has(id)) })),
+    cenas: cenas.map((s) => ({ ...s, fichas: s.fichas.filter((id) => de(s.livroId).has(id)) })),
+    versoes: versoes.map((v) => ({ ...v, conteudo: conferirRefs(v.conteudo, de(livroDoCap.get(v.capId)!)) })),
     ideias,
-    rascunhos,
+    rascunhos: rascunhos.map((x) => ({ ...x, conteudo: conferirRefs(x.conteudo, de(x.livroId)) })),
     fichas,
     relacoes,
     ligacoes,

@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { TIPOS_RELACAO, type Ficha, type Relacao, type TipoRelacao } from '../data.ts';
-import { fichasDoLivro, tipoInfo } from '../fichas.ts';
+import { fichasDoLivro } from '../fichas.ts';
 import { novoId } from '../livros.ts';
 import { alternarLigacao, ligadasA, relacaoRepetida, relacoesDe, relacoesDoLivro, tipoRelacao } from '../relacoes.ts';
-import { ir, useApp } from '../store.tsx';
+import { useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
+import { abrirFicha, ApareceEm, FichasLigadas, nomeDe } from './Aparece.tsx';
 import { AbasFichas, Inicial } from './Fichas.tsx';
 
-const nomeDe = (f: Ficha) => f.nome.trim() || 'Sem nome';
-const abrirFicha = (f: Ficha) => ir({ tela: 'ficha', id: f.livroId, area: tipoInfo(f.tipo).area, ficha: f.id });
 const Tipo = ({ r }: { r: Relacao }) => <span className={`pill t-${tipoRelacao(r).tom}`}>{tipoRelacao(r).l}</span>;
 
 /** Folha de criar ou mudar uma relação. `de`: personagem de onde se partiu (na aba Relações, escolhe-se os dois). */
@@ -138,45 +137,17 @@ export function RelacoesDaFicha({ ficha }: { ficha: Ficha }) {
 /** "Ligado a", na ficha do local: personagens, climas e outros locais. */
 export function LigadoA({ ficha }: { ficha: Ficha }) {
   const { dados, mudar } = useApp();
-  const [aberta, setAberta] = useState(false);
-  const ligadas = ligadasA(dados, ficha.id);
-  // as ligadas que estão arquivadas também aparecem, para dar para desligar
-  const opcoes = [...fichasDoLivro(dados.fichas, ficha.livroId), ...ligadas.filter((f) => f.arquivada)].filter((f) => f.id !== ficha.id);
-  const grupos = (['personagem', 'clima', 'local'] as const).map((t) => [tipoInfo(t).pl, opcoes.filter((f) => f.tipo === t)] as const).filter(([, fs]) => fs.length);
   return (
     <>
       <div className="lbl">Ligado a</div>
-      <div className="peo">
-        {ligadas.map((f) => <button key={f.id} onClick={() => abrirFicha(f)}><Inicial ficha={f} />{nomeDe(f)}</button>)}
-        <button className="add" onClick={() => setAberta(true)}>+ ligar</button>
-      </div>
-      {aberta && (
-        <Sheet titulo={`Ligar ${nomeDe(ficha)} a`} onClose={() => setAberta(false)}>
-          {opcoes.length === 0 && <div className="meta" style={{ margin: '4px 6px 12px' }}>Crie personagens, climas ou outros locais para ligar aqui.</div>}
-          {grupos.map(([g, fs]) => (
-            <section key={g}>
-              <div className="lbl" style={{ marginTop: 10 }}>{g}</div>
-              <div className="wrapchips">
-                {fs.map((f) => { const on = ligadas.includes(f); return <button key={f.id} aria-pressed={on} className={`chip${on ? ' on' : ''}`} onClick={() => { const id = novoId(); mudar((d) => ({ ...d, ligacoes: alternarLigacao(d.ligacoes, ficha.livroId, ficha.id, f.id, id) })); }}>{on && '✓ '}{nomeDe(f)}</button>; })}
-              </div>
-            </section>
-          ))}
-          <button className="btn full" style={{ marginTop: 18 }} onClick={() => setAberta(false)}>Pronto</button>
-        </Sheet>
-      )}
+      <FichasLigadas livroId={ficha.livroId} titulo={`Ligar ${nomeDe(ficha)} a`} exceto={ficha.id} ordem={['personagem', 'clima', 'local']} ligadas={ligadasA(dados, ficha.id)}
+        alternar={(f) => { const id = novoId(); mudar((d) => ({ ...d, ligacoes: alternarLigacao(d.ligacoes, ficha.livroId, ficha.id, f.id, id) })); }} />
     </>
   );
 }
 
-/** "Usado em", na ficha do clima: os locais ligados a ele (capítulos e cenas entram na parte 3). */
+/** "Usado em", na ficha do clima: os locais ligados a ele, capítulos, cenas e rascunhos. */
 export function UsadoEm({ ficha }: { ficha: Ficha }) {
   const { dados } = useApp();
-  const locais = ligadasA(dados, ficha.id).filter((f) => f.tipo === 'local');
-  if (!locais.length) return null;
-  return (
-    <>
-      <div className="lbl">Usado em</div>
-      <div className="card rels">{locais.map((f) => <button key={f.id} className="rel" onClick={() => abrirFicha(f)}><span className="k">Local</span>{nomeDe(f)}</button>)}</div>
-    </>
-  );
+  return <ApareceEm ficha={ficha} locais={ligadasA(dados, ficha.id).filter((f) => f.tipo === 'local')} />;
 }

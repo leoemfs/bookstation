@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Ficha, TipoFicha } from '../data.ts';
 import { atualizarFicha, buscarFichas, categoria, CATEGORIAS, CORES_FICHA, fichasArquivadas, fichasDoLivro, GRUPOS, novaFicha, tipoDaArea, tipoInfo, TIPOS } from '../fichas.ts';
 import { novoId } from '../livros.ts';
+import { contarLugares } from '../referencias.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet, type IconName } from '../ui.tsx';
+import { emLugares } from './Aparece.tsx';
 
 export const ICONE_FICHA: Record<TipoFicha, IconName> = { personagem: 'pessoa', local: 'local', clima: 'clima' };
 const DICA: Record<TipoFicha, string> = {
@@ -28,16 +30,17 @@ export function Inicial({ ficha }: { ficha: Ficha }) {
   return <span className="av" aria-hidden="true" style={{ background: CORES_FICHA[ficha.cor % CORES_FICHA.length] }}>{[...ficha.nome.trim()][0]?.toUpperCase() ?? '?'}</span>;
 }
 
-/** Folha para criar: nome e função/categoria. Abre a ficha pronta para completar. */
-export function NovaFicha({ livroId, tipo, onClose }: { livroId: string; tipo: TipoFicha; onClose: () => void }) {
+/** Folha para criar: nome e função/categoria. Abre a ficha pronta para completar; com `aoCriar` (editor), quem chamou decide. */
+export function NovaFicha({ livroId, tipo, nome: sugerido = '', aoCriar, onClose }: { livroId: string; tipo: TipoFicha; nome?: string; aoCriar?: (f: Ficha) => void; onClose: () => void }) {
   const { dados, mudar } = useApp();
   const info = tipoInfo(tipo);
-  const [nome, setNome] = useState('');
+  const [nome, setNome] = useState(sugerido);
   const [cat, setCat] = useState(() => categoria({ tipo, categoria: '' }).v);
   const criar = () => {
     if (!nome.trim()) return;
     const f = novaFicha(dados.fichas, livroId, tipo, Date.now(), novoId(), { nome, categoria: cat });
     mudar((d) => ({ ...d, fichas: [...d.fichas, f] }));
+    if (aoCriar) return aoCriar(f);
     onClose();
     ir({ tela: 'ficha', id: livroId, area: info.area, ficha: f.id });
   };
@@ -63,6 +66,7 @@ export function Fichas({ livroId, area }: { livroId: string; area: string }) {
   const [nova, setNova] = useState(false);
   const [verArquivadas, setVerArquivadas] = useState(false);
   const todas = fichasDoLivro(dados.fichas, livroId, tipo);
+  const onde = useMemo(() => contarLugares({ capitulos: dados.capitulos, cenas: dados.cenas, rascunhos: dados.rascunhos }, livroId), [dados.capitulos, dados.cenas, dados.rascunhos, livroId]);
   const arquivadas = fichasArquivadas(dados.fichas, livroId, tipo);
   const usadas = tipo === 'personagem' ? [] : CATEGORIAS[tipo].filter((c) => todas.some((f) => categoria(f).v === c.v));
   const temFicticio = todas.some((f) => f.ficticio);
@@ -96,7 +100,7 @@ export function Fichas({ livroId, area }: { livroId: string; area: string }) {
                 {fs.map((f) => (
                   <button key={f.id} className="card ficha" onClick={() => ir({ tela: 'ficha', id: livroId, area: info.area, ficha: f.id })}>
                     <Inicial ficha={f} />
-                    <span className="info"><b>{f.nome || 'Sem nome'}</b><span className="meta">{categoria(f).l}{f.resumo.trim() && ` · ${f.resumo.trim()}`}</span></span>
+                    <span className="info"><b>{f.nome || 'Sem nome'}</b><span className="meta">{categoria(f).l}{f.resumo.trim() && ` · ${f.resumo.trim()}`}</span>{onde.has(f.id) && <span className="refs">{emLugares(onde.get(f.id)!)}</span>}</span>
                   </button>
                 ))}
               </div>

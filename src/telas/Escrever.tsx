@@ -6,7 +6,8 @@ import { chaveBusca, EditorTexto } from '../Editor.tsx';
 import { ativo } from '../editorAtivo.ts';
 import { novoId, quando } from '../livros.ts';
 import { ir as irPara, useApp } from '../store.tsx';
-import { trocarTodos } from '../textoEditor.ts';
+import { conferirRefs, mapaFichas } from '../refsDoc.ts';
+import { refsCom, trocarTodos } from '../textoEditor.ts';
 import { Topo } from '../Topo.tsx';
 import { antesDeRestaurar, doCapitulo, guardarComNome, registrarAuto, textoDe, type Versao } from '../versoes.ts';
 import { avisar, Icon, Sheet } from '../ui.tsx';
@@ -20,6 +21,7 @@ const ATALHOS: [string, string][] = [
   ['Desfazer / refazer', 'Ctrl Z / Ctrl Y'],
   ['Título 1, 2, 3', 'Ctrl Alt 1, 2, 3'],
   ['Parágrafo normal', 'Ctrl Alt 0'],
+  ['Citar uma ficha', '/'],
   ['Buscar e trocar', 'Ctrl F'],
   ['Histórico', 'Ctrl H'],
   ['Sem distrações', 'Ctrl Shift F (Esc sai)'],
@@ -41,6 +43,8 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
   const [menu, setMenu] = useState(false);
   const areaMenu = useRef<HTMLDivElement>(null);
   const [achados, setAchados] = useState({ n: 0, atual: 0 });
+  // fichas citadas com esse nome: o Trocar todos não mexe nelas
+  const [citadas, setCitadas] = useState(0);
   const [foco, setFoco] = useState(false);
   const [folha, setFolha] = useState<Folha>(null);
   const [nome, setNome] = useState('');
@@ -114,6 +118,7 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
     e.view.dispatch(e.state.tr.setMeta(chaveBusca, { termo: t, atual, exato: troca !== '' }));
     const s = chaveBusca.getState(e.state);
     setAchados({ n: s?.achados.length ?? 0, atual: s?.atual ?? 0 });
+    setCitadas(troca ? refsCom(e.state.doc, t) : 0);
     const a = s?.achados[s.atual];
     if (a) {
       e.view.dispatch(e.state.tr.setSelection(TextSelection.create(e.state.doc, a.from, a.to)));
@@ -146,7 +151,7 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
     const e = ativo.editor;
     if (!e) return;
     mudar((d) => ({ ...d, versoes: antesDeRestaurar(d.versoes, d.capitulos.find((c) => c.id === cap!.id)!, Date.now(), novoId()) }));
-    e.commands.setContent(v.conteudo, { emitUpdate: true });
+    e.commands.setContent(conferirRefs(v.conteudo, mapaFichas(dados.fichas)), { emitUpdate: true });
     setFolha(null);
     avisar('Versão restaurada. O texto de antes ficou guardado no histórico.');
   }
@@ -192,7 +197,7 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
             onKeyDown={(ev) => { if (ev.key === 'Escape') fecharBusca(); }} />
           <button type="button" className="busca-btn" disabled={!por || !achados.n} onClick={trocar}>Trocar todos</button>
           <div className="busca-res">
-            <output>{resultado}</output>
+            <output>{resultado}{citadas > 0 && <> {citadas === 1 ? 'O nome citado com / muda' : `Os ${citadas} citados com / mudam`} na ficha.</>}</output>
             <button className="ib" aria-label="Achado anterior" disabled={!achados.n} onClick={() => ir(-1)}><span style={{ fontSize: 16 }}>↑</span></button>
             <button className="ib" aria-label="Próximo achado" disabled={!achados.n} onClick={() => ir(1)}><span style={{ fontSize: 16 }}>↓</span></button>
           </div>
@@ -210,6 +215,8 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
           />
           <EditorTexto
             key={cap.id}
+            chave={cap.id}
+            livroId={livroId}
             doc={cap.conteudo}
             aparencia={ap}
             onAparencia={setAparencia}
@@ -250,7 +257,7 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
       )}
       {folha && typeof folha === 'object' && (
         <Sheet titulo={`${folha.ver.nome || 'Cópia automática'} · ${quando(folha.ver.quando, Date.now())}`} onClose={() => setFolha('historico')}>
-          <div className="ver-texto">{textoDe(folha.ver.conteudo)}</div>
+          <div className="ver-texto">{textoDe(folha.ver.conteudo, mapaFichas(dados.fichas))}</div>
           <div className="row2" style={{ marginTop: 12 }}>
             <button className="btn ghost" onClick={() => setFolha('historico')}>Voltar</button>
             <button className="btn" onClick={() => restaurar(folha.ver)}>Restaurar esta</button>

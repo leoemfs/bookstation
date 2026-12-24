@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 e 2**, fichas, relações e ligações (v0.7.0 e v0.8.0, 24/12). Próxima: **F5 parte 3** (`/` no editor e “aparece em”).
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 a 3**, fichas, relações, `/` no editor e “Aparece em” (v0.7.0 a v0.9.0, 24/12). Próxima: **F5 parte 4** (objeto e evento), que começa pela **prévia**; ou a F6, se o Leonardo preferir.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -11,8 +11,8 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 e 
 | F2 | Capítulos + editor (fontes, cor da página, autosave, contador) | G | **feito** (v0.2.0 e v0.3.0) |
 | F3 | Rascunhos + caixa de ideias (captura rápida, transferir, **tags**, incluindo a tag "Cocriação IA") | M | **feito** (v0.4.0) |
 | F3b | **Copiar para IA**: texto simples (capítulo, vários ou livro + guia + fichas + pedido pronto de coerência) para colar no chat da IA | P | **feito** (v0.4.0; guia e fichas entram na F5/F6) |
-| F4 | Personagens e locais (fichas, relações, participações) | G | **em construção** (F5 da fila; partes 1 e 2 feitas) |
-| F5 | Comandos `/` e conexões reversas | M | anotado |
+| F4 | Personagens e locais (fichas, relações, participações) | G | **feito** (F5 da fila, partes 1 a 3) |
+| F5 | Comandos `/` e conexões reversas | M | **feito** (v0.9.0; objeto e evento na parte 4 da fila) |
 | F6 | Guia do livro + preparar contexto para IA | M | anotado |
 | F7 | Climas, imagens, cenas | M | anotado |
 | F8 | Leitor do livro (páginas, gestos; folhear depois) | G | anotado |
@@ -40,10 +40,11 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
 2. **F2** Editor (P3) · G: ~~parte 1~~ v0.2.0, ~~parte 2 (aparência, manuscrito, histórico, busca, foco, atalhos)~~ v0.3.0
 3. ~~**F3 + F3b** Ideias com tags, rascunhos, Copiar para IA~~ feito v0.4.0
 4. ~~**F4** Capítulos, cenas, estrutura~~ feito v0.5.0
-5. **F5** (P5, P3) · G, em 3 partes, um PR por parte:
+5. **F5** (P5, P3) · G, em 4 partes, um PR por parte:
    - ~~parte 1: fichas de personagens, locais e climas~~ feito v0.7.0
    - ~~parte 2: relações entre personagens e ligações entre fichas (“Ligado a”)~~ feito v0.8.0
-   - parte 3: `/` no editor (na linha da barra v2), “aparece em”, fichas na cena e no capítulo, objeto e evento
+   - ~~parte 3: `/` no editor (na linha da barra v2), “Aparece em”, fichas na cena e no capítulo~~ feito v0.9.0
+   - parte 4: fichas de **objeto** e **evento** (também no `/`) · **falta a prévia** delas
 6. **F6** Guia do livro completo + contexto para IA (P2) · P
 7. **F8** Leitor (P6) · M
 8. **F12x** Comunidade como **experiência dentro do app** (P1, P7) · M, **baixa prioridade**
@@ -52,7 +53,11 @@ Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA 
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
-- **Testar no celular de verdade:** a barra do editor v2 fica colada no teclado? (Leonardo ainda não testou em 24/12.)
+- **Testar no celular de verdade (v0.9.0):** o menu do `/` com o teclado aberto e o toque no nome citado.
+- **Texto próprio na citação:** hoje o `/` mostra sempre o nome inteiro da ficha; poder escrever só “Iracema” (ou um apelido) ligado à mesma ficha.
+- **Ideias no “Aparece em”:** a prévia P5 cita ideias, mas nelas não há `/`. Ver se vale ligar ideia a ficha.
+- **Opções nas folhas que sobem de baixo:** as não escolhidas parecem texto solto (o fundo é igual ao da folha). Ver um contorno para todas, com prévia.
+- **Duplicar livro** não copia rascunhos nem ideias (já era assim antes da v0.9.0). Ver se deveria.
 - **Nota do autor (E7 do editor v2)**: bloco que não sai no leitor, na contagem nem no Copiar para IA. Ficou para depois (`futuro/SESSOES-E-EDITOR-V2.md`).
 - Gmail só para os apps (dono dos projetos Google Cloud, conta da IA e servidor). Um projeto Google por app.
 - Personalização das barras: barra de baixo que se recolhe ao rolar (opção liga/desliga). A de cima fica fixa.
@@ -83,4 +88,8 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   Correção junto: a busca da Biblioteca deixava um espaço vazio grande no alto (desde a v0.6.0).
 - F5 parte 2: relações entre personagens e ligações entre fichas, v0.8.0 (24/12/2026): aba Relações, nova relação (na ficha, na aba e no +), mudar e excluir, “Ligado a” no local, “Usado em” no clima (só locais, por enquanto).
   Decisões (24/12): relações e ligações vão **junto com as fichas** no Copiar para IA. Ficha na lixeira esconde os vínculos dela; recuperar traz de volta; excluir de vez apaga. Duplicar **uma ficha** não copia os vínculos; duplicar, exportar e importar **o livro** copia. O mesmo par pode ter mais de uma relação, desde que de tipos diferentes. As fichas da parte 1 funcionaram bem no celular do Leonardo.
+- F5 parte 3: `/` no editor, “Aparece em” e fichas na cena e no capítulo, v0.9.0 (24/12/2026): menu do `/` nos capítulos e rascunhos (digitar filtra, setas e Enter no computador, + Criar sem sair do texto), botão `/` na barra e Personagem/Local/Clima no +; tocar no nome mostra o resumo; “Aparece em” leva ao ponto do texto; “Usado em” do clima ganhou capítulos e cenas; “Quem e onde” no capítulo e “Participam” na cena.
+  Decisões (24/12): **objeto e evento ficam para a parte 4, com prévia**. O `/` vale também nos rascunhos. A citação guarda o id da ficha: renomear a ficha muda o nome em todo o texto. Ficha na lixeira: o nome continua no texto e o toque oferece recuperar; excluída de vez: o nome vira palavra comum. Colar em outro livro também vira palavra comum. Exportar, importar e duplicar livro refazem as citações. “Trocar todos” não mexe em nome citado (muda na ficha).
+  Diferenças da prévia: no resumo há só **Abrir ficha** (a ficha já abre editável, “Editar” seria igual).
+  Confirmado pelo Leonardo: no celular de verdade, a barra do editor v2 fica colada no teclado.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

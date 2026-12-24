@@ -24,7 +24,8 @@ import { Estrutura } from './telas/Estrutura.tsx';
 import { Fichas, ICONE_FICHA, NovaFicha } from './telas/Fichas.tsx';
 import { FolhaRelacao, Relacoes } from './telas/Relacoes.tsx';
 import { FichaTela } from './telas/FichaTela.tsx';
-import { limparFichasLixeira, tipoDaArea, tipoInfo } from './fichas.ts';
+import { limparFichasLixeira, tipoDaArea, tipoInfo, TIPOS } from './fichas.ts';
+import { conferirRefs, mapaFichas } from './refsDoc.ts';
 import { semVinculosSoltos } from './relacoes.ts';
 import { limparCapsLixeira, novoCapitulo, semOrfaos } from './capitulos.ts';
 import { semOrfas } from './versoes.ts';
@@ -54,7 +55,7 @@ export function App() {
       const e = emerg ? normalize(emerg) : null;
       const d = e && e.salvoEm > banco.salvoEm ? e : banco;
       if (d === e) dbSet(CHAVE, e);
-      const ok = semVinculosSoltos({ ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()) });
+      const ok = semVinculosSoltos({ ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()) }, d.fichas);
       atual.current = ok;
       setDados(ok);
     }, () => {
@@ -111,8 +112,8 @@ export function App() {
       const ls = new Set(n.livros.map((l) => l.id));
       n = { ...n, ideias: n.ideias.filter((i) => !i.livroId || ls.has(i.livroId)), rascunhos: n.rascunhos.filter((r) => ls.has(r.livroId)), fichas: n.fichas.filter((f) => ls.has(f.livroId)) };
     }
-    // relações e ligações de fichas que saíram de vez também saem
-    if (n.fichas !== d.fichas) n = semVinculosSoltos(n);
+    // relações e ligações de fichas que saíram de vez também saem; no texto, fica o nome
+    if (n.fichas !== d.fichas) n = semVinculosSoltos(n, d.fichas);
     if (n.capitulos !== d.capitulos) {
       const cs = new Set(n.capitulos.map((c) => c.id));
       if (n.versoes.length) n = { ...n, versoes: semOrfas(n.versoes, cs) };
@@ -198,16 +199,14 @@ export function App() {
                 <button className="act" onClick={novoCap}><span className="ic"><Icon n="lista" /></span>Novo capítulo</button>
                 <button className="act" onClick={() => { setMais(false); setTrazer(true); }}><span className="ic"><Icon n="rascunho" /></span>Trazer rascunho</button>
                 <button className="act" onClick={() => { setMais(false); setCaptura(true); }}><span className="ic"><Icon n="ideia" /></span>Ideia rápida</button>
-                {([['pessoa', 'Personagem', 'F5'], ['local', 'Local', 'F5'], ['clima', 'Clima', 'F5']] as [IconName, string, string][]).map(([ic, t, f]) => (
-                  <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
-                ))}
+                {TIPOS.map((t) => <button key={t.v} className="act" onClick={inserir(() => edAtivo.citar?.(t.v))}><span className="ic"><Icon n={ICONE_FICHA[t.v]} /></span>{t.l}</button>)}
               </>
             ) : abaFichas ? (
               <>
                 {abaFichas === 'relacoes' && botaoRelacao}
                 {({ locais: ['local'], climas: ['clima', 'local'], imagens: ['personagem', 'local', 'clima'] } as Record<string, TipoFicha[]>)[abaFichas]?.map(botaoFicha) ?? botaoFicha('personagem')}
                 {(abaFichas === 'personagens' || abaFichas === 'fichas') && botaoRelacao}
-                {([['imagem', 'Imagem', 'F7'], ['bussola', 'Objeto ou evento', 'F5, parte 3']] as [IconName, string, string][]).map(([ic, t, f]) => (
+                {([['imagem', 'Imagem', 'F7'], ['bussola', 'Objeto ou evento', 'F5, parte 4']] as [IconName, string, string][]).map(([ic, t, f]) => (
                   <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
                 ))}
               </>
@@ -244,7 +243,7 @@ export function App() {
         <Sheet titulo="Trazer rascunho para o capítulo" onClose={() => setTrazer(false)}>
           <div className="menu">
             {dados.rascunhos.filter((r) => r.livroId === livroId).sort((a, b) => b.editadoEm - a.editadoEm).map((r) => (
-              <button key={r.id} onClick={() => { setTrazer(false); const doc = r.conteudo; setTimeout(() => { if (doc?.content?.length) edAtivo.editor?.chain().focus().insertContent(doc.content).run(); avisar('Rascunho trazido. O original continua guardado.'); }, 0); }}>
+              <button key={r.id} onClick={() => { setTrazer(false); const doc = conferirRefs(r.conteudo, mapaFichas(dados.fichas)); setTimeout(() => { if (doc?.content?.length) edAtivo.editor?.chain().focus().insertContent(doc.content).run(); avisar('Rascunho trazido. O original continua guardado.'); }, 0); }}>
                 <span className="ic"><Icon n="rascunho" /></span>{r.titulo || 'Sem título'}<span className="meta" style={{ marginLeft: 'auto' }}>{r.palavras}</span>
               </button>
             ))}

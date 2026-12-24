@@ -15,8 +15,8 @@ exportado/importado sozinho.
 | Tabela | Campos principais |
 |---|---|
 | livros | id, titulo, genero, descricao, capaId, situacao, guia{…}, criadoEm, editadoEm, excluidoEm |
-| capitulos | id, livroId, ordem, titulo, conteudo(JSON), resumo, objetivo, situacao |
-| cenas | id, livroId, capituloId, ordem, titulo, texto, local, momento, clima, objetivo, conflito, resultado |
+| capitulos | id, livroId, ordem, titulo, conteudo(JSON), resumo, objetivo, situacao, fichas[] (ids ligados à mão; as citadas no texto não precisam estar aqui) |
+| cenas | id, livroId, capituloId, ordem, titulo, texto, local, momento, clima, objetivo, conflito, resultado, fichas[] (quem participa) |
 | rascunhos | id, livroId, titulo, conteudo, tags, situacao, capituloId? |
 | ideias | id, livroId, texto, criadoEm, destino? |
 | fichas | id, livroId, tipo (personagem/local/clima; depois objeto/evento), nome, categoria, ficticio, dentroDe? (local que contém), resumo, campos{…}, cor, arquivada, excluidoEm (seções e campos em `src/fichas.ts`; imagemId? na F7) |
@@ -28,9 +28,16 @@ exportado/importado sozinho.
 `excluidoEm` em tudo = lixeira (recuperar em vez de apagar de vez).
 
 ## Referências `/`
-Viram um nó do editor com `{tipo, id}` (não texto). O nome aparece buscado na ficha na hora, por isso
-renomear não quebra. **Conexões reversas** = varrer os documentos do livro atrás desses ids
-(rápido o bastante para um livro; se pesar, guardar um índice).
+Viram um nó `ref` do editor com `{id, tipo, nome}` (não texto). O que vale é o `id`; o `nome` é só reserva, e
+é trocado pelo nome atual da ficha ao carregar os dados e ao abrir o texto. Por isso renomear não quebra e o
+texto nunca perde a palavra. **Conexões reversas** ("Aparece em") = varrer os documentos do livro atrás desses
+ids, com o resultado de cada documento guardado em memória (não há índice salvo).
+- `src/refsDoc.ts`: regras dentro do documento (conferir nomes, trocar ids, listar). `src/referencias.ts`: "Aparece em",
+  fichas do capítulo e da cena, opções do menu `/`, resumo da ficha. `src/Referencia.ts`: o nó no TipTap.
+- **Lixeira:** a referência continua. **Ficha excluída de vez** (ou de outro livro): vira texto comum com o último nome,
+  em capítulos, rascunhos e versões do histórico.
+- **Copiar, importar ou duplicar livro:** as fichas ganham id novo, então as referências e as listas `fichas[]` são refeitas
+  (`src/backup.ts`). Campo novo que guarde id de ficha precisa entrar aí também.
 
 ## O que reaproveitar do CP Hub (copiando, nunca importando)
 | Peça do CP Hub | Uso aqui |

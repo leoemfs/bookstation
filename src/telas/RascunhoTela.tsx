@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { contar, doLivro, numero, salvarTexto } from '../capitulos.ts';
 import { EditorTexto } from '../Editor.tsx';
 import { juntarDocs, tagsEmUso, textoDoc } from '../ideias.ts';
+import { mapaFichas } from '../refsDoc.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet, Toggle } from '../ui.tsx';
@@ -35,7 +36,7 @@ export function RascunhoTela({ livroId, rascId }: { livroId: string; rascId: str
       const doc = juntarDocs(c.conteudo, rx.conteudo, onde);
       return {
         ...d,
-        capitulos: salvarTexto(d.capitulos, alvo, doc, textoDoc(doc), Date.now()),
+        capitulos: salvarTexto(d.capitulos, alvo, doc, textoDoc(doc, mapaFichas(d.fichas)), Date.now()),
         rascunhos: manter ? d.rascunhos.map((x) => (x.id === rx.id ? { ...x, capituloId: alvo } : x)) : d.rascunhos.filter((x) => x.id !== rx.id),
         livros: d.livros.map((l) => (l.id === livroId ? { ...l, editadoEm: Date.now() } : l)),
       };
@@ -58,6 +59,8 @@ export function RascunhoTela({ livroId, rascId }: { livroId: string; rascId: str
         <div className={`pagina pg-${livro.aparencia.pagina} f-${livro.aparencia.fonte}`} style={{ fontSize: livro.aparencia.tamanho }}>
           <EditorTexto
             key={r.id}
+            chave={r.id}
+            livroId={livroId}
             doc={r.conteudo}
             aparencia={livro.aparencia}
             onAparencia={(a) => mudar((d) => ({ ...d, livros: d.livros.map((l) => (l.id === livroId ? { ...l, aparencia: { ...l.aparencia, ...a } } : l)) }))}

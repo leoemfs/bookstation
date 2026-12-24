@@ -360,10 +360,38 @@ body.kb-open .tabbar { display: none !important; }
 .rel .av { width: 34px; height: 34px; border-radius: 11px; font-size: 14px; }
 .rel .par { min-width: 0; overflow-wrap: anywhere; } .rel .par > .meta:last-child { display: block; } .rel b { font-weight: 500; }
 .rel .pill { margin-left: auto; flex: none; }
-.rel .k { flex: none; width: 62px; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
+.rel .k { flex: none; width: 72px; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--faint); }
 .peo { display: flex; flex-wrap: wrap; gap: 8px; }
 .peo button { display: flex; align-items: center; gap: 7px; min-height: 36px; max-width: 100%; border: 0; border-radius: 999px; padding: 5px 13px 5px 6px; background: var(--raised); color: var(--text); font-size: 13px; text-align: left; overflow-wrap: anywhere; }
 .peo .av { width: 24px; height: 24px; border-radius: 8px; font-size: 12px; }
 .peo .add { padding: 5px 14px; background: var(--accent-soft); color: var(--accent); }
 .mapa-breve { border: 1px dashed var(--border-strong); border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 12px; }
 .mapa-breve svg { display: block; width: 100%; height: 120px; stroke: var(--faint); fill: none; }
+
+/* ---------- referências "/", aparece em (F5, parte 3) ---------- */
+.ed { position: relative; }
+.ed-ref { font-weight: 600; font-size: 17px; }
+.ref { font-weight: 600; cursor: pointer; border-bottom: 2px solid var(--accent); overflow-wrap: anywhere; }
+.ref[data-tipo='local'] { border-bottom-style: dashed; }
+.ref[data-tipo='clima'] { border-bottom-style: dotted; }
+.barra-menu { z-index: 6; width: min(360px, 100%); display: flex; flex-direction: column; font-size: 14px; }
+.barra-tipos { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 7px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.barra-tipos::-webkit-scrollbar { display: none; }
+.barra-tipos button { flex: none; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500; }
+.barra-tipos button.on { background: var(--accent-soft); color: var(--accent); }
+.barra-lista { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.barra-lista .pop-item { gap: 10px; }
+.barra-lista .pop-item span { min-width: 0; overflow-wrap: anywhere; }
+.barra-lista small { flex: none; color: var(--muted); font-size: 12px; }
+.barra-lista .criar { color: var(--accent); }
+.refs { font-size: 12px; line-height: 1.45; color: var(--accent); }
+.fic { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.fic > div { min-width: 0; overflow-wrap: anywhere; }
+.fic .av { width: 52px; height: 52px; }
+.fic h4 { margin: 0; font-size: 16px; }
+.fic-frase { margin: 0 0 10px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.kv { display: grid; gap: 7px; margin: 6px 0 12px; font-size: 13.5px; line-height: 1.45; }
+.kv > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.rel .vezes { margin-left: auto; flex: none; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }

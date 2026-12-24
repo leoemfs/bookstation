@@ -90,7 +90,9 @@ export function novaFicha(fichas: Ficha[], livroId: string, tipo: TipoFicha, ago
   return { id, livroId, tipo, nome: (e.nome ?? '').trim(), categoria: e.categoria ?? categoriaPadrao[tipo], ficticio: false, dentroDe: null, resumo: '', campos: {}, cor: n % CORES_FICHA.length, arquivada: false, excluidoEm: null, criadoEm: agora, editadoEm: agora };
 }
 
-const porNome = (a: Ficha, b: Ficha) => a.nome.localeCompare(b.nome, 'pt-BR') || a.criadoEm - b.criadoEm;
+export const porNome = (a: Ficha, b: Ficha) => a.nome.localeCompare(b.nome, 'pt-BR') || a.criadoEm - b.criadoEm;
+/** Personagens, locais e climas, cada grupo por nome. */
+export const porTipoENome = (a: Ficha, b: Ficha) => TIPOS.indexOf(tipoInfo(a.tipo)) - TIPOS.indexOf(tipoInfo(b.tipo)) || porNome(a, b);
 
 /** Fichas do livro fora da lixeira e do arquivo. Personagens: pela ordem das funções; o resto por nome. */
 export function fichasDoLivro(fichas: Ficha[], livroId: string, tipo?: TipoFicha): Ficha[] {

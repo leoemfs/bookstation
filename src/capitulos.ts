@@ -20,7 +20,7 @@ export function numero(caps: Capitulo[], cap: Capitulo): number {
 
 export function novoCapitulo(caps: Capitulo[], livroId: string, agora: number, id: string, titulo = ''): Capitulo {
   const ordens = caps.filter((c) => c.livroId === livroId).map((c) => c.ordem);
-  return { id, livroId, ordem: ordens.length ? Math.max(...ordens) + 1 : 1, titulo, situacao: 'escrita', conteudo: null, palavras: 0, caracteres: 0, trecho: '', resumo: '', objetivo: '', arquivado: false, excluidoEm: null, criadoEm: agora, editadoEm: agora };
+  return { id, livroId, ordem: ordens.length ? Math.max(...ordens) + 1 : 1, titulo, situacao: 'escrita', conteudo: null, palavras: 0, caracteres: 0, trecho: '', resumo: '', objetivo: '', fichas: [], arquivado: false, excluidoEm: null, criadoEm: agora, editadoEm: agora };
 }
 
 /** Sobe (-1) ou desce (+1) um capítulo na ordem; a numeração acompanha. */

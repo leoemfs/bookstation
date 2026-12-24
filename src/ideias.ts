@@ -2,6 +2,7 @@
 import type { Capitulo, Doc, Ideia, Rascunho } from './data.ts';
 import { TAGS_PADRAO } from './data.ts';
 import { contar } from './capitulos.ts';
+import { nomeDaRef, type MapaFichas } from './refsDoc.ts';
 
 export function novaIdeia(texto: string, livroId: string | null, tags: string[], agora: number, id: string): Ideia {
   return { id, livroId, texto: texto.trim(), tags: [...new Set(tags)], arquivada: false, criadoEm: agora };
@@ -45,12 +46,13 @@ export function textoParaDoc(texto: string): Doc {
   return { type: 'doc', content: linhas.length ? linhas.map((l) => ({ type: 'paragraph', content: [{ type: 'text', text: l }] })) : [{ type: 'paragraph' }] };
 }
 
-/** Texto simples de um documento (um bloco por linha; separador vira ⁂). */
-export function textoDoc(doc: Doc | null): string {
+/** Texto simples de um documento (um bloco por linha; separador vira ⁂). `fichas`: para as referências saírem com o nome atual. */
+export function textoDoc(doc: Doc | null, fichas?: MapaFichas): string {
   if (!doc) return '';
   const blocos: string[] = [];
   const andar = (n: Doc, buf: string[]) => {
     if (n.text) buf.push(n.text);
+    if (n.type === 'ref') buf.push(nomeDaRef(n, fichas));
     for (const c of n.content ?? []) andar(c, buf);
   };
   for (const b of doc.content ?? []) {

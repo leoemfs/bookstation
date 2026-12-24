@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Schema, type Node as PMNode } from '@tiptap/pm/model';
 import { EditorState, TextSelection } from '@tiptap/pm/state';
-import { achar, moverBloco, trocarTodos } from './textoEditor.ts';
+import { achar, barraNoCursor, colarPontuacao, moverBloco, porBarra, refsCom, trocarPorRef, trocarTodos } from './textoEditor.ts';
 import { textoDoc } from './ideias.ts';
 
 const s = new Schema({
   nodes: {
     doc: { content: 'block+' }, text: { inline: true },
-    paragraph: { group: 'block', content: 'text*' },
+    paragraph: { group: 'block', content: '(text | ref)*' },
+    ref: { inline: true, atom: true, selectable: false, attrs: { id: { default: '' }, tipo: { default: 'personagem' }, nome: { default: '' } }, leafText: (n) => n.attrs.nome },
     blockquote: { group: 'block', content: 'block+' },
     bulletList: { group: 'block', content: 'listItem+' },
     listItem: { content: 'paragraph block*' },
@@ -64,4 +65,60 @@ test('trocar todos: só o que é igual ao digitado, de uma vez, e mantém o itá
 test('checklist vira texto simples com a marca de feito', () => {
   const item = (t: string, checked: boolean) => ({ type: 'taskItem', attrs: { checked }, content: [{ type: 'paragraph', content: [{ type: 'text', text: t }] }] });
   assert.equal(textoDoc({ type: 'doc', content: [{ type: 'taskList', content: [item('Rever', false), item('Cortar', true)] }] }), '☐ Rever\n☑ Cortar');
+});
+
+/* ---------- comando "/" ---------- */
+const lia = s.node('ref', { id: 'lia', tipo: 'personagem', nome: 'Lia' });
+const px = (...c: (string | PMNode)[]) => s.node('paragraph', null, c.map((x) => (typeof x === 'string' ? s.text(x) : x)));
+/** Estado com o cursor (ou seleção) em posições do parágrafo único. */
+const cur = (par: PMNode, a = par.content.size, b = a) => { const d = doc(par); return EditorState.create({ doc: d, selection: TextSelection.create(d, a + 1, b + 1) }); };
+const digitou = (t: string) => barraNoCursor(cur(px(t)))?.q ?? null;
+
+test('"/": abre no começo de uma palavra, com nome de até 5 palavras', () => {
+  assert.deepEqual(['/', 'Oi /', '— /ira', '(/ira', '“/Zé do B', '/farol de ilhéu torto', '/Iracema '].map(digitou), ['', '', 'ira', 'ira', 'Zé do B', 'farol de ilhéu torto', 'Iracema ']);
+  assert.deepEqual(['e/ou', '24/7', 'http://x', '/ ', '/a  b', '/um dois tres quatro cinco seis', '/ira, ela', 'nada'].map(digitou), Array(8).fill(null));
+  assert.deepEqual(barraNoCursor(cur(px(lia, ' e /to'))), { from: 5, to: 8, q: 'to' }, 'posição certa com referência antes');
+  assert.equal(barraNoCursor(cur(px('/ira'), 1, 3)), null, 'com seleção não abre');
+});
+
+test('"/": vira referência com espaço, sem dobrar espaço nem separar da pontuação', () => {
+  const ref = { id: 'farol', tipo: 'local' as const, nome: 'Farol' };
+  const faz = (par: PMNode, fim?: number) => {
+    const e = cur(par, fim);
+    const tr = trocarPorRef(e, barraNoCursor(e)!, ref);
+    tr.doc.check();
+    return [tr.doc.textContent, tr.selection.from - 1];
+  };
+  assert.deepEqual(faz(px('No /far')), ['No Farol ', 5]);
+  assert.deepEqual(faz(px('No /far, ela'), 7), ['No Farol, ela', 4]);
+  assert.deepEqual(faz(px('No /far ela'), 7), ['No Farol ela', 4]);
+  const it = doc(s.node('paragraph', null, [s.text('/far', [s.mark('italic')])]));
+  const e = EditorState.create({ doc: it, selection: TextSelection.create(it, 5) });
+  assert.equal(trocarPorRef(e, barraNoCursor(e)!, ref).doc.firstChild!.firstChild!.marks.length, 1, 'mantém o itálico');
+});
+
+test('botão "/": respeita a palavra anterior e aproveita o nome selecionado', () => {
+  const faz = (par: PMNode, a?: number, b?: number) => { const e = cur(par, a, b); const tr = porBarra(e); return [tr.doc.textContent, barraNoCursor(e.apply(tr))?.q]; };
+  assert.deepEqual(faz(px('Oi')), ['Oi /', '']);
+  assert.deepEqual(faz(px('Oi ')), ['Oi /', '']);
+  assert.deepEqual(faz(px()), ['/', '']);
+  assert.deepEqual(faz(px('viu Iracema ali'), 4, 12), ['viu /Iracema ali', 'Iracema'], 'com o espaço do duplo toque');
+  assert.deepEqual(faz(px('viu Ana, Bia'), 4, 12), ['viu Ana, Bia /', ''], 'trecho que não é nome não é apagado');
+  assert.deepEqual(faz(px('Mariana'), 4, 7), ['Mariana /', ''], 'pedaço de palavra');
+});
+
+test('pontuação depois da referência cola no nome', () => {
+  const cola = (par: PMNode, t: string) => { const e = cur(par); return colarPontuacao(e, e.selection.from, e.selection.to, t)?.doc.textContent ?? null; };
+  assert.equal(cola(px(lia, ' '), ','), 'Lia,');
+  assert.equal(cola(px('E ', lia, ' '), '?'), 'E Lia?');
+  assert.equal(cola(px(lia, ' '), ' '), 'Lia ', 'espaço por hábito não duplica');
+  assert.deepEqual([cola(px(lia, ' '), 'e'), cola(px(lia, ' '), '—'), cola(px('Lia '), ','), cola(px(lia, ' e '), ','), cola(px(lia), ',')], Array(5).fill(null));
+});
+
+test('busca acha o nome da referência; trocar todos não mexe nela', () => {
+  const d = doc(px('Lia viu ', lia, '.'));
+  assert.deepEqual(achar(d, 'lia'), [{ from: 1, to: 4 }, { from: 9, to: 10 }]);
+  assert.deepEqual(achar(d, 'viu lia.'), [{ from: 5, to: 11 }], 'atravessando a referência');
+  assert.deepEqual(achar(d, 'Lia', true), [{ from: 1, to: 4 }]);
+  assert.deepEqual([refsCom(d, 'Lia'), refsCom(d, 'lia'), refsCom(d, '')], [1, 0, 0]);
 });
