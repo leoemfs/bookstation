@@ -54,6 +54,8 @@ export interface Livro {
   aparencia: Aparencia;
   /** Estrutura narrativa: marco do roteiro → capítulos ligados. */
   estrutura: Record<string, string[]>;
+  /** Guia do livro: campo → texto (campos em guia.ts; título e gênero são os de cima). */
+  guia: Record<string, string>;
   arquivado: boolean;
   /** Quando foi para a lixeira (ms) ou null. */
   excluidoEm: number | null;
@@ -247,6 +249,11 @@ function normalizeEstrutura(v: unknown): Record<string, string[]> {
   return out;
 }
 
+/** Campos de texto livre: só fica o que é texto. */
+function normalizeCampos(v: unknown): Record<string, string> {
+  return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter((e): e is [string, string] => typeof e[1] === 'string')) : {};
+}
+
 function normalizeAparencia(v: unknown): Aparencia {
   const a = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
   return {
@@ -273,6 +280,7 @@ export function normalizeLivro(raw: unknown, agora = Date.now()): Livro | null {
     roteiro: oneOf(r.roteiro, ROTEIROS.map((s) => s.v), 'livre'),
     aparencia: normalizeAparencia(r.aparencia),
     estrutura: normalizeEstrutura(r.estrutura),
+    guia: normalizeCampos(r.guia),
     arquivado: r.arquivado === true,
     excluidoEm: typeof r.excluidoEm === 'number' ? r.excluidoEm : null,
     criadoEm,
@@ -357,8 +365,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     if (!i || !tipo || !str(i.id) || !ids.has(str(i.livroId)) || vistosFicha.has(str(i.id))) return [];
     vistosFicha.add(str(i.id));
     const criadoEm = num(i.criadoEm, agora);
-    const campos = i.campos && typeof i.campos === 'object' && !Array.isArray(i.campos) ? Object.fromEntries(Object.entries(i.campos).filter((e): e is [string, string] => typeof e[1] === 'string')) : {};
-    return [{ id: str(i.id), livroId: str(i.livroId), tipo, nome: str(i.nome), categoria: str(i.categoria), ficticio: i.ficticio === true, dentroDe: typeof i.dentroDe === 'string' ? i.dentroDe : null, fase: oneOf(i.fase, FASES.map((x) => x.v), 'durante'), ordem: num(i.ordem, 0), resumo: str(i.resumo), campos, cor: Math.max(0, Math.floor(num(i.cor, 0))), arquivada: i.arquivada === true, excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+    return [{ id: str(i.id), livroId: str(i.livroId), tipo, nome: str(i.nome), categoria: str(i.categoria), ficticio: i.ficticio === true, dentroDe: typeof i.dentroDe === 'string' ? i.dentroDe : null, fase: oneOf(i.fase, FASES.map((x) => x.v), 'durante'), ordem: num(i.ordem, 0), resumo: str(i.resumo), campos: normalizeCampos(i.campos), cor: Math.max(0, Math.floor(num(i.cor, 0))), arquivada: i.arquivada === true, excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
   });
   // "fica dentro de" só vale para um local do mesmo livro
   const fichas = lidas.map((f) => (f.dentroDe && !(f.tipo === 'local' && lidas.some((p) => p.id === f.dentroDe && p.id !== f.id && p.tipo === 'local' && p.livroId === f.livroId)) ? { ...f, dentroDe: null } : f));

@@ -1,28 +1,15 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { Ficha } from '../data.ts';
 import { atualizarFicha, caminho, categoria, CATEGORIAS, CORES_FICHA, duplicarFicha, fichaParaLixeira, PERGUNTAS, podeConter, preenchidos, SECOES, tipoInfo, type Secao } from '../fichas.ts';
 import { novoId } from '../livros.ts';
 import { apareceEm } from '../referencias.ts';
 import { ir, useApp } from '../store.tsx';
+import { Texto } from '../Texto.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
 import { EscolherFase, Inicial } from './Fichas.tsx';
 import { ApareceEm, emLugares } from './Aparece.tsx';
 import { LigadoA, RelacoesDaFicha } from './Relacoes.tsx';
-
-/** Caixa de texto que cresce com o que se escreve. */
-function Texto({ id, valor, mudar, placeholder, rotulo, className = '' }: { id?: string; valor: string; mudar: (v: string) => void; placeholder: string; rotulo?: string; className?: string }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ajustar = () => { el.style.height = '0'; el.style.height = `${el.scrollHeight}px`; };
-    ajustar();
-    addEventListener('resize', ajustar);
-    return () => removeEventListener('resize', ajustar);
-  }, [valor]);
-  return <textarea ref={ref} id={id} rows={1} className={`txt-livre ${className}`} value={valor} placeholder={placeholder} aria-label={rotulo} onChange={(e) => mudar(e.target.value)} />;
-}
 
 function Linha({ nome, valor, mudar, placeholder = '—' }: { nome: string; valor: string; mudar: (v: string) => void; placeholder?: string }) {
   const id = useId();

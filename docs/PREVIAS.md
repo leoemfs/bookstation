@@ -3,7 +3,7 @@
 | Data | Prévia | Link | Arquivo | Situação |
 |---|---|---|---|---|
 | 18/11/2026 | Navegação geral (Biblioteca, painel, capítulos, fichas, ideias, editor, contexto IA, leitura) | https://claude.ai/artifact/9Gdh32VLnRwumAfqb8cT9J | `docs/previas/navegacao.html` | v4 **aprovada** (18/11) |
-| 18/11/2026 | P2: criar livro (2 passos), painel do livro, guia do livro | https://claude.ai/artifact/GxHg39W2rZeaJx2bJ7s7tk | `docs/previas/livro.html` | **aprovada** (18/11) |
+| 18/11/2026 | P2: criar livro (2 passos), painel do livro, guia do livro | https://claude.ai/artifact/GxHg39W2rZeaJx2bJ7s7tk | `docs/previas/livro.html` | **aprovada** (18/11); guia construído na v0.11.0 |
 | 18/11/2026 | P3: editor completo | https://claude.ai/artifact/E8cZSQG26QuA3BWShxnCKi | `docs/previas/editor.html` | **aprovada** (18/11) |
 | 18/11/2026 | P4: capítulos, cenas e rascunhos | https://claude.ai/artifact/Fju1XY1PfuHYsenzch2r8t | `docs/previas/capitulos.html` | **aprovada** (18/11) |
 | 18/11/2026 | P5: fichas | https://claude.ai/artifact/UDfj9Yo4psMvAvL6gx52qj | `docs/previas/fichas.html` | **aprovada** (18/11) |
@@ -33,6 +33,7 @@
   situação, "para organizar quando quiser" (sem cobrança), áreas do livro (incluindo Bíblia do universo), últimas alterações.
 - **Guia do livro:** abas Identidade · Direção · Planejamento; campos opcionais com ✓ quando preenchidos e
   botão "Ajuda" com perguntas; no Planejamento, os marcos da estrutura escolhida ligados aos capítulos.
+  (Construído na v0.11.0. O gênero usa a lista do app, com o subgênero em texto; tocar num marco liga capítulos; "criar o seu" modelo ficou para depois.)
 - Título do topo: quando não cabe, encurta o nível de cima e mantém o nome da tela.
 
 ## P3: o editor (v1)

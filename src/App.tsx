@@ -21,6 +21,7 @@ import { Capitulos } from './telas/Capitulos.tsx';
 import { CapituloTela } from './telas/CapituloTela.tsx';
 import { CenaTela } from './telas/CenaTela.tsx';
 import { Estrutura } from './telas/Estrutura.tsx';
+import { Guia } from './telas/Guia.tsx';
 import { Fichas, ICONE_FICHA, NovaFicha } from './telas/Fichas.tsx';
 import { FolhaRelacao, Relacoes } from './telas/Relacoes.tsx';
 import { FichaTela } from './telas/FichaTela.tsx';
@@ -138,7 +139,7 @@ export function App() {
     : [['lib', 'Biblioteca', { tela: 'biblioteca' }], ['ideia', 'Ideias', { tela: 'ideias' }], ['mais', '', null], ['globo', 'Comunidade', { tela: 'comunidade' }], ['engrenagem', 'Ajustes', { tela: 'ajustes' }]];
   // aba aberta em Fichas (um dos tipos, imagens ou relações); null fora de Fichas
   const abaFichas = (rota.tela === 'area' && (['fichas', 'imagens', 'relacoes'].includes(rota.area) || tipoDaArea(rota.area))) || rota.tela === 'ficha' ? rota.area : null;
-  const ativo = (r: Rota | null | (() => void)) => !!r && typeof r !== 'function' && (r.tela === 'area' && r.area === 'fichas' ? !!abaFichas : JSON.stringify(r) === JSON.stringify(rota));
+  const ativo = (r: Rota | null | (() => void)) => !!r && typeof r !== 'function' && (r.tela === 'area' && r.area === 'fichas' ? !!abaFichas : r.tela === 'livro' && rota.tela === 'area' && rota.area === 'guia' ? true : JSON.stringify(r) === JSON.stringify(rota));
   const novoCap = () => {
     const id = novoId();
     mudar((d) => ({ ...d, capitulos: [...d.capitulos, novoCapitulo(d.capitulos, livroId, Date.now(), id)] }));
@@ -162,7 +163,8 @@ export function App() {
       {rota.tela === 'area' && rota.area === 'rascunhos' && <Rascunhos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'capitulos' && <Capitulos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'estrutura' && <Estrutura livroId={rota.id} />}
-      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'fichas', 'relacoes'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
+      {rota.tela === 'area' && rota.area === 'guia' && <Guia livroId={rota.id} key={rota.id} />}
+      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'guia', 'fichas', 'relacoes'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
       {rota.tela === 'area' && (rota.area === 'fichas' || tipoDaArea(rota.area)) && <Fichas livroId={rota.id} area={rota.area} key={rota.area} />}
       {rota.tela === 'area' && rota.area === 'relacoes' && <Relacoes livroId={rota.id} />}
       {rota.tela === 'ficha' && <FichaTela livroId={rota.id} fichaId={rota.ficha} key={rota.ficha} />}
