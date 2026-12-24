@@ -77,6 +77,8 @@ const RESUMO: Record<TipoFicha, string[]> = {
   personagem: ['idade', 'olhos', 'desejos', 'medos', 'aparencia', 'cabelo', 'marcas', 'temperamento', 'objetivo', 'segredos', 'fala', 'bordoes', 'apelidos'],
   local: ['ve', 'sons', 'cheiros', 'temperatura', 'sensacao', 'historia', 'importancia'],
   clima: ['tipo', 'quando', 'temperatura', 'emocao', 'ritmo', 'palavras'],
+  objeto: ['comQuem', 'aparencia', 'marcas', 'importancia', 'esconde'],
+  evento: ['quando', 'acontece', 'depois', 'verdade'],
 };
 export function resumoFicha(f: Ficha, max = 5): [nome: string, valor: string][] {
   const nomes = new Map(SECOES[f.tipo].flatMap((s) => s.campos.map(([k, n]) => [k, n] as const)));

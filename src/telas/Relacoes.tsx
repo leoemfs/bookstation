@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { TIPOS_RELACAO, type Ficha, type Relacao, type TipoRelacao } from '../data.ts';
+import { TIPOS_FICHA, TIPOS_RELACAO, type Ficha, type Relacao, type TipoRelacao } from '../data.ts';
 import { fichasDoLivro } from '../fichas.ts';
 import { novoId } from '../livros.ts';
 import { alternarLigacao, ligadasA, relacaoRepetida, relacoesDe, relacoesDoLivro, tipoRelacao } from '../relacoes.ts';
 import { useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
-import { abrirFicha, ApareceEm, FichasLigadas, nomeDe } from './Aparece.tsx';
+import { abrirFicha, FichasLigadas, nomeDe } from './Aparece.tsx';
 import { AbasFichas, Inicial } from './Fichas.tsx';
 
 const Tipo = ({ r }: { r: Relacao }) => <span className={`pill t-${tipoRelacao(r).tom}`}>{tipoRelacao(r).l}</span>;
@@ -134,20 +134,14 @@ export function RelacoesDaFicha({ ficha }: { ficha: Ficha }) {
   );
 }
 
-/** "Ligado a", na ficha do local: personagens, climas e outros locais. */
-export function LigadoA({ ficha }: { ficha: Ficha }) {
+/** "Ligado a": outras fichas do livro. A ligação aparece nas duas. Entre personagens, o que vale é a relação. */
+export function LigadoA({ ficha, titulo = 'Ligado a' }: { ficha: Ficha; titulo?: string }) {
   const { dados, mudar } = useApp();
   return (
     <>
-      <div className="lbl">Ligado a</div>
-      <FichasLigadas livroId={ficha.livroId} titulo={`Ligar ${nomeDe(ficha)} a`} exceto={ficha.id} ordem={['personagem', 'clima', 'local']} ligadas={ligadasA(dados, ficha.id)}
+      <div className="lbl">{titulo}</div>
+      <FichasLigadas livroId={ficha.livroId} titulo={`Ligar ${nomeDe(ficha)} a`} exceto={ficha.id} tipos={ficha.tipo === 'personagem' ? TIPOS_FICHA.filter((t) => t !== 'personagem') : TIPOS_FICHA} ligadas={ligadasA(dados, ficha.id)}
         alternar={(f) => { const id = novoId(); mudar((d) => ({ ...d, ligacoes: alternarLigacao(d.ligacoes, ficha.livroId, ficha.id, f.id, id) })); }} />
     </>
   );
-}
-
-/** "Usado em", na ficha do clima: os locais ligados a ele, capítulos, cenas e rascunhos. */
-export function UsadoEm({ ficha }: { ficha: Ficha }) {
-  const { dados } = useApp();
-  return <ApareceEm ficha={ficha} locais={ligadasA(dados, ficha.id).filter((f) => f.tipo === 'local')} />;
 }

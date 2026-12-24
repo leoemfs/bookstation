@@ -19,7 +19,7 @@ exportado/importado sozinho.
 | cenas | id, livroId, capituloId, ordem, titulo, texto, local, momento, clima, objetivo, conflito, resultado, fichas[] (quem participa) |
 | rascunhos | id, livroId, titulo, conteudo, tags, situacao, capituloId? |
 | ideias | id, livroId, texto, criadoEm, destino? |
-| fichas | id, livroId, tipo (personagem/local/clima; depois objeto/evento), nome, categoria, ficticio, dentroDe? (local que contém), resumo, campos{…}, cor, arquivada, excluidoEm (seções e campos em `src/fichas.ts`; imagemId? na F7) |
+| fichas | id, livroId, tipo (personagem/local/clima/objeto/evento), nome, categoria, ficticio, dentroDe? (local que contém), fase (antes/durante/depois) e ordem (só valem no evento; a data é texto livre em campos.quando), resumo, campos{…}, cor, arquivada, excluidoEm (seções e campos em `src/fichas.ts`; imagemId? na F7) |
 | relacoes | id, livroId, deId, paraId, tipo, descricao, criadoEm, editadoEm (uma só para as duas fichas; regras em `src/relacoes.ts`) |
 | ligacoes | id, livroId, aId, bId (“Ligado a”, sem lado certo) |
 | imagens | id, livroId, arquivo(blob), titulo, categoria, tags, ligações |

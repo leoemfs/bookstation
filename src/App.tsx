@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { normalize, type Dados, type TipoFicha } from './data.ts';
+import { normalize, TIPOS_FICHA, type Dados, type TipoFicha } from './data.ts';
 import { dbGet, dbSet, gravarEmergencia, lerEmergencia, pedirPersistencia } from './db.ts';
 import { limparLixeira } from './livros.ts';
 import { Importar } from './Importar.tsx';
@@ -136,8 +136,8 @@ export function App() {
     : noLivro
     ? [['casa', 'Painel', { tela: 'livro', id: livroId }], ['lista', 'Capítulos', { tela: 'area', id: livroId, area: 'capitulos' }], ['mais', '', null], ['pessoa', 'Fichas', { tela: 'area', id: livroId, area: 'fichas' }], ['ideia', 'Ideias', { tela: 'area', id: livroId, area: 'ideias' }]]
     : [['lib', 'Biblioteca', { tela: 'biblioteca' }], ['ideia', 'Ideias', { tela: 'ideias' }], ['mais', '', null], ['globo', 'Comunidade', { tela: 'comunidade' }], ['engrenagem', 'Ajustes', { tela: 'ajustes' }]];
-  // aba aberta em Fichas (personagens, locais, climas, imagens, relações); null fora de Fichas
-  const abaFichas = (rota.tela === 'area' && ['fichas', 'personagens', 'locais', 'climas', 'imagens', 'relacoes'].includes(rota.area)) || rota.tela === 'ficha' ? rota.area : null;
+  // aba aberta em Fichas (um dos tipos, imagens ou relações); null fora de Fichas
+  const abaFichas = (rota.tela === 'area' && (['fichas', 'imagens', 'relacoes'].includes(rota.area) || tipoDaArea(rota.area))) || rota.tela === 'ficha' ? rota.area : null;
   const ativo = (r: Rota | null | (() => void)) => !!r && typeof r !== 'function' && (r.tela === 'area' && r.area === 'fichas' ? !!abaFichas : JSON.stringify(r) === JSON.stringify(rota));
   const novoCap = () => {
     const id = novoId();
@@ -149,6 +149,8 @@ export function App() {
   const breve = (fase: string) => () => { setMais(false); avisar(`Chega na fase ${fase}`); };
 
   const botaoFicha = (t: TipoFicha) => <button key={t} className="act" onClick={() => { setMais(false); setNovaFicha(t); }}><span className="ic"><Icon n={ICONE_FICHA[t]} /></span>{tipoInfo(t).l}</button>;
+  // o tipo da aba vem primeiro
+  const criarNaAba: readonly TipoFicha[] = abaFichas === 'imagens' ? TIPOS_FICHA : [...new Set<TipoFicha>([tipoDaArea(abaFichas ?? '') ?? 'personagem', 'personagem', 'objeto', 'evento'])];
   const botaoRelacao = <button className="act" onClick={() => { setMais(false); setNovaRelacao(true); }}><span className="ic"><Icon n="ligar" /></span>Relação</button>;
 
   return (
@@ -204,23 +206,21 @@ export function App() {
             ) : abaFichas ? (
               <>
                 {abaFichas === 'relacoes' && botaoRelacao}
-                {({ locais: ['local'], climas: ['clima', 'local'], imagens: ['personagem', 'local', 'clima'] } as Record<string, TipoFicha[]>)[abaFichas]?.map(botaoFicha) ?? botaoFicha('personagem')}
-                {(abaFichas === 'personagens' || abaFichas === 'fichas') && botaoRelacao}
-                {([['imagem', 'Imagem', 'F7'], ['bussola', 'Objeto ou evento', 'F5, parte 4']] as [IconName, string, string][]).map(([ic, t, f]) => (
-                  <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
-                ))}
+                {criarNaAba.map(botaoFicha)}
+                {abaFichas !== 'relacoes' && botaoRelacao}
+                <button className="act breve" onClick={breve('F7')}><span className="ic"><Icon n="imagem" /></span>Imagem<small>em breve</small></button>
               </>
             ) : noLivro ? (
               <>
                 <button className="act" onClick={novoCap}><span className="ic"><Icon n="lista" /></span>Capítulo</button>
                 <button className="act" onClick={() => { setMais(false); setCaptura(true); }}><span className="ic"><Icon n="ideia" /></span>Ideia rápida</button>
                 <button className="act" onClick={() => { setMais(false); const id = criarRascunho(mudar, livroId); ir({ tela: 'rascunho', id: livroId, rasc: id }); }}><span className="ic"><Icon n="rascunho" /></span>Rascunho</button>
-                {(['personagem', 'local', 'clima'] as TipoFicha[]).map(botaoFicha)}
+                {TIPOS_FICHA.map(botaoFicha)}
                 {([['imagem', 'Imagem', 'F7']] as [IconName, string, string][]).map(([ic, t, f]) => (
                   <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
                 ))}
                 <div className="sep" />
-                <button className="act breve" onClick={breve('F5')}><span className="ic"><Icon n="estrela" /></span>Categorias<small>em breve</small></button>
+                <button className="act breve" onClick={() => { setMais(false); avisar('Ainda sem fase definida'); }}><span className="ic"><Icon n="estrela" /></span>Categorias<small>em breve</small></button>
               </>
             ) : (
               <>
