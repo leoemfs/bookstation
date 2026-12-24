@@ -1,6 +1,7 @@
 /** Componentes de tela do BookStation (ícones, folha, aviso, capa, alavanca). */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CAPAS, SITUACOES, type Livro, type Situacao } from './data.ts';
+import { comecaPuxar, deveFechar } from './puxarFolha.ts';
 
 const P = {
   lib: '<path d="M3 5h4v14H3zM9 5h4v14H9zM15.5 5.5l3.5-1 3 13.5-3.5 1z"/>',
@@ -8,7 +9,7 @@ const P = {
   ideia: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   lixo: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   mais: '<path d="M12 5v14M5 12h14"/>',
-  casa: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  casa: '<path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v10h13V10"/>',
   lista: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
   pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
   local: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
@@ -23,9 +24,17 @@ const P = {
   enviar: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
   baixar: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
   globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
-  engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  foco: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  ordem: '<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/>',
+  separador: '<path d="M12 5v14M6 8.5l12 7M18 8.5l-12 7"/>',
+  teclado: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
   pontos: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
   opcoes: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+  ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6h.01"/>',
+  barra: '<rect x="2.5" y="9" width="19" height="9" rx="4.5"/><path d="M10 5h4M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01"/>',
+  toque: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2 2 0 0 1 1.5 2.2l-.6 4.1A3 3 0 0 1 15 21h-3a4 4 0 0 1-3.2-1.6L5.5 15a1.4 1.4 0 0 1 2-2z"/><path d="M6 7.5a4.6 4.6 0 0 1 9 0"/>',
   voltar: '<path d="M15 5l-7 7 7 7"/>',
   fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
   copia: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
@@ -38,6 +47,12 @@ export type IconName = keyof typeof P;
 export function Icon({ n }: { n: IconName }) {
   return <svg className="i" viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: P[n] }} />;
 }
+
+/**
+ * Fundo de vidro fosco de uma peça (barra, menu). Perto da beirada o navegador deixa de embaçar e o texto de trás aparece
+ * nítido; por isso o vidro é desenhado maior que a peça e a sobra é cortada (`.vidro` em styles.css).
+ */
+export const Vidro = () => <span className="vidro" aria-hidden="true" />;
 
 /* ---------- aviso rápido ---------- */
 type ToastFn = (t: string) => void;
@@ -77,9 +92,81 @@ export function consumirEntradaFolha(): boolean {
   temEntrada = false;
   return tinha;
 }
-export function Sheet({ titulo, onClose, children }: { titulo?: ReactNode; onClose: () => void; children: ReactNode }) {
+/** Puxar a folha para baixo fecha (copiado do CP Hub, E56): pela alça, pelo título ou pelo conteúdo quando ele está no topo. */
+const NAO_PUXA = 'input, textarea, select, [contenteditable="true"]';
+function usePuxarParaFechar(ref: { current: HTMLDivElement | null }, fechar: { current: () => void }) {
+  useEffect(() => {
+    const folha = ref.current;
+    if (!folha) return;
+    const fundo = folha.previousElementSibling as HTMLElement;
+    let y0 = 0, x0 = 0, dy = 0, yAnt = 0, tAnt = 0, v = 0, volta = 0;
+    let estado: 'parado' | 'espera' | 'puxa' = 'parado';
+    const rolado = (el: Element | null) => {
+      for (let n = el; n; n = n === folha ? null : n.parentElement) if (n.scrollTop > 0) return true;
+      return false;
+    };
+    const por = (y: string, opacidade: string, transicao: string) => {
+      folha.style.transition = transicao && `transform ${transicao}`;
+      folha.style.transform = y && `translateY(${y})`;
+      fundo.style.transition = transicao && `opacity ${transicao}`;
+      fundo.style.opacity = opacidade;
+    };
+    const inicio = (e: TouchEvent) => {
+      const t = e.target as Element;
+      estado = 'parado';
+      if (e.touches.length !== 1 || t.closest(NAO_PUXA) || rolado(t)) return;
+      y0 = yAnt = e.touches[0].clientY;
+      x0 = e.touches[0].clientX;
+      tAnt = performance.now();
+      dy = v = 0;
+      estado = 'espera';
+    };
+    const move = (e: TouchEvent) => {
+      if (estado === 'parado') return;
+      const y = e.touches[0].clientY;
+      dy = y - y0;
+      if (estado === 'espera') {
+        const c = comecaPuxar(e.touches[0].clientX - x0, dy);
+        if (c === 'cancela') estado = 'parado';
+        if (c !== 'puxa') return;
+        estado = 'puxa';
+      }
+      if (e.cancelable) e.preventDefault();
+      const agora = performance.now();
+      v = (y - yAnt) / Math.max(1, agora - tAnt);
+      yAnt = y;
+      tAnt = agora;
+      const d = Math.max(0, dy);
+      por(`${d}px`, String(1 - Math.min(1, d / folha.offsetHeight)), '');
+    };
+    const fim = () => {
+      const puxou = estado === 'puxa';
+      estado = 'parado';
+      if (!puxou) return;
+      if (!deveFechar(dy, folha.offsetHeight, v)) return por('0px', '1', '.2s ease-out');
+      por('100%', '0', '.18s ease-in');
+      // se quem abriu decidir manter a folha aberta, ela volta ao lugar
+      volta = window.setTimeout(() => { fechar.current(); volta = window.setTimeout(() => por('', '', ''), 60); }, 170);
+    };
+    folha.addEventListener('touchstart', inicio, { passive: true });
+    folha.addEventListener('touchmove', move, { passive: false });
+    folha.addEventListener('touchend', fim);
+    folha.addEventListener('touchcancel', fim);
+    return () => {
+      clearTimeout(volta);
+      folha.removeEventListener('touchstart', inicio);
+      folha.removeEventListener('touchmove', move);
+      folha.removeEventListener('touchend', fim);
+      folha.removeEventListener('touchcancel', fim);
+    };
+  }, [ref, fechar]);
+}
+/** O que folha e menu têm em comum: fecham com o voltar do celular e ao puxar para baixo. O fundo vem logo antes no HTML. */
+function useJanela(onClose: () => void) {
   const fechar = useRef(onClose);
   fechar.current = onClose;
+  const folha = useRef<HTMLDivElement>(null);
+  usePuxarParaFechar(folha, fechar);
   useEffect(() => {
     const f = () => fechar.current();
     abertas++;
@@ -99,13 +186,61 @@ export function Sheet({ titulo, onClose, children }: { titulo?: ReactNode; onClo
       }, 0);
     };
   }, []);
+  return folha;
+}
+/** `vidro`: fundo de vidro fosco, só para menus (a gaveta da barra); formulários ficam com fundo sólido. */
+export function Sheet({ titulo, onClose, vidro, children }: { titulo?: ReactNode; onClose: () => void; vidro?: boolean; children: ReactNode }) {
+  const folha = useJanela(onClose);
   return (
     <>
       <div className="shade" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true">
-        <div className="grab" />
-        {titulo && <h5>{titulo}</h5>}
-        {children}
+      <div className={`sheet${vidro ? ' de-vidro' : ''}`} ref={folha} role="dialog" aria-modal="true">
+        {vidro && <Vidro />}
+        <div className="sheet-rola">
+          <div className="grab" />
+          {titulo && <h5>{titulo}</h5>}
+          {children}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ---------- menu de lista: o ⋮ do topo e o + da barra (copiado do CP Hub, E49) ---------- */
+export interface ItemMenu {
+  ic: IconName;
+  t: string;
+  fn: () => void;
+  /** `destaque`: na cor do app (a busca, por último). `perigo`: em vermelho. */
+  tom?: 'destaque' | 'perigo';
+  /** Ainda não existe: apagado e com a etiqueta "Em breve". */
+  breve?: boolean;
+  /** Não dá para usar agora. */
+  off?: boolean;
+}
+export function MenuLista({ grupos, rotulo, lado, onClose }: { grupos: ItemMenu[][]; rotulo: string; lado: 'cima' | 'baixo'; onClose: () => void }) {
+  const janela = useJanela(onClose);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
+    addEventListener('keydown', esc, true);
+    return () => removeEventListener('keydown', esc, true);
+  });
+  return (
+    <>
+      <div className={`shade menu-fundo ${lado}`} onClick={onClose} />
+      <div className={`menu-lista ${lado}`} ref={janela} role="group" aria-label={rotulo}>
+        <Vidro />
+        <div className="menu-rola">
+          {grupos.filter((g) => g.length).map((g, i) => (
+            <div className="menu-grupo" key={i}>
+              {g.map((x) => (
+                <button type="button" key={x.t} className={`${x.tom ?? ''}${x.breve ? ' breve' : ''}`} disabled={x.off} onClick={() => { onClose(); x.fn(); }}>
+                  <Icon n={x.ic} /><b>{x.t}</b>{x.breve && <small className="pill t-azul">Em breve</small>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </>
   );

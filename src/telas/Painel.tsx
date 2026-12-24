@@ -7,26 +7,14 @@ import { andamentoGuia } from '../guia.ts';
 import { doLivro, novoCapitulo, numero, trecho, ultimoEditado } from '../capitulos.ts';
 import { textoDoc } from '../ideias.ts';
 import { mapaFichas, refsDoDoc } from '../refsDoc.ts';
+import { AREAS_LIVRO } from '../areas.ts';
 import { CAPS_TONS } from '../tons.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
-import { avisar, baixarArquivo, Capa, comprimirImagem, Icon, PillSituacao, Sheet, type IconName } from '../ui.tsx';
+import { ConviteBarra } from '../Tutoriais.tsx';
+import { avisar, baixarArquivo, Capa, comprimirImagem, Icon, PillSituacao, Sheet } from '../ui.tsx';
 
-const AREAS: [IconName, string, string, string][] = [
-  ['lista', 'Capítulos', 'capitulos', ''],
-  ['rascunho', 'Rascunhos', 'rascunhos', ''],
-  ['ideia', 'Ideias', 'ideias', ''],
-  ['pessoa', 'Personagens', 'personagens', ''],
-  ['local', 'Locais', 'locais', ''],
-  ['clima', 'Climas', 'climas', ''],
-  ['objeto', 'Objetos', 'objetos', ''],
-  ['evento', 'Eventos', 'eventos', ''],
-  ['imagem', 'Imagens', 'imagens', 'chega na F7'],
-  ['bussola', 'Guia do livro', 'guia', 'identidade e tom'],
-  ['estrela', 'Bíblia do universo', 'biblia', 'regras do mundo'],
-];
-
-type Folha = null | 'menu' | 'situacao' | 'editar' | 'excluir';
+type Folha = null | 'situacao' | 'editar' | 'excluir';
 
 export function Painel({ id }: { id: string }) {
   const { dados, mudar } = useApp();
@@ -54,11 +42,29 @@ export function Painel({ id }: { id: string }) {
   const set = (patch: Partial<Livro>) => mudar((d) => ({ ...d, livros: atualizar(d.livros, l.id, patch, Date.now()) }));
   const nFichas = (area: string) => { const n = fichasDoLivro(dados.fichas, l.id, tipoDaArea(area)!).length; return `${n} ${n === 1 ? 'ficha' : 'fichas'}`; };
   const fechar = () => setFolha(null);
+  const duplicarLivro = () => {
+    const nid = novoId();
+    mudar((d) => {
+      const { estrutura, ...conteudo } = copiarConteudo(d, l.id, nid, novoId, Date.now());
+      return { ...d, ...conteudo, livros: duplicar(d.livros, l.id, Date.now(), nid).map((x) => (x.id === nid ? { ...x, estrutura } : x)) };
+    });
+    avisar('Livro duplicado');
+  };
 
   return (
     <>
-      <Topo cima="Biblioteca" tela={l.titulo} direita={<button className="ib" aria-label="Mais opções do livro" onClick={() => setFolha('menu')}><Icon n="pontos" /></button>} />
+      <Topo
+        tela={l.titulo}
+        menu={[
+          { ic: 'caneta', t: 'Editar livro', fn: () => setFolha('editar') },
+          { ic: 'copia', t: 'Duplicar livro', fn: duplicarLivro },
+          { ic: 'baixar', t: 'Exportar livro', fn: () => { baixarArquivo(nomeArquivo(l.titulo, Date.now()), exportarLivro(l, dados, Date.now())); avisar('Arquivo do livro baixado'); } },
+          { ic: 'arquivo', t: l.arquivado ? 'Desarquivar' : 'Arquivar', fn: () => { set({ arquivado: !l.arquivado }); avisar(l.arquivado ? 'Livro voltou para a Biblioteca' : 'Livro arquivado'); } },
+          { ic: 'lixo', t: 'Excluir', tom: 'perigo', fn: () => setFolha('excluir') },
+        ]}
+      />
       <main className="scroll">
+        <ConviteBarra livroId={l.id} />
         <div className="bk">
           <Capa livro={l} w={86} h={124} />
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -126,7 +132,7 @@ export function Painel({ id }: { id: string }) {
 
         <div className="lbl">Áreas do livro</div>
         <div className="grid2">
-          {AREAS.map(([ic, nome, area, sub]) => (
+          {AREAS_LIVRO.map(([ic, nome, area, sub]) => (
             <button key={area} className="card tile" onClick={() => ir({ tela: 'area', id: l.id, area })}>
               <span className="ic"><Icon n={ic} /></span>
               <b>{nome}</b>
@@ -142,17 +148,6 @@ export function Painel({ id }: { id: string }) {
         </div>
       </main>
 
-      {folha === 'menu' && (
-        <Sheet titulo={l.titulo} onClose={fechar}>
-          <div className="menu">
-            <button onClick={() => setFolha('editar')}><span className="ic"><Icon n="caneta" /></span>Editar título, gênero e capa</button>
-            <button onClick={() => { const nid = novoId(); mudar((d) => { const { estrutura, ...conteudo } = copiarConteudo(d, l.id, nid, novoId, Date.now()); return { ...d, ...conteudo, livros: duplicar(d.livros, l.id, Date.now(), nid).map((x) => (x.id === nid ? { ...x, estrutura } : x)) }; }); fechar(); avisar('Livro duplicado'); }}><span className="ic"><Icon n="copia" /></span>Duplicar livro</button>
-            <button onClick={() => { baixarArquivo(nomeArquivo(l.titulo, Date.now()), exportarLivro(l, dados, Date.now())); fechar(); avisar('Arquivo do livro baixado'); }}><span className="ic"><Icon n="baixar" /></span>Exportar este livro</button>
-            <button onClick={() => { set({ arquivado: !l.arquivado }); fechar(); avisar(l.arquivado ? 'Livro voltou para a Biblioteca' : 'Livro arquivado'); }}><span className="ic"><Icon n="arquivo" /></span>{l.arquivado ? 'Desarquivar' : 'Arquivar'}</button>
-            <button className="danger" onClick={() => setFolha('excluir')}><span className="ic"><Icon n="lixo" /></span>Excluir</button>
-          </div>
-        </Sheet>
-      )}
       {folha === 'situacao' && (
         <Sheet titulo="Situação da obra" onClose={fechar}>
           <div className="menu">

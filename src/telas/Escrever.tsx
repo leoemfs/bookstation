@@ -10,7 +10,7 @@ import { conferirRefs, mapaFichas } from '../refsDoc.ts';
 import { refsCom, trocarTodos } from '../textoEditor.ts';
 import { Topo } from '../Topo.tsx';
 import { antesDeRestaurar, doCapitulo, guardarComNome, registrarAuto, textoDe, type Versao } from '../versoes.ts';
-import { avisar, Icon, Sheet } from '../ui.tsx';
+import { avisar, Sheet, type ItemMenu } from '../ui.tsx';
 
 const ATALHOS: [string, string][] = [
   ['Negrito', 'Ctrl B'],
@@ -40,8 +40,6 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
   const [termo, setTermo] = useState('');
   const [por, setPor] = useState('');
   const [trocados, setTrocados] = useState<number | null>(null);
-  const [menu, setMenu] = useState(false);
-  const areaMenu = useRef<HTMLDivElement>(null);
   const [achados, setAchados] = useState({ n: 0, atual: 0 });
   // fichas citadas com esse nome: o Trocar todos não mexe nelas
   const [citadas, setCitadas] = useState(0);
@@ -62,19 +60,6 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
     document.body.classList.toggle('modo-foco', foco);
     return () => document.body.classList.remove('modo-foco');
   }, [foco]);
-
-  // O menu ⋮ fecha ao tocar fora ou com Esc.
-  useEffect(() => {
-    if (!menu) return;
-    const fora = (ev: PointerEvent) => { if (!areaMenu.current?.contains(ev.target as Node)) setMenu(false); };
-    const esc = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setMenu(false); };
-    document.addEventListener('pointerdown', fora);
-    document.addEventListener('keydown', esc);
-    return () => {
-      document.removeEventListener('pointerdown', fora);
-      document.removeEventListener('keydown', esc);
-    };
-  }, [menu]);
 
   // Atalhos do computador.
   useEffect(() => {
@@ -156,13 +141,13 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
     avisar('Versão restaurada. O texto de antes ficou guardado no histórico.');
   }
 
-  const opcoes: [string, () => void, boolean?][] = [
-    ['Buscar e trocar', abrirBusca],
-    ['Histórico de versões', () => setFolha('historico')],
-    ['Guardar versão com nome', () => { setNome(''); setFolha('nomear-menu'); }, !cap.conteudo],
-    ['Sem distrações', () => setFoco(true)],
-    ['Copiar para IA', () => irPara({ tela: 'ia', id: livroId, alvo: `cap.${cap.id}` })],
-    ['Atalhos do computador', () => setFolha('atalhos')],
+  const menu: ItemMenu[] = [
+    { ic: 'relogio', t: 'Histórico de versões', fn: () => setFolha('historico') },
+    { ic: 'estrela', t: 'Guardar versão com nome', off: !cap.conteudo, fn: () => { setNome(''); setFolha('nomear-menu'); } },
+    { ic: 'foco', t: 'Sem distrações', fn: () => setFoco(true) },
+    { ic: 'copia', t: 'Copiar para IA', fn: () => irPara({ tela: 'ia', id: livroId, alvo: `cap.${cap.id}` }) },
+    { ic: 'teclado', t: 'Atalhos do computador', fn: () => setFolha('atalhos') },
+    { ic: 'livro', t: 'Ler', breve: true, fn: () => avisar('A leitura chega na F8') },
   ];
   const resultado = trocados !== null ? `${trocados} ${trocados === 1 ? 'trocado' : 'trocados'}. Dá para desfazer.`
     : !termo.trim() ? '' : achados.n ? `${achados.atual + 1} de ${achados.n}` : por ? 'Nenhum igual ao digitado' : 'Nenhum encontrado';
@@ -172,19 +157,10 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
       <Topo
         cima="Capítulos"
         tela={`Cap. ${n}`}
-        direita={
-          <>
-            <span className={`salvo${salvando ? ' ing' : ''}`} role="status"><i />{salvando ? 'Salvando…' : 'Salvo'}</span>
-            <div className="menu-topo" ref={areaMenu}>
-              <button className="ib" aria-label="Mais opções" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon n="opcoes" /></button>
-              {menu && (
-                <div className="pop" role="group" aria-label="Mais opções">
-                  {opcoes.map(([l, fn, off]) => <button type="button" key={l} className="pop-item" disabled={off} onClick={() => { setMenu(false); fn(); }}>{l}</button>)}
-                </div>
-              )}
-            </div>
-          </>
-        }
+        direita={<span className={`salvo${salvando ? ' ing' : ''}`} role="status"><i />{salvando ? 'Salvando…' : 'Salvo'}</span>}
+        menu={menu}
+        busca={{ ic: 'busca', t: 'Buscar e trocar', fn: abrirBusca }}
+        casa
       />
       {buscando && (
         <div className="busca trocar">

@@ -8,7 +8,7 @@ import { fichasNaLixeira } from '../fichas.ts';
 import { Importar } from '../Importar.tsx';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
-import { avisar, baixarArquivo, Sheet, Toggle } from '../ui.tsx';
+import { avisar, baixarArquivo, Sheet } from '../ui.tsx';
 import { VERSAO } from '../versao.ts';
 
 export function Ajustes() {
@@ -21,22 +21,21 @@ export function Ajustes() {
   const breve = <span className="pill t-azul">Em breve</span>;
   return (
     <>
-      <Topo cima="Biblioteca" tela="Ajustes" />
+      <Topo cima="Biblioteca" tela="Ajustes" menu={[{ ic: 'lixo', t: lixo ? `Lixeira (${lixo})` : 'Lixeira', fn: () => ir({ tela: 'lixeira' }) }]} />
       <main className="scroll">
-        <div className="lbl">Personalização</div>
+        <div className="lbl primeiro">Personalização</div>
         <div className="set">
-          <div className="srow"><span>Barra de baixo se recolhe ao rolar</span><Toggle on={dados.ajustes.barraRecolhe} onChange={(v) => set({ barraRecolhe: v })} label="Barra de baixo se recolhe ao rolar" /></div>
-        </div>
-        <div className="lbl">Tema</div>
-        <div className="set">
-          <div className="srow"><span>Aparência do app</span>
-            <div className="seg">{(['escuro', 'claro', 'sistema'] as Tema[]).map((t) => <button key={t} className={dados.ajustes.tema === t ? 'on' : ''} onClick={() => set({ tema: t })}>{t[0].toUpperCase() + t.slice(1)}</button>)}</div>
+          <Liga on={dados.ajustes.vidro} onChange={(v) => set({ vidro: v })} nome="Vidro fosco" dica="A barra de cima, a de baixo e os menus deixam ver, embaçado, o que passa por trás. Desligado, ficam com fundo sólido." />
+          <Liga on={dados.ajustes.barraRecolhe} onChange={(v) => set({ barraRecolhe: v })} nome="Barra de baixo se recolhe ao rolar" />
+          <div className="srow"><span>Tema</span>
+            <div className="seg">{(['escuro', 'claro', 'sistema'] as Tema[]).map((t) => <button key={t} aria-pressed={dados.ajustes.tema === t} className={dados.ajustes.tema === t ? 'on' : ''} onClick={() => set({ tema: t })}>{t[0].toUpperCase() + t.slice(1)}</button>)}</div>
           </div>
         </div>
-        <div className="lbl">Sincronização</div>
-        <div className="set"><div className="srow"><span>Conta Google</span>{breve}</div></div>
-        <div className="lbl">Integrações</div>
-        <div className="set"><div className="srow"><span>IA dentro do app</span>{breve}</div></div>
+        <div className="lbl">Sincronização e integrações</div>
+        <div className="set">
+          <div className="srow"><span>Conta Google</span>{breve}</div>
+          <div className="srow"><span>IA dentro do app</span>{breve}</div>
+        </div>
         <div className="lbl">Armazenamento</div>
         <div className="set">
           <div className="srow"><span>Espaço usado neste aparelho</span><span className="sv">{espaco === null ? '—' : `${(espaco / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`}</span></div>
@@ -60,5 +59,14 @@ export function Ajustes() {
         </Sheet>
       )}
     </>
+  );
+}
+
+/** Linha que liga e desliga: a linha inteira é o botão. */
+function Liga({ nome, dica, on, onChange }: { nome: string; dica?: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" className="srow" role="switch" aria-checked={on} aria-label={nome} onClick={() => onChange(!on)}>
+      <span>{nome}{dica && <small>{dica}</small>}</span><i className={`tgl${on ? ' on' : ''}`} />
+    </button>
   );
 }

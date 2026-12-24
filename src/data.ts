@@ -216,6 +216,11 @@ export const TAGS_PADRAO = ['Cocriação IA', 'Diálogo', 'Cena', 'Reviravolta',
 export interface Ajustes {
   barraRecolhe: boolean;
   tema: Tema;
+  /** Vidro fosco nas barras e nos menus; desligado, fundo sólido. */
+  vidro: boolean;
+  /** Tutoriais já vistos e cartões dispensados (ids em tutoriais.ts). */
+  tutoriaisVistos: string[];
+  tutoriaisDispensados: string[];
 }
 
 export interface Dados {
@@ -234,7 +239,7 @@ export interface Dados {
   ajustes: Ajustes;
 }
 
-export const AJUSTES_PADRAO: Ajustes = { barraRecolhe: true, tema: 'escuro' };
+export const AJUSTES_PADRAO: Ajustes = { barraRecolhe: true, tema: 'escuro', vidro: true, tutoriaisVistos: [], tutoriaisDispensados: [] };
 
 const str = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -414,6 +419,9 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     ajustes: {
       barraRecolhe: typeof a.barraRecolhe === 'boolean' ? a.barraRecolhe : AJUSTES_PADRAO.barraRecolhe,
       tema: oneOf(a.tema, ['escuro', 'claro', 'sistema'] as const, AJUSTES_PADRAO.tema),
+      vidro: typeof a.vidro === 'boolean' ? a.vidro : AJUSTES_PADRAO.vidro,
+      tutoriaisVistos: lista(a.tutoriaisVistos),
+      tutoriaisDispensados: lista(a.tutoriaisDispensados),
     },
   };
 }

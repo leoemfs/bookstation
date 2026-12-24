@@ -30,7 +30,7 @@ function SecaoAbre({ titulo, n, de, inicio, children }: { titulo: string; n: num
 /** Ficha de personagem, local ou clima (prévia P5), objeto ou evento (prévia da parte 4). Tudo opcional e salvo ao digitar. */
 export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: string }) {
   const { dados, mudar } = useApp();
-  const [folha, setFolha] = useState<null | 'menu' | 'excluir' | 'dentro'>(null);
+  const [folha, setFolha] = useState<null | 'excluir' | 'dentro'>(null);
   const [perg, setPerg] = useState(0);
   const f = dados.fichas.find((x) => x.id === fichaId && x.livroId === livroId && x.excluidoEm === null);
   // onde há muitas categorias, a que estava escolhida ao abrir vem primeiro, para não ficar escondida
@@ -76,7 +76,16 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
 
   return (
     <>
-      <Topo cima={info.pl} tela={f.nome || 'Sem nome'} />
+      <Topo
+        cima={info.pl}
+        tela={f.nome || 'Sem nome'}
+        menu={[
+          { ic: 'enviar', t: 'Copiar para IA', fn: () => ir({ tela: 'ia', id: livroId, alvo: `ficha.${f.id}` }) },
+          { ic: 'copia', t: 'Duplicar', fn: () => { const nid = novoId(); mudar((d) => ({ ...d, fichas: duplicarFicha(d.fichas, f.id, Date.now(), nid) })); avisar('Ficha duplicada'); ir({ tela: 'ficha', id: livroId, area: info.area, ficha: nid }); } },
+          { ic: 'arquivo', t: f.arquivada ? 'Desarquivar' : 'Arquivar', fn: () => { set({ arquivada: !f.arquivada }); avisar(f.arquivada ? 'Ficha de volta à lista' : 'Ficha arquivada. Ela sai da lista, mas não é apagada.'); } },
+          { ic: 'lixo', t: 'Excluir', tom: 'perigo', fn: () => setFolha('excluir') },
+        ]}
+      />
       <main className="scroll">
         {f.arquivada && <div className="card dica" style={{ padding: 14, marginBottom: 12 }}><span className="ic"><Icon n="arquivo" /></span><span>Ficha arquivada: fora da lista.</span><button className="link-btn" onClick={() => set({ arquivada: false })}>Desarquivar</button></div>}
 
@@ -157,21 +166,8 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
           </>
         )}
 
-        <div className="row2" style={{ marginTop: 16 }}>
-          <button className="btn ghost" onClick={() => ir({ tela: 'ia', id: livroId, alvo: `ficha.${f.id}` })}>Copiar p/ IA</button>
-          <button className="btn ghost" onClick={() => setFolha('menu')}>Mais opções</button>
-        </div>
       </main>
 
-      {folha === 'menu' && (
-        <Sheet titulo={f.nome || 'Sem nome'} onClose={fechar}>
-          <div className="menu">
-            <button onClick={() => { const nid = novoId(); mudar((d) => ({ ...d, fichas: duplicarFicha(d.fichas, f.id, Date.now(), nid) })); fechar(); avisar('Ficha duplicada'); ir({ tela: 'ficha', id: livroId, area: info.area, ficha: nid }); }}><span className="ic"><Icon n="copia" /></span>Duplicar</button>
-            <button onClick={() => { set({ arquivada: !f.arquivada }); fechar(); avisar(f.arquivada ? 'Ficha de volta à lista' : 'Ficha arquivada. Ela sai da lista, mas não é apagada.'); }}><span className="ic"><Icon n="arquivo" /></span>{f.arquivada ? 'Desarquivar' : 'Arquivar'}</button>
-            <button className="danger" onClick={() => setFolha('excluir')}><span className="ic"><Icon n="lixo" /></span>Excluir</button>
-          </div>
-        </Sheet>
-      )}
       {folha === 'dentro' && (
         <Sheet titulo="Este lugar fica dentro de" onClose={fechar}>
           <div className="menu">

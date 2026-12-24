@@ -11,6 +11,8 @@
 | 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11) |
 | 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | **aprovada** (23/12); a nota do autor fica para depois |
 | 24/12/2026 | F5 parte 4: fichas de objeto e de evento, no `/` e no texto | https://claude.ai/artifact/973AtxDtb3LFugPM66sUQH | `docs/previas/objeto-evento.html` | v1, **aprovada (24/12)**, construída na v0.10.0 |
+| 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | **aprovada** (24/12): três peças com gaveta, + compacto, dourado, vidro fosco ligado |
+| 24/12/2026 | P9: tutoriais de uso (tutorial da barra, “Como usar o app”, guia de cada área) | https://claude.ai/artifact/RApYaX54iXVGunYdwKXJJ7 | `docs/previas/tutoriais.html` | **aprovada** (24/12), com as opções recomendadas; construída na v0.13.0 |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -115,3 +117,32 @@ Segue o visual da P5 e do app (v0.9.0). O celular da prévia funciona, e cada de
 - **Ligações nas duas pontas:** “Ligado a” no objeto, “Quem e onde” no evento, e **“Ligado a” também no personagem** (antes só o local mostrava).
   No clima, o “Ligado a” também entrou: os locais ligados, que ficavam em “Usado em”, passaram para lá. “Usado em” ficou com capítulos, cenas e rascunhos.
 - **+ e painel:** Objeto e Evento no + (Fichas, livro e editor) e nas áreas do painel. Imagens só na F7.
+
+## P8: nova barra de navegação (aprovada em 24/12, construída na v0.12.0)
+**Escolhido:** três peças com gaveta · menu do + compacto · dourado · vidro fosco ligado de início.
+
+Inspirada na barra do CP Hub (E49: casa · peça do meio · +), com as mesmas medidas, vidro e menus. A prévia deixa trocar as opções.
+- **Barra:** três peças com gaveta (recomendada) · três peças · barra única com 4 atalhos.
+  No livro e no editor: casa (Biblioteca) · Capítulos, Painel, Fichas · **+**. Fora do livro: casa · Ideias, Continuar, Buscar · **+**.
+- **Gaveta:** puxar a barra para cima (ou tocar no tracinho) mostra todas as áreas do livro e os outros livros.
+- **⋮ em todas as telas:** primeiro as ações da tela, depois Ajustes e Comunidade (Em breve), a busca por último. No editor, também “Ir para a Biblioteca”.
+- **Menu do +:** compacto, em cima do + (recomendado), ou folha como hoje. Os dois fecham ao puxar para baixo.
+- **Vidro fosco:** interruptor em Ajustes › Personalização. Sobre a página clara do editor, a barra e os menus ficam mais fechados, para ler bem.
+- **Cor:** dourado (recomendado, para diferenciar os apps) ou o verde do CP Hub.
+
+## P9: tutoriais de uso (aprovada em 24/12, construída na v0.13.0)
+**Escolhido:** fazendo de verdade · um cartão convida · cartão na 1ª visita.
+
+Diferenças da prévia: o título do guia é “Como usar: Fichas”; o guia de Ideias diz onde o + tem “Ideia rápida” (em Fichas não tem);
+no computador, o balão ensina a clicar fora ou apertar Esc, porque o mouse não puxa os menus.
+Como na prévia, Biblioteca, Escrever e Guardar seus livros não têm cartão: abrem por ⋮ › Como usar.
+
+Mesmo jeito do CP Hub (tutorial da barra e guia por módulo), com os textos escritos para o BookStation.
+- **Tutorial da barra:** 8 passos dentro de um livro (atalhos, puxar a barra, gaveta, +, fechar menus, ⋮, casa, fim).
+  Fazendo de verdade, com balão e anel (recomendado), ou só lendo (6 passos).
+- **Na primeira vez:** um cartão convida, na Biblioteca e no Painel (recomendado), ou o tutorial abre sozinho ao entrar num livro.
+- **Guia de cada área:** cartão pequeno na 1ª visita (recomendado) ou só no ⋮. São 8: Biblioteca, Capítulos, Escrever, Fichas,
+  Guia do livro, Ideias e rascunhos, Copiar para IA, Guardar seus livros (2 a 5 passos cada).
+- **Como usar:** item novo no ⋮ de todas as telas. Abre o guia da tela, ou a lista com todos (Novo/Visto).
+- O balão nunca cobre o menu ou a gaveta de que está falando.
+- Guia de área que ainda não existe (leitor, imagens) entra junto com a área.

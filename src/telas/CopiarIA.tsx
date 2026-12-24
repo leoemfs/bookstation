@@ -6,6 +6,7 @@ import { textoParaDoc } from '../ideias.ts';
 import { montarTextoIA, PEDIDOS, type Pedido } from '../ia.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
+import { CartaoGuia } from '../Tutoriais.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
 import { criarRascunho } from './Rascunhos.tsx';
 
@@ -68,6 +69,7 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
     <>
       <Topo cima={capAlvo ? `Cap. ${numero(dados.capitulos, capAlvo)}` : livro.titulo} tela="Copiar para IA" />
       <main className="scroll">
+        <CartaoGuia id="ia" />
         <div className="sub" style={{ marginTop: 0 }}>Gera um texto simples para colar no chat da IA (ChatGPT, Claude…). A resposta volta como rascunho, nunca substitui o seu texto.</div>
         <div className="lbl">O que copiar</div>
         <div className="row">

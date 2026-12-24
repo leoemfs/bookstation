@@ -5,6 +5,7 @@ import { novoId } from '../livros.ts';
 import { contarLugares } from '../referencias.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
+import { CartaoGuia } from '../Tutoriais.tsx';
 import { avisar, Icon, Sheet, type IconName } from '../ui.tsx';
 import { emLugares } from './Aparece.tsx';
 
@@ -92,21 +93,28 @@ export function Fichas({ livroId, area }: { livroId: string; area: string }) {
   const porGrupo = (fs: Ficha[]) => divisoes.map(([g, cabe]) => [g, fs.filter(cabe)] as const).filter(([, xs]) => xs.length);
   const daParaReordenar = tipo === 'evento' && porGrupo(todas).some(([, fs]) => fs.length > 1);
   const arrumando = reordenar && daParaReordenar;
+  const alternarOrdem = () => { setReordenar(!arrumando); setFiltro(''); setQ(null); if (arrumando) avisar('Ordem salva'); };
   const lista = buscarFichas(todas, q ?? '').filter((f) => !ativo || (ativo === 'ficticio' ? f.ficticio : categoria(f).v === ativo));
   const grupos = porGrupo(lista);
   const temFiltros = usadas.length + (temFicticio ? 1 : 0) > 1;
   return (
     <>
-      <Topo cima={livro?.titulo ?? 'Livro'} tela="Fichas" direita={todas.length > 0 ? <button className="ib" aria-label={q === null ? 'Buscar fichas' : 'Fechar busca'} onClick={() => { setQ(q === null ? '' : null); setReordenar(false); }}><Icon n={q === null ? 'busca' : 'fechar'} /></button> : undefined} />
-      {q !== null && <div className="busca"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Buscar em ${info.pl.toLowerCase()}`} aria-label="Buscar" /></div>}
+      <Topo
+        cima={livro?.titulo ?? 'Livro'}
+        tela="Fichas"
+        menu={[...(daParaReordenar ? [{ ic: 'ordem' as const, t: arrumando ? 'Terminar de reordenar' : 'Reordenar', fn: alternarOrdem }] : []), { ic: 'arquivo', t: arquivadas.length ? `Ver arquivadas (${arquivadas.length})` : 'Ver arquivadas', off: !arquivadas.length, fn: () => setVerArquivadas(true) }]}
+        busca={{ ic: 'busca', t: 'Buscar fichas', off: !todas.length, fn: () => { setQ(q ?? ''); setReordenar(false); } }}
+      />
+      {q !== null && <div className="busca"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Buscar em ${info.pl.toLowerCase()}`} aria-label="Buscar" /><button className="ib" aria-label="Fechar busca" onClick={() => setQ(null)}><Icon n="fechar" /></button></div>}
       <main className={`scroll${q !== null ? ' com-busca' : ''}`}>
         <AbasFichas livroId={livroId} atual={info.area} />
-        {(temFiltros || daParaReordenar) && (
+        <CartaoGuia id="fichas" />
+        {(temFiltros || arrumando) && (
           <div className="barra-filtro" style={{ marginBottom: 10 }}>
             <div className="row">
               {temFiltros && [{ v: '', pl: 'Todos' }, ...usadas, ...(temFicticio ? [{ v: 'ficticio', pl: 'Fictícios' }] : [])].map((c) => <button key={c.v} aria-pressed={ativo === c.v} className={`chip${ativo === c.v ? ' on' : ''}`} onClick={() => { setFiltro(c.v); setReordenar(false); }}>{c.pl}</button>)}
             </div>
-            {daParaReordenar && <button className={`chip fixo${arrumando ? ' on' : ''}`} onClick={() => { setReordenar(!arrumando); setFiltro(''); setQ(null); if (arrumando) avisar('Ordem salva'); }}>{arrumando ? 'Pronto' : 'Reordenar'}</button>}
+            {arrumando && <button className="chip fixo on" onClick={alternarOrdem}>Pronto</button>}
           </div>
         )}
         {todas.length === 0 ? (
@@ -145,7 +153,6 @@ export function Fichas({ livroId, area }: { livroId: string; area: string }) {
           ))
         )}
         {todas.length > 0 && lista.length === 0 && <div className="vazio">Nenhuma ficha com essa busca.</div>}
-        {arquivadas.length > 0 && <div className="meta" style={{ margin: '12px 2px' }}>Arquivadas: {arquivadas.length} · <button className="link-btn" onClick={() => setVerArquivadas(true)}>ver</button></div>}
       </main>
       {nova && <NovaFicha livroId={livroId} tipo={tipo} onClose={() => setNova(false)} />}
       {verArquivadas && (

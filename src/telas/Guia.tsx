@@ -5,6 +5,7 @@ import { atualizar } from '../livros.ts';
 import { ir, useApp } from '../store.tsx';
 import { Texto } from '../Texto.tsx';
 import { Topo } from '../Topo.tsx';
+import { CartaoGuia } from '../Tutoriais.tsx';
 import { Sheet } from '../ui.tsx';
 import { LigarCapitulos } from './Estrutura.tsx';
 
@@ -51,6 +52,7 @@ export function Guia({ livroId }: { livroId: string }) {
     <>
       <Topo cima={livro.titulo} tela="Guia do livro" />
       <main className="scroll">
+        <CartaoGuia id="guia" />
         <div className="sub" style={{ marginTop: 0 }}>A referência do livro. Tudo opcional; usado também no “Copiar para IA”.</div>
         <div className="abas" role="tablist">
           {ABAS_GUIA.map((a) => <button key={a.k} role="tab" aria-selected={aba === a.k} className={aba === a.k ? 'on' : ''} onClick={() => trocar(a.k)}>{a.l}</button>)}

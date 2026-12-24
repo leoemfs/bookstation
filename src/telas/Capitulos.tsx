@@ -5,6 +5,7 @@ import { copiarCenas, doCapitulo } from '../cenas.ts';
 import { novoId } from '../livros.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
+import { CartaoGuia } from '../Tutoriais.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
 import { AbasLivro } from './AbasLivro.tsx';
 
@@ -28,13 +29,23 @@ export function Capitulos({ livroId }: { livroId: string }) {
   const palavras = caps.reduce((s, c) => s + c.palavras, 0);
   const usadas = SITUACOES_CAP.filter((s) => caps.some((c) => c.situacao === s.v));
   const agora = () => Date.now();
+  const prontoOrdem = () => { setReordenar(false); avisar('Ordem salva. Os números foram atualizados.'); };
   const novo = () => { const id = novoId(); mudar((d) => ({ ...d, capitulos: [...d.capitulos, novoCapitulo(d.capitulos, livroId, agora(), id)] })); ir({ tela: 'editor', id: livroId, cap: id }); };
 
   return (
     <>
-      <Topo cima={livro?.titulo ?? 'Livro'} tela="Capítulos" />
+      <Topo
+        cima={livro?.titulo ?? 'Livro'}
+        tela="Capítulos"
+        menu={[
+          { ic: 'ordem', t: reordenar ? 'Terminar de reordenar' : 'Reordenar', off: caps.length < 2, fn: reordenar ? prontoOrdem : () => setReordenar(true) },
+          { ic: 'arquivo', t: arquivados.length ? `Ver arquivados (${arquivados.length})` : 'Ver arquivados', off: !arquivados.length, fn: () => setVerArquivados(true) },
+          { ic: 'copia', t: 'Copiar para IA', off: !caps.length, fn: () => ir({ tela: 'ia', id: livroId, alvo: '' }) },
+        ]}
+      />
       <main className="scroll">
         <AbasLivro livroId={livroId} atual="capitulos" />
+        <CartaoGuia id="capitulos" />
         {caps.length > 0 ? (
           <>
             <div className="barra-filtro">
@@ -42,7 +53,7 @@ export function Capitulos({ livroId }: { livroId: string }) {
                 <button className={`chip${filtro === 'todos' ? ' on' : ''}`} onClick={() => setFiltro('todos')}>Todos</button>
                 {usadas.map((s) => <button key={s.v} className={`chip${filtro === s.v ? ' on' : ''}`} onClick={() => setFiltro(s.v)}>{s.l}</button>)}
               </div>
-              {caps.length > 1 && <button className={`chip fixo${reordenar ? ' on' : ''}`} onClick={() => { setReordenar(!reordenar); if (reordenar) avisar('Ordem salva. Os números foram atualizados.'); }}>{reordenar ? 'Pronto' : 'Reordenar'}</button>}
+              {reordenar && <button className="chip fixo on" onClick={prontoOrdem}>Pronto</button>}
             </div>
             <div className="lbl"><span>{caps.length} {caps.length === 1 ? 'capítulo' : 'capítulos'} · {cenasTot} {cenasTot === 1 ? 'cena' : 'cenas'}</span><span>{palavras.toLocaleString('pt-BR')} palavras</span></div>
             <div className="stack">
@@ -85,10 +96,7 @@ export function Capitulos({ livroId }: { livroId: string }) {
               })}
               {lista.length === 0 && <div className="vazio" style={{ padding: 20 }}>Nenhum capítulo nesta situação.</div>}
             </div>
-            <div className="meta" style={{ margin: '12px 2px' }}>
-              O número acompanha a posição.
-              {arquivados.length > 0 && <> Arquivados: {arquivados.length} · <button className="link-btn" onClick={() => setVerArquivados(true)}>ver</button></>}
-            </div>
+            <div className="meta" style={{ margin: '12px 2px' }}>O número acompanha a posição.</div>
           </>
         ) : (
           <div className="vazio">

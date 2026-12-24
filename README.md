@@ -5,21 +5,25 @@ Ambiente para organizar, planejar, escrever e acompanhar livros, do primeiro rab
 Cada livro é um **pequeno universo independente**: capítulos, cenas, rascunhos, ideias, personagens,
 locais, climas, imagens e referências pertencem a uma obra e se ligam entre si, sem misturar com outras.
 
-**Situação:** versão 0.11.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
+**Situação:** versão 0.13.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra, N2 tutoriais). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
 
 ## O que já funciona (F1)
 - **Biblioteca:** livros em cartões com capa, gênero, descrição, última edição e situação; filtros por situação e
-  arquivados; busca (lupa) sem diferenciar acentos; ordenar por última edição, título ou mais novos.
+  arquivados; busca (na barra ou no ⋮) sem diferenciar acentos; no ⋮, ordenar por última edição, título ou mais novos.
 - **Novo livro em 2 passos:** título, gêneros, capa (6 prontas ou imagem comprimida), situação; roteiro opcional
   (Livre, Três atos, Jornada do herói, Sete pontos).
-- **Painel do livro:** capa, situação (toque para trocar), ⋯ com editar, duplicar, exportar, arquivar e excluir;
+- **Painel do livro:** capa, situação (toque para trocar), ⋮ com editar, duplicar, exportar, arquivar e excluir;
   roteiro escolhido; áreas do livro (as que ainda não existem dizem em que fase chegam).
 - **Lixeira:** 30 dias para recuperar; excluir de vez e esvaziar pedem confirmação.
-- **Ajustes:** barra de baixo que se recolhe ao rolar, tema escuro/claro/sistema, espaço usado, backup em arquivo,
+- **Ajustes:** vidro fosco (ligado de início), barra de baixo que se recolhe ao rolar, tema escuro/claro/sistema, espaço usado, backup em arquivo,
   restaurar (substituir tudo ou importar um livro sem apagar nada), política de privacidade.
-- **Navegação:** barra de cima com ‹ e título em dois níveis; barra de baixo com 5 ações e **+** no meio
-  (Biblioteca · Ideias · + · Comunidade · Ajustes; dentro do livro: Painel · Capítulos · + · Fichas · Ideias);
-  o voltar do celular fecha as folhas.
+- **Navegação (N1):** barra de cima com ‹, nível de cima tocável e **⋮ em todas as telas** (ações da tela, Ajustes, Comunidade
+  “Em breve” e a busca por último). Barra de baixo: **casa** (sempre leva à Biblioteca) · 3 atalhos · **+** compacto
+  (no livro: Capítulos · Painel · Fichas; fora: Ideias · Continuar · Buscar). Puxar a barra para cima, ou tocar no tracinho,
+  abre a **gaveta** com todas as áreas do livro e outros livros;
+  o voltar do celular fecha as folhas (puxar para baixo também), sobe pelas telas e, na Biblioteca, sai do app.
+- **Tutoriais (N2):** “Conheça a barra” ensina a barra em 8 passos feitos de verdade; cada área tem um guia curto, com um cartão
+  na primeira visita (Capítulos, Fichas, Ideias, Guia do livro, Copiar para IA). Tudo em **⋮ › Como usar**.
 - **PWA:** instala no celular e no computador e abre sem internet depois da primeira visita.
 - Dados **só no aparelho** (IndexedDB, com reserva no localStorage). Cada mudança é gravada na hora; ao fechar o app,
   uma cópia de emergência vai para o localStorage e, ao abrir, o app usa a cópia mais nova.
