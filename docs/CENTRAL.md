@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 a 3**, fichas, relações, `/` no editor e “Aparece em” (v0.7.0 a v0.9.0, 24/12). Próxima: **F5 parte 4** (objeto e evento), que começa pela **prévia**; ou a F6, se o Leonardo preferir.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 a 3**, fichas, relações, `/` no editor e “Aparece em” (v0.7.0 a v0.9.0, 24/12). Agora: **F5 parte 4** (objeto e evento): **prévia pronta (24/12), aguardando aprovação**. Só depois se constrói.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -44,7 +44,7 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
    - ~~parte 1: fichas de personagens, locais e climas~~ feito v0.7.0
    - ~~parte 2: relações entre personagens e ligações entre fichas (“Ligado a”)~~ feito v0.8.0
    - ~~parte 3: `/` no editor (na linha da barra v2), “Aparece em”, fichas na cena e no capítulo~~ feito v0.9.0
-   - parte 4: fichas de **objeto** e **evento** (também no `/`) · **falta a prévia** delas
+   - parte 4: fichas de **objeto** e **evento** (também no `/`) · **prévia pronta, aguardando aprovação** (`previas/objeto-evento.html`)
 6. **F6** Guia do livro completo + contexto para IA (P2) · P
 7. **F8** Leitor (P6) · M
 8. **F12x** Comunidade como **experiência dentro do app** (P1, P7) · M, **baixa prioridade**

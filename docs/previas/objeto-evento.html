@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BookStation Objetos e eventos</title>
+<meta name="claude:search" content="Prévia clicável das fichas de objeto e de evento do BookStation. Um celular de exemplo com as listas, as duas fichas, o menu da barra no texto do capítulo e o painel do livro; ao lado, as decisões em aberto, com botões que mudam o celular na hora. Visual escuro com dourado; protótipo de tela, mockup de app para escrever livros.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#08080a;--surface:#121214;--raised:#1c1c1f;--border:#2a2a2f;--border-strong:#3a3a40;--text:#f4f2ee;--muted:#a3a0a8;--faint:#6e6b73;--accent:#e0a84a;--accent-soft:rgb(224 168 74/.14);--accent-line:rgb(224 168 74/.4);--on-accent:#1a1204;--green:#4ade80;--ui:"Inter",system-ui,sans-serif;--book:"Literata",Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#000;color:var(--text);font:16px/1.55 var(--ui);overflow-x:clip}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tudo{max-width:1040px;margin:auto;padding:20px 16px 48px;display:grid;grid-template:"ph hd" auto "ph dc" 1fr/minmax(0,400px) minmax(0,1fr);column-gap:44px;align-items:start}
+header.hd{grid-area:hd}.dc{grid-area:dc}
+h1{font:600 34px/1.05 var(--book);margin:10px 0 12px;text-wrap:balance}
+.hd p,.dc p{color:#cbc8cf;max-width:60ch;margin:0 0 10px}.dc p b{color:var(--text)}
+.ir{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.ir button,.esc button{min-height:44px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:0 15px;font-size:14px}
+.ir button.on,.esc button.on{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.dc section{border-top:1px solid var(--border);padding:18px 0 14px}.dc section:first-child{margin-top:18px}
+.dc h2{font-size:17px;line-height:1.3;margin:0 0 6px}
+.esc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.esc small{color:var(--muted);font-size:13px;font-weight:400}
+.linhas{display:flex;flex-wrap:wrap;gap:12px 20px;background:#efe3c4;color:#3a2f1c;border-radius:14px;padding:16px 18px 18px;font:17px/1.6 var(--book);margin:12px 0}
+.linhas div{display:grid;justify-items:start}.linhas small{font:13px/1.4 var(--ui);opacity:.75;margin-top:4px}
+.dc textarea{width:100%;min-height:84px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical}
+.dc label{display:block;font-size:14px;color:var(--muted);margin:10px 0 6px}
+.dc .btn{margin-top:12px}
+
+/* celular: visual copiado do app (src/styles.css) */
+.phone{grid-area:ph;height:800px;background:var(--bg);border:1px solid var(--border);border-radius:28px;overflow:hidden;position:relative;font-size:15px;line-height:normal;scroll-margin-top:10px}
+.phone svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.top{position:absolute;inset:0 0 auto;z-index:20;height:60px;padding:0 10px;display:flex;align-items:center;gap:6px;background:var(--bg);border-bottom:1px solid var(--border)}
+.top .t{flex:1;display:flex;font-size:16px}.top .t span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:pre}.top .t b{font-weight:600;flex:none;max-width:72%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:none;border:0;flex:none}.ib.back{color:var(--accent)}
+.scroll{position:absolute;inset:60px 0 0;overflow-y:auto;padding:14px 16px 120px;overscroll-behavior:contain}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meta{color:var(--muted);font-size:12.5px;line-height:1.45}.stack{display:flex;flex-direction:column;gap:10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.row::-webkit-scrollbar{display:none}
+.wrapchips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:none;padding:8px 13px;border-radius:999px;background:var(--raised);color:var(--muted);font-size:13px;border:1px solid transparent}.chip.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.sheet .chip{border-color:var(--border-strong)}.sheet .chip.on{border-color:var(--accent-line)}
+.filtro{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px}.filtro .row{flex:1}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px;text-align:left;width:100%;color:var(--text)}button.card:hover{border-color:var(--border-strong)}
+.btn{border:0;border-radius:14px;padding:14px;font-weight:600;background:var(--accent);color:var(--on-accent);display:inline-flex;gap:8px;justify-content:center;align-items:center}.btn.ghost{background:var(--raised);color:var(--text)}.btn.full{width:100%}.btn:disabled{opacity:.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vazio{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.6}
+.av{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font:600 19px var(--book);color:#fff;background-image:radial-gradient(circle at 30% 20%,rgb(255 255 255/.2),transparent 60%)}
+.ficha{display:flex;gap:12px;align-items:center}.ficha .info{flex:1;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}.ficha b{font-size:15px}.ficha .meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.refs{font-size:12px;line-height:1.45;color:var(--accent)}
+.mv{display:flex;flex-direction:column;gap:3px}.mv button{width:42px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--raised);font-size:12px}.mv button:disabled{opacity:.3}
+.reord{border-style:dashed}
+.fh{display:flex;gap:14px;align-items:center;margin-bottom:14px}.fh .av{width:92px;height:92px;border-radius:22px;font-size:34px}.fh>div{flex:1}
+.ed1{outline:none;line-height:1.5;font-size:15px;border-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap;min-height:1.5em}.ed1:empty::before{content:attr(data-ph);color:var(--faint)}
+.nome{font:600 22px/1.25 var(--book);min-height:1.25em}
+.qcard{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:16px;padding:12px 14px;margin-bottom:10px}.qcard b{font-size:13px;color:var(--accent)}.qcard ul{margin:8px 0 4px;padding-left:18px;font-size:13.5px;line-height:1.7}
+.link-btn{background:none;border:0;padding:6px 0;color:var(--accent);font-size:12.5px}
+.sec,.gf,.sn{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:10px}
+.sec>button{width:100%;min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:12px 14px;font-weight:600;font-size:14.5px;text-align:left}.sec>button small{color:var(--muted);font-weight:400;font-size:12px;flex:none}
+.sec .body{padding:0 14px 6px}
+.fld{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:baseline;border-top:1px solid var(--border)}.fld span{color:var(--muted);font-size:13.5px;padding:10px 0}.fld .ed1{padding:10px 0}
+.fld:focus-within span,.sn:focus-within small,.gf:focus-within .k{color:var(--accent)}
+.gf{padding:12px 14px}.gf .k{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px}.gf.cheio .k::after{content:'✓';color:var(--green)}
+.fases{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:10px}.fases button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--muted);font-size:13px;padding:0 4px}.fases button.on{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.sn{display:flex;gap:10px;padding:10px 12px;margin:0}.sn>b{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:15px}.sn>div{flex:1}.sn small{color:var(--muted);font-size:12px}
+.rels{padding:4px 14px}.rel{display:flex;gap:10px;align-items:center;width:100%;min-height:46px;padding:10px 0;background:none;border:0;border-top:1px solid var(--border);font-size:14px;text-align:left}.rel:first-child{border-top:0}.rel .k{flex:none;width:72px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}.rel small{margin-left:auto;flex:none;color:var(--muted);font-size:12.5px}
+.peo{display:flex;flex-wrap:wrap;gap:8px}.peo button{display:flex;align-items:center;gap:7px;min-height:36px;border:0;border-radius:999px;padding:5px 13px 5px 6px;background:var(--raised);font-size:13px;text-align:left}.peo .av{width:24px;height:24px;border-radius:8px;font-size:12px}.peo .add{padding:5px 14px;background:var(--accent-soft);color:var(--accent)}
+.tile{display:flex;flex-direction:column;gap:8px;min-height:92px}.tile .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}.tile .ic svg{width:19px;height:19px}.tile b{font-size:14px}.tile small{color:var(--muted);font-size:12px}.tile.novo{border-color:var(--accent-line)}
+.igual{border:1px dashed var(--border-strong);border-radius:16px;padding:14px;margin-bottom:10px}
+.tabbar{position:absolute;z-index:20;left:10px;right:10px;bottom:12px;height:64px;border-radius:22px;background:rgb(28 28 31/.97);border:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.tabbar button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;padding:6px 0}.tabbar button.on{color:var(--accent)}
+.tabbar .mais{justify-self:center;width:56px;height:56px;border-radius:18px;background:var(--accent);color:var(--on-accent);margin-top:-24px;box-shadow:0 6px 18px rgb(224 168 74/.35);display:grid;place-items:center;padding:0}.tabbar .mais svg{width:26px;height:26px;stroke-width:2.4}
+.shade{position:absolute;inset:0;z-index:40;background:rgb(0 0 0/.55)}
+.sheet{position:absolute;z-index:41;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--raised);border-radius:24px 24px 0 0;padding:10px 16px 22px;border-top:1px solid var(--border)}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--border-strong);margin:0 auto 12px}.sheet h5{margin:0 4px 12px;font-size:13px;color:var(--muted);font-weight:500}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.act{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;text-align:center}.act svg{color:var(--accent)}.act.breve{opacity:.55}.act small{font-size:10px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}.field>span{font-size:12.5px;color:var(--muted)}
+.inp{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;outline:none;font:600 20px/1.3 var(--book);min-height:50px}.inp:focus{border-color:var(--accent)}
+.fic{display:flex;gap:12px;align-items:center;margin-bottom:10px}.fic .av{width:52px;height:52px}.fic h4{margin:0;font-size:16px}.frase{margin:0 0 10px;font-size:14px;line-height:1.5}
+.kv{display:grid;gap:7px;margin:6px 0 12px;font-size:13.5px;line-height:1.45}.kv div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.toast{position:absolute;z-index:60;left:50%;transform:translateX(-50%);bottom:92px;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13.5px;width:max-content;max-width:calc(100% - 32px);text-align:center}
+/* texto do capítulo */
+.ed{position:relative}
+.barra{position:sticky;top:-6px;z-index:5;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:4px 6px;display:flex;margin:0 -6px 14px;overflow:hidden}
+.barra button{flex:none;min-width:42px;height:44px;padding:0 9px;border:0;border-radius:10px;background:none;font-size:16px}.barra .g{font-size:14px;font-weight:600}.barra .on{background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:17px}
+.pagina{background:#efe3c4;color:#3a2f1c;border-radius:16px;padding:22px 20px 30px;font:17px/1.7 var(--book)}
+.pagina h3{font-size:22px;line-height:1.3;text-align:center;margin:0 0 14px}.num{font:600 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;opacity:.6;text-align:center;margin-bottom:8px}
+#tx{outline:none;min-height:300px;caret-color:#a86b12}#tx p{margin:0 0 .7em}
+.ref{font-weight:600;cursor:pointer;border-bottom:2px solid var(--accent);overflow-wrap:anywhere}
+.ref[data-tipo=local]{border-bottom-style:dashed}.ref[data-tipo=clima]{border-bottom-style:dotted}
+.ref[data-tipo=objeto]{border-bottom:5px double var(--accent)}
+.s-ponto .ref[data-tipo=evento]{border:0;padding-bottom:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 9px,#0000 9px 12px,var(--accent) 12px 14.5px,#0000 14.5px 17.5px) 0 100%/100% 2.5px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.s-grossa .ref[data-tipo=evento]{border-bottom-width:5px}
+.s-onda .ref[data-tipo=evento]{border:0;text-decoration:underline wavy var(--accent) 1.5px;text-underline-offset:4px}
+.pop{position:absolute;z-index:6;width:min(360px,100%);max-height:290px;display:flex;flex-direction:column;background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:0 12px 30px rgb(0 0 0/.45);font:14px/1.3 var(--ui)}
+.tipos{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 7px;border-bottom:1px solid var(--border);margin-bottom:4px}.tipos::-webkit-scrollbar{display:none}
+.tipos button{flex:none;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:500}.tipos .on{background:var(--accent-soft);color:var(--accent)}
+.itens{overflow-y:auto}.itens button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:42px;padding:9px 12px;background:none;border:0;border-radius:10px;text-align:left}.itens .on,.itens button:hover{background:var(--accent-soft)}.itens small{flex:none;color:var(--muted);font-size:12px;max-width:50%}.itens .criar{color:var(--accent)}
+.foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:10px 4px 0}
+@media(pointer:coarse){.ed1:not(.nome){font-size:16px}.phone:has(#tx:focus) .tabbar{display:none}}
+@media(max-width:800px){.tudo{grid-template:"hd" auto "ph" auto "dc" auto/minmax(0,1fr);row-gap:16px}.phone{width:100%;max-width:420px;margin:auto;height:min(800px,92vh);min-height:600px}h1{font-size:30px}.dc section:first-child{margin-top:0}}
+</style></head><body>
+<main class="tudo">
+<header class="hd"><h1>Fichas de objeto e de evento</h1>
+<p>O celular funciona: abra as fichas, escreva nelas, crie outras. O livro é só um exemplo.</p>
+<div class="ir" id="ir" role="group" aria-label="Ir para a tela"></div></header>
+<div class="phone s-ponto" id="phone" role="region" aria-label="Celular de exemplo"></div>
+<div class="dc" id="dc">
+<section><h2>Onde ficam nas Fichas?</h2>
+<p>Sugiro <b>duas abas</b>, depois de Climas. A fila rola para o lado, como hoje, e segue a mesma ordem do menu “/”.</p>
+<div class="esc" data-d="abas"><button data-v="duas">Duas abas <small>· sugerido</small></button><button data-v="uma">Uma aba só</button></div></section>
+<section><h2>O evento já tem data?</h2>
+<p>Sugiro que sim, sem calendário: escolha <b>antes, durante ou depois</b> da história e escreva o momento como quiser (“1958”, “Dia 3, de manhã”). A lista fica nessa ordem, com ▲▼ para arrumar. A linha do tempo (F9) vai usar isso pronto.</p>
+<div class="esc" data-d="qd"><button data-v="fase">Fase e texto <small>· sugerido</small></button><button data-v="texto">Só o texto</button><button data-v="sem">Sem data agora</button></div></section>
+<section><h2>Qual linha marca o evento no texto?</h2>
+<p>O objeto ganha <b>linha dupla</b>. Para o evento, sugiro <b>traço e ponto</b>. A ondulada parece erro de ortografia.</p>
+<div class="linhas s-ponto" id="linhas"><div><span class="ref">Iracema</span><small>personagem</small></div><div><span class="ref" data-tipo="local">Cais Velho</span><small>local</small></div><div><span class="ref" data-tipo="clima">Neblina</span><small>clima</small></div><div><span class="ref" data-tipo="objeto">Caderno</span><small>objeto</small></div><div><span class="ref" data-tipo="evento">Naufrágio</span><small>evento</small></div></div>
+<div class="esc" data-d="sub"><button data-v="ponto">Traço e ponto <small>· sugerido</small></button><button data-v="grossa">Linha grossa</button><button data-v="onda">Ondulada</button></div></section>
+<section><h2>Os campos e as categorias servem?</h2>
+<p>Abra o <b>Caderno de Iracema</b> e o <b>Naufrágio de 1958</b>. No objeto, o destaque é <b>com quem está</b>, porque ele troca de mão ao longo do livro. No evento, <b>o que leva a isso, o que acontece e o que muda depois</b>. Tudo opcional.</p>
+<label for="obs">Falta ou sobra algum campo ou categoria?</label><textarea id="obs" placeholder="Ex.: tirar Tamanho; criar a categoria Instrumento"></textarea>
+<button class="btn" id="copiar">Copiar minhas escolhas para o chat</button>
+<p id="copiado" role="status" style="margin-top:10px"></p></section>
+<section><h2>Também muda</h2>
+<p>Uma ligação feita com “+ ligar” passa a aparecer <b>nas duas fichas</b>, incluindo a do personagem, que hoje não mostra ligações. O painel ganha Objetos e Eventos.</p>
+<p>Lixeira, arquivar, duplicar, backup, busca e Copiar para IA valem para os dois, como nas outras fichas. Imagens chegam na F7.</p></section>
+</div></main>
+<script>{
+const $=i=>document.getElementById(i),ph=$('phone'),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const I={pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',local:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',clima:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',objeto:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',evento:'<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>',imagem:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',ligar:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',mais:'<path d="M12 5v14M5 12h14"/>',casa:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',ideia:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',busca:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',voltar:'<path d="M15 5l-7 7 7 7"/>',copia:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',livro:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const T={personagem:['Personagem','Personagens','pessoa'],local:['Local','Locais','local'],clima:['Clima','Climas','clima'],objeto:['Objeto','Objetos','objeto'],evento:['Evento','Eventos','evento']};
+const CAT={objeto:[['Objeto','Objetos'],['Documento','Documentos'],['Arma','Armas'],['Joia','Joias'],['Vestimenta','Vestimentas'],['Ferramenta','Ferramentas'],['Veículo','Veículos'],['Relíquia','Relíquias']],evento:[['Acontecimento','Acontecimentos'],['Encontro','Encontros'],['Conflito','Conflitos'],['Descoberta','Descobertas'],['Perda','Perdas'],['Celebração','Celebrações'],['Desastre','Desastres'],['Fato histórico','Fatos históricos']],personagem:[['Secundário']],local:[['Local']],clima:[['Clima']]};
+const FASES=[['antes','Antes','Antes da história'],['durante','Durante','Durante a história'],['depois','Depois','Depois da história']];
+const SEC={objeto:[['como','Como é',['Aparência','Material','Tamanho','Marcas']],['papel','Papel no livro',['Com quem está','Para que serve','Por que importa','O que esconde','Destino']],['hist','História do objeto',['Origem','Quem fez','De quem foi']]],evento:[['sabe','O que se sabe',['Quem sabe a verdade','O que contam','O que escondem','Marcas que deixou']]]};
+const MEIO=[['←','O que leva a isso'],['●','O que acontece'],['→','O que muda depois']];
+const PERG={objeto:['O que muda na história se ele sumir?','Quem daria tudo para ter este objeto?','O que ele lembra a quem o segura?','Quem não pode saber que ele existe?','Em que mãos ele termina o livro?','Que detalhe só ele tem?'],evento:['Quem sai ganhando e quem sai perdendo?','E se não tivesse acontecido?','Quem sabe a verdade sobre este dia?','Que marca ficou no lugar?','Quem não estava lá, mas deveria?','Quando o leitor descobre?']};
+const RES={objeto:['Com quem está','Aparência','Marcas','Por que importa','O que esconde'],evento:['O que acontece','O que muda depois','Quem sabe a verdade']};
+const f=(id,tipo,nome,cat,cor,resumo,campos={},caps=[],outros=[],x={})=>({id,tipo,nome,cat,cor,resumo,campos,caps,outros,fase:'durante',quando:'',...x});
+const st={tela:'lista',tab:'objeto',id:'',pilha:[],abas:'duas',qd:'fase',sub:'ponto',aberto:{como:1,papel:1},reord:false,filtro:'',perg:0,obs:'',n:0,
+ F:[f('ira','personagem','Iracema Duarte','Protagonista','#8a5a1e','faroleira, 64 anos. Guarda o segredo do farol.',{},[['Cap. 1 · O farol aceso',3],['Cap. 3 · O leilão do porto',5]],[['Cena','O leilão (cap. 3)']]),
+ f('lia','personagem','Lia','Coadjuvante','#1f6b5b','neta de Iracema, 12 anos. Anota tudo.',{},[['Cap. 2 · Sal nas janelas',4]]),
+ f('tome','personagem','Tomé Aragão','Antagonista','#5d2f6b','dono do porto. Quer o cais livre do mar.',{},[['Cap. 3 · O leilão do porto',6]]),
+ f('ze','personagem','Zé do Bote','Secundário','#6b4a2a','pescador, amigo antigo de Iracema.',{},[['Cap. 4 · A capela do cais',2]]),
+ f('farol','local','Farol de Ilhéu Torto','Edificação','#2d5566','Farol de pedra branca numa ilhota ligada à vila na maré baixa.',{},[['Cap. 5 · O farol de Ilhéu Torto',7]]),
+ f('cais','local','Cais Velho','Local','#4b5d33','Onde os barcos esperam a maré.',{},[['Cap. 3 · O leilão do porto',2]]),
+ f('nebl','clima','Neblina de maré baixa','Atmosfera','#3d4f7a','Fria, fechada, com cheiro de sal.',{},[['Cap. 6 · Noite de neblina',4]]),
+ f('cad','objeto','Caderno de Iracema','Documento','#6b4a2a','Os nomes de quem estava no barco, escritos à mão.',{'Aparência':'capa de couro escuro, inchada de sal','Material':'couro e papel de carta','Marcas':'a última página foi arrancada','Com quem está':'Iracema até o cap. 5; depois, Lia','Por que importa':'prova quem estava no barco','O que esconde':'o nome de Tomé na lista','Origem':'presente do pai, antes do naufrágio'},[['Cap. 1 · O farol aceso',1],['Cap. 5 · O farol de Ilhéu Torto',4]],[['Cena','O encontro (cap. 5)'],['Rascunho','A página que falta']]),
+ f('lente','objeto','Lente do farol','Ferramenta','#2d5566','Vidro grosso, da altura de uma pessoa.',{'Aparência':'anéis de vidro, um deles trincado','Com quem está':'no alto do farol, coberta por um lençol'},[['Cap. 5 · O farol de Ilhéu Torto',2]]),
+ f('bote','objeto','Santa Rita','Veículo','#1f6b5b','O bote azul do Zé.',{'Com quem está':'Zé do Bote'},[['Cap. 4 · A capela do cais',3]]),
+ f('med','objeto','Medalha de São Pedro','Joia','#6b2e3f','Achada na areia, sem dono.',{},[]),
+ f('aceso','evento','Farol aceso pela primeira vez','Fato histórico','#8a5a1e','A vila inteira subiu a escada para ver.',{},[['Cap. 1 · O farol aceso',1]],[],{fase:'antes',quando:'1902'}),
+ f('nau','evento','Naufrágio de 1958','Desastre','#3d4f7a','O barco da festa virou diante do farol apagado.',{'O que leva a isso':'alguém mandou apagar o farol naquela noite','O que acontece':'o barco bate nas pedras; onze pessoas não voltam','O que muda depois':'o farol nunca mais acende e a vila para de falar do assunto','Quem sabe a verdade':'Iracema; Zé, pela metade','O que contam':'que foi a tempestade','O que escondem':'','Marcas que deixou':'a cicatriz no queixo de Iracema'},[['Cap. 1 · O farol aceso',2],['Cap. 5 · O farol de Ilhéu Torto',3]],[['Rascunho','A noite da festa']],{fase:'antes',quando:'noite de 14 de agosto de 1958'}),
+ f('chega','evento','Lia chega à vila','Encontro','#5d2f6b','Desce do ônibus com uma mala e quatro anos de idade.',{},[['Cap. 2 · Sal nas janelas',1]],[],{fase:'antes',quando:'oito anos antes do cap. 1'}),
+ f('leilao','evento','Leilão do porto','Conflito','#6b2e3f','Tomé compra o cais e ninguém dá outro lance.',{},[['Cap. 3 · O leilão do porto',5]],[['Cena','O leilão (cap. 3)']],{quando:'Dia 3, de manhã'}),
+ f('mare','evento','A maré não volta','Descoberta','#2d5566','O mar recua e deixa o casco do barco à mostra.',{},[],[],{quando:'Dia 9, madrugada'})],
+ L:['cad ira','cad lia','cad farol','cad nau','lente farol','lente aceso','bote ze','nau ira','nau farol','nau cais','nau nebl','aceso farol','leilao tome','leilao cais','mare cais','chega lia'],
+ txt:''};
+const F=i=>st.F.find(x=>x.id===i),rf=i=>{const x=F(i);return `<span class="ref" data-ref="${x.id}" data-tipo="${x.tipo}" contenteditable="false" role="button" tabindex="0">${esc(x.nome||'Sem nome')}</span>`};
+st.txt=`<p>${rf('lia')} chegou ao ${rf('cais')} antes do sol, com o ${rf('cad')} debaixo do casaco. A ${rf('nebl')} cobria os barcos.</p><p>— Hoje a senhora me conta — disse.</p><p>${rf('ira')} olhou para as pedras. Fazia anos que ninguém na vila falava do ${rf('nau')}.</p><p>— Abra na última página.</p>`;
+const c7='Cap. 7 · A maré que não voltou',vezes=i=>st.txt.split(`data-ref="${i}"`).length-1;
+const aparece=x=>[...x.caps.map(c=>['Capítulo',...c]),...(vezes(x.id)?[['Capítulo',c7,vezes(x.id)]]:[]),...x.outros];
+const av=x=>`<span class="av" aria-hidden="true" style="background-color:${x.cor}">${esc([...x.nome.trim()][0]?.toUpperCase()||'?')}</span>`;
+const lig=i=>st.L.flatMap(p=>{const [a,b]=p.split(' ');return a===i?F(b)||[]:b===i?F(a)||[]:[]}).sort((a,b)=>Object.keys(T).indexOf(a.tipo)-Object.keys(T).indexOf(b.tipo));
+const data=x=>x.tipo==='evento'&&st.qd!=='sem'&&x.quando.trim();
+const card=(x,mv='')=>{const n=aparece(x).length,d=[data(x),x.cat,x.resumo].filter(Boolean).map(esc).join(' · ');const m=`${av(x)}<span class="info"><b>${esc(x.nome||'Sem nome')}</b><span class="meta">${d}</span>${n?`<span class="refs">Aparece em ${n} ${n>1?'lugares':'lugar'}</span>`:''}</span>`;return mv?`<div class="card ficha reord">${m}${mv}</div>`:`<button class="card ficha" data-ficha="${x.id}">${m}</button>`};
+const chip=(l,on,d)=>`<button type="button" class="chip${on?' on':''}" aria-pressed="${!!on}" ${d}>${l}</button>`;
+const ed=(k,v,phd,rot,cls='')=>`<div class="ed1 ${cls}" contenteditable="plaintext-only" role="textbox" aria-label="${rot}" data-campo="${k}" data-ph="${phd}">${esc(v||'')}</div>`;
+
+/* listas */
+const daLista=t=>st.F.filter(x=>x.tipo===t),porNome=a=>[...a].sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+const seta=(g,i,x)=>`<span class="mv"><button data-mv="-1" data-id="${x.id}" ${i?'':'disabled'} aria-label="Subir">▲</button><button data-mv="1" data-id="${x.id}" ${i<g.length-1?'':'disabled'} aria-label="Descer">▼</button></span>`;
+function grupo(t){
+ let a=daLista(t);if(!(t==='evento'&&st.qd!=='sem')&&t!=='personagem')a=porNome(a);
+ const us=(CAT[t]||[]).filter(c=>c[1]&&a.some(x=>x.cat===c[0])),fil=us.some(c=>c[0]===st.filtro)?st.filtro:'',ord=t==='evento'&&st.qd!=='sem';
+ const bar=us.length>1&&st.abas==='duas'?`<div class="filtro"><div class="row">${[['','Todos'],...us].map(c=>chip(c[1],fil===c[0],`data-fil="${c[0]}"`)).join('')}</div>${ord?chip(st.reord?'Pronto':'Reordenar',st.reord,'data-reord'):''}</div>`:'';
+ if(fil)a=a.filter(x=>x.cat===fil);
+ const pilha=g=>`<div class="stack">${g.map((x,i)=>card(x,ord&&st.reord&&!fil?seta(g,i,x):'')).join('')}</div>`;
+ const corpo=t==='evento'&&st.qd==='fase'?FASES.map(q=>{const g=a.filter(x=>x.fase===q[0]);return g.length?`<div class="lbl">${q[2]}</div>${pilha(g)}`:''}).join(''):pilha(a);
+ return bar+corpo}
+const abas=()=>[['personagem','Personagens'],['local','Locais'],['clima','Climas'],...(st.abas==='duas'?[['objeto','Objetos'],['evento','Eventos']]:[['objeto','Objetos e eventos']]),['imagem','Imagens'],['relacao','Relações']];
+const lista=()=>{const t=st.abas==='uma'&&st.tab==='evento'?'objeto':st.tab;
+ return `<div class="row" id="abas" role="tablist" style="margin-bottom:12px">${abas().map(([k,l])=>`<button role="tab" aria-selected="${t===k}" class="chip${t===k?' on':''}" data-tab="${k}">${l}</button>`).join('')}</div>${!T[t]?'<div class="vazio">Esta aba continua igual.</div>':t==='objeto'&&st.abas==='uma'?`<div class="lbl">Objetos</div>${grupo('objeto')}<div class="lbl">Eventos</div>${grupo('evento')}`:grupo(t)}`};
+
+/* ficha */
+const linhas=(x,cs)=>cs.map(c=>`<div class="fld"><span>${c}</span>${ed('c:'+c,x.campos[c],'—',c)}</div>`).join('');
+const secao=(x,[k,t,cs])=>`<div class="sec"><button aria-expanded="${!!st.aberto[k]}" data-sec="${k}"><span>${t}</span><small>${cs.filter(c=>(x.campos[c]||'').trim()).length} de ${cs.length} ${st.aberto[k]?'▴':'▾'}</small></button>${st.aberto[k]?`<div class="body">${linhas(x,cs)}</div>`:''}</div>`;
+const vinc=(x,t)=>`<div class="lbl">${t}</div><div class="peo">${lig(x.id).map(y=>`<button data-ficha="${y.id}">${av(y)}${esc(y.nome||'Sem nome')}</button>`).join('')}<button class="add" data-folha="ligar">+ ligar</button></div>`;
+const onde=x=>{const a=aparece(x);return `<div class="lbl">Aparece em${a.length?` · ${a.length}`:''}</div>${a.length?`<div class="card rels">${a.map(l=>`<button class="rel" data-lugar="${l[1]}"><span class="k">${l[0]}</span><span>${l[1]}</span>${l[2]>1?`<small>${l[2]}×</small>`:''}</button>`).join('')}</div>`:'<div class="meta" style="margin:0 2px">Em nenhum lugar ainda. Escrevendo um capítulo ou rascunho, digite / para citar esta ficha.</div>'}`};
+const descr=(x,p)=>`<div class="gf${x.resumo.trim()?' cheio':''}"><div class="k">Descrição</div>${ed('resumo',x.resumo,p,'Descrição')}</div>`;
+const pergs=x=>`<div class="qcard"><b>Perguntas para pensar (opcional)</b><ul>${PERG[x.tipo].slice(st.perg,st.perg+3).map(p=>`<li>${p}</li>`).join('')}</ul><button class="link-btn" data-perg>mais perguntas</button></div>`;
+const quando=x=>st.qd==='sem'?'':`<div class="gf${x.quando.trim()?' cheio':''}"><div class="k">Quando</div>${st.qd==='fase'?`<div class="fases" role="group" aria-label="Em relação à história">${FASES.map(q=>`<button class="${x.fase===q[0]?'on':''}" aria-pressed="${x.fase===q[0]}" aria-label="${q[2]}" data-fase="${q[0]}">${q[1]}</button>`).join('')}</div>`:''}${ed('quando',x.quando,'1958, Dia 3 de manhã, no inverno…','Data ou momento')}</div>`;
+function ficha(){const x=F(st.id),n=aparece(x).length;
+ const cab=`<div class="fh">${av(x)}<div>${ed('nome',x.nome,'Nome','Nome','nome')}<div class="meta" style="margin-top:3px">${esc([x.cat,data(x)].filter(Boolean).join(' · '))}</div>${n?`<div class="refs">Aparece em ${n} ${n>1?'lugares':'lugar'}</div>`:''}</div></div>`;
+ const cs=CAT[x.tipo].map(c=>c[0]),ini=st.catIni||x.cat,cats=`<div class="row" style="margin-bottom:10px">${[...cs.filter(c=>c===ini),...cs.filter(c=>c!==ini)].map(c=>chip(c,x.cat===c,`data-cat="${c}"`)).join('')}</div>`;
+ const fim='<div class="row2" style="margin-top:16px"><button class="btn ghost" data-aviso="Copiar para IA: igual às outras fichas">Copiar p/ IA</button><button class="btn ghost" data-aviso="Duplicar, arquivar e excluir: igual às outras fichas">Mais opções</button></div>';
+ if(x.tipo==='objeto')return cab+cats+descr(x,'O que é, em poucas palavras.')+pergs(x)+SEC.objeto.map(s=>secao(x,s)).join('')+vinc(x,'Ligado a')+onde(x)+fim;
+ if(x.tipo==='evento')return cab+cats+quando(x)+descr(x,'O que é, em poucas palavras.')+`<div class="lbl">Causa e consequência</div><div class="stack" style="gap:8px;margin-bottom:12px">${MEIO.map(([s,c])=>`<div class="sn"><b aria-hidden="true">${s}</b><div><small>${c}</small>${ed('c:'+c,x.campos[c],'Toque para descrever',c)}</div></div>`).join('')}</div>`+pergs(x)+SEC.evento.map(s=>secao(x,s)).join('')+vinc(x,'Quem e onde')+onde(x)+fim;
+ return cab+descr(x,'')+`<div class="igual meta">O resto desta ficha continua igual ao de hoje. ${x.tipo==='local'?'O “Ligado a” passa a aceitar objetos e eventos.':'O “Ligado a”, aqui embaixo, é novo.'}</div>`+vinc(x,'Ligado a')+onde(x)}
+
+/* painel e texto */
+const painel=()=>`<div class="lbl" style="margin-top:6px">Áreas do livro</div><div class="grid2">${[['lista','Capítulos','7 capítulos'],['pessoa','Personagens','personagem'],['local','Locais','local'],['clima','Climas','clima'],['objeto','Objetos','objeto'],['evento','Eventos','evento'],['imagem','Imagens','chega na F7']].map(([i,l,t])=>{const n=T[t]&&daLista(t).length;return `<button class="card tile${t==='objeto'||t==='evento'?' novo':''}" ${T[t]?`data-tab="${t}"`:'data-aviso="Continua igual"'}><span class="ic">${ic(i)}</span><b>${l}</b><small>${n?`${n} ${n>1?'fichas':'ficha'}`:t}</small></button>`}).join('')}</div>`;
+const texto=()=>`<div class="ed"><div class="barra" role="toolbar" aria-label="Formatação"><button class="g" data-aviso="Continua igual">Estilo ▾</button><button class="g" data-aviso="Continua igual">Aa</button><button class="on" data-barra aria-label="Inserir referência">/</button><button data-aviso="Continua igual"><b>N</b></button><button data-aviso="Continua igual"><i>I</i></button><button data-aviso="Continua igual">—</button><button data-aviso="Continua igual"><u>S</u></button></div><div class="pagina"><div class="num">Capítulo 7</div><h3>A maré que não voltou</h3><div id="tx" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do capítulo" spellcheck="false">${st.txt}</div></div><div class="pop" id="pop" hidden></div><div class="foot"><span>Digite / para citar uma ficha</span><span>Salvo</span></div></div>`;
+
+/* desenhar */
+const TELAS={lista:[()=>['A Estação das Marés','Fichas'],lista],ficha:[()=>[T[F(st.id).tipo][1],F(st.id).nome||'Sem nome'],ficha],painel:[()=>['Biblioteca','A Estação das Marés'],painel],texto:[()=>['Capítulos','Cap. 7'],texto]};
+function render(manter){
+ const sc=ph.querySelector('.scroll'),y=manter&&sc?sc.scrollTop:0,ax=manter&&$('abas')?$('abas').scrollLeft:null,[a,b]=TELAS[st.tela][0]();
+ const barra=st.tela==='texto'?[['lista','Capítulos','data-aviso="Continua igual"'],['pessoa','Fichas','data-ir="lista"'],0,['copia','Copiar p/ IA','data-aviso="Continua igual"'],['livro','Ler','data-aviso="A leitura chega na F8"']]:[['casa','Painel','data-ir="painel"'],['lista','Capítulos','data-ir="texto"'],0,['pessoa','Fichas','data-ir="lista"'],['ideia','Ideias','data-aviso="Continua igual"']];
+ const on={painel:'Painel',lista:'Fichas',ficha:'Fichas'}[st.tela];
+ ph.className=$('linhas').className='';ph.classList.add('phone','s-'+st.sub);$('linhas').classList.add('linhas','s-'+st.sub);
+ ph.innerHTML=`<div class="top"><button class="ib back" data-volta aria-label="Voltar">${ic('voltar')}</button><div class="t"><span>${esc(a)} / </span><b>${esc(b)}</b></div><button class="ib" data-aviso="A busca também acha objetos e eventos" aria-label="Buscar">${ic('busca')}</button></div><div class="scroll">${TELAS[st.tela][1]()}</div><nav class="tabbar" aria-label="Navegação do celular">${barra.map(x=>x?`<button class="${x[1]===on?'on':''}" ${x[2]}>${ic(x[0])}${x[1]}</button>`:`<button class="mais" data-folha="mais" aria-label="Criar">${ic('mais')}</button>`).join('')}</nav>`;
+ ph.querySelector('.scroll').scrollTop=y;
+ const ab=$('abas'),o=ab?.querySelector('.on');if(o)ab.scrollLeft=ax??0;if(o&&(o.offsetLeft+o.offsetWidth>ab.offsetLeft+ab.clientWidth+ab.scrollLeft||o.offsetLeft-ab.offsetLeft<ab.scrollLeft))ab.scrollLeft=o.offsetLeft-ab.offsetLeft-90;
+ if($('tx')){$('tx').querySelectorAll('.ref').forEach(r=>{const x=F(r.dataset.ref);if(x)r.textContent=x.nome.trim()||'Sem nome'});ligarTexto()}
+ $('ir').innerHTML=[['lista','Objetos','objeto'],['lista','Eventos','evento'],['ficha','Ficha de objeto','cad'],['ficha','Ficha de evento','nau'],['texto','No texto, com “/”'],['painel','Painel']].map(([t,l,x])=>`<button class="${st.tela===t&&(!x||(t==='lista'?st.tab===x:F(st.id)?.tipo===F(x).tipo))?'on':''}" data-pular="${t}" data-x="${x||''}">${l}</button>`).join('');
+ document.querySelectorAll('.esc').forEach(e=>e.querySelectorAll('button').forEach(k=>{const s=st[e.dataset.d]===k.dataset.v;k.classList.toggle('on',s);k.setAttribute('aria-pressed',s)}))}
+function ir(tela,x={}){st.pilha.push([st.tela,st.tab,st.id]);if(st.pilha.length>30)st.pilha.shift();Object.assign(st,{tela,reord:false,perg:0},x);if(tela==='ficha')st.catIni=F(st.id).cat;render()}
+function volta(){const p=st.pilha.pop();if(p)[st.tela,st.tab,st.id]=p;else st.tela=st.tela==='ficha'?'lista':'painel';if(st.tela==='ficha')st.catIni=F(st.id).cat;render()}
+let tm;function aviso(t){ph.querySelector('.toast')?.remove();ph.insertAdjacentHTML('beforeend',`<div class="toast" role="status">${esc(t)}</div>`);clearTimeout(tm);tm=setTimeout(()=>ph.querySelector('.toast')?.remove(),2200)}
+const fecha=()=>ph.querySelectorAll('.sheet,.shade').forEach(e=>e.remove());
+const abre=h=>{fecha();ph.insertAdjacentHTML('beforeend',`<div class="shade" data-fecha></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${h}</div>`)};
+
+/* folhas */
+let nova=null;
+const act=(t)=>`<button class="act" data-nova="${t}">${ic(T[t][2])}${T[t][0]}</button>`;
+const breve='<button class="act breve" data-aviso="Imagens chegam na F7">'+ic('imagem')+'Imagem<small>em breve</small></button>';
+function folhaMais(){const t=st.tela==='ficha'?F(st.id).tipo:st.tab,no=st.tela==='texto';
+ abre(no?`<h5>Inserir no capítulo</h5><div class="acts">${Object.keys(T).map(k=>`<button class="act" data-citar="${k}">${ic(T[k][2])}${T[k][0]}</button>`).join('')}</div><div class="meta" style="margin:14px 4px 0">Separador, citação, manuscrito, rascunho e ideia continuam aqui também.</div>`
+ :st.tela==='painel'?`<h5>Criar em A Estação das Marés</h5><div class="acts">${Object.keys(T).map(act).join('')}${breve}</div><div class="meta" style="margin:14px 4px 0">Capítulo, ideia e rascunho continuam aqui também.</div>`
+ :`<h5>Criar em Fichas</h5><div class="acts">${[t,...['personagem','objeto','evento'].filter(k=>k!==t)].filter(k=>T[k]).map(act).join('')}<button class="act" data-aviso="Relação: continua igual">${ic('ligar')}Relação</button>${breve}</div>`)}
+function folhaNova(){const n=nova,t=T[n.tipo];
+ abre(`<h5>Novo ${t[0].toLowerCase()}</h5><div class="field"><span>Nome</span><div class="inp" contenteditable="plaintext-only" role="textbox" aria-label="Nome" id="nn">${esc(n.nome)}</div></div>${CAT[n.tipo].length>1?`<div class="field"><span>Categoria</span><div class="wrapchips">${CAT[n.tipo].map(c=>chip(c[0],n.cat===c[0],`data-ncat="${c[0]}"`)).join('')}</div></div>`:''}${n.tipo==='evento'&&st.qd==='fase'?`<div class="field"><span>Quando, em relação à história</span><div class="fases">${FASES.map(q=>`<button class="${n.fase===q[0]?'on':''}" data-nfase="${q[0]}">${q[1]}</button>`).join('')}</div></div>`:''}<button class="btn full" id="ncria" ${n.nome.trim()?'':'disabled'}>Criar ficha</button>`);
+ const e=$('nn');e.oninput=()=>{n.nome=e.textContent;$('ncria').disabled=!n.nome.trim()};e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();$('ncria').click()}};if(!n.nome)e.focus()}
+function criar(){const n=nova,cores=['#8a5a1e','#1f6b5b','#5d2f6b','#2d5566','#6b4a2a','#3d4f7a'],x=f('n'+(++st.n),n.tipo,n.nome.trim(),n.cat,cores[st.n%6],'',{},[],[],{fase:n.fase});
+ st.F.push(x);fecha();if(n.citar){nova=null;return por(x,n.citar)}nova=null;ir('ficha',{id:x.id})}
+function folhaLigar(){const x=F(st.id),l=lig(x.id);
+ abre(`<h5>Ligar ${esc(x.nome||'Sem nome')} a</h5>${Object.keys(T).map(t=>{const a=porNome(daLista(t)).filter(y=>y!==x);return a.length?`<div class="lbl" style="margin-top:10px">${T[t][1]}</div><div class="wrapchips">${a.map(y=>chip((l.includes(y)?'✓ ':'')+esc(y.nome||'Sem nome'),l.includes(y),`data-lig="${y.id}"`)).join('')}</div>`:''}).join('')}<button class="btn full" style="margin-top:18px" data-fecha>Pronto</button>`)}
+function resumo(i){const x=F(i),a=aparece(x),caps=a.filter(l=>l[0]==='Capítulo').map(l=>l[1].match(/\d+/)[0]);
+ const kv=(RES[x.tipo]||[]).filter(k=>(x.campos[k]||'').trim()).map(k=>[k,x.campos[k]]);if(data(x))kv.unshift(['Quando',x.quando]);
+ abre(`<div class="fic">${av(x)}<div><h4>${esc(x.nome||'Sem nome')}</h4><div class="meta">${T[x.tipo][0]===x.cat?x.cat:`${T[x.tipo][0]} · ${x.cat.toLowerCase()}`}</div></div></div>${x.resumo?`<p class="frase">${esc(x.resumo)}</p>`:''}${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}<div class="refs" style="margin-bottom:14px">Aparece em: Cap. ${caps.join(', ')}</div><div class="row2"><button class="btn ghost" data-fecha>Fechar</button><button class="btn" data-ficha="${x.id}">Abrir ficha</button></div>`)}
+
+/* menu do "/" */
+let m=null;
+const sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function onde2(){const s=getSelection();if(!s.rangeCount||!s.isCollapsed)return null;const n=s.anchorNode;if(n?.nodeType!==3||!$('tx')?.contains(n))return null;const t=n.data.slice(0,s.anchorOffset),r=t.match(/(?:^|[\s(“—\u00a0])\/([^/\n]{0,30})$/);return r?{n,de:s.anchorOffset-r[1].length-1,ate:s.anchorOffset,q:r[1]}:null}
+function verMenu(){const o=onde2(),p=$('pop');if(!p)return;if(!o||m?.fora===o.de){if(!o)m=null;p.hidden=true;return}
+ m={...o,tipo:m?.tipo,sel:m&&m.q===o.q?m.sel:0};const q=sem(o.q.trim()),t=q.length>2&&Object.keys(T).find(k=>sem(k).startsWith(q)||q.startsWith(sem(k)+' '));if(t)m.tipo=t;
+ const b=t?q.slice(t.length).trim():q,ach=k=>daLista(k).filter(x=>sem(x.nome).includes(b));m.tipo??=b&&Object.keys(T).find(k=>ach(k).length)||'personagem';if(b&&!t&&!m.fixo){const k=Object.keys(T).find(k=>ach(k).length);if(k)m.tipo=k}
+ m.itens=ach(m.tipo);m.nome=t?o.q.trim().slice(t.length).trim():o.q.trim();m.sel=Math.min(m.sel,m.itens.length);desenhaMenu()}
+function desenhaMenu(){const p=$('pop'),c=p.parentNode.getBoundingClientRect(),r=document.createRange();r.setStart(m.n,m.de);r.setEnd(m.n,m.de+1);const g=r.getBoundingClientRect(),v=ph.getBoundingClientRect();
+ p.innerHTML=`<div class="tipos">${Object.keys(T).map(k=>`<button class="${k===m.tipo?'on':''}" data-mt="${k}">/${k}</button>`).join('')}</div><div class="itens">${m.itens.map((x,i)=>`<button class="${i===m.sel?'on':''}" data-mi="${i}"><span>${esc(x.nome)}</span><small>${esc(x.cat.toLowerCase())}</small></button>`).join('')}<button class="criar${m.sel===m.itens.length?' on':''}" data-mi="${m.itens.length}">+ Criar ${T[m.tipo][0].toLowerCase()}${m.nome?` “${esc(m.nome)}”`:''}</button></div>`;
+ p.hidden=false;const cima=v.bottom-g.bottom-90<p.offsetHeight&&g.top-v.top-70>p.offsetHeight;p.style.top=(cima?g.top-c.top-p.offsetHeight-6:g.bottom-c.top+6)+'px';p.style.left=Math.max(0,Math.min(g.left-c.left-8,c.width-p.offsetWidth))+'px';
+ const o=p.querySelector('.tipos .on');o.parentNode.scrollLeft=o.offsetLeft-90}
+function por(x,a){const r=document.createRange();const tx=$('tx');if(a.n.isConnected){r.setStart(a.n,a.de);r.setEnd(a.n,a.ate);r.deleteContents()}else{r.selectNodeContents(tx.lastElementChild||tx);r.collapse(false)}
+ const h=document.createElement('template');h.innerHTML=rf(x.id);const s=h.content.firstChild,e=document.createTextNode('\u00a0');r.insertNode(e);r.insertNode(s);const g=getSelection();tx.focus();g.collapse(e,1);m=null;$('pop').hidden=true;st.txt=tx.innerHTML}
+function escolhe(i){const a={n:m.n,de:m.de,ate:m.ate};if(i<m.itens.length)return por(m.itens[i],a);nova={tipo:m.tipo,nome:m.nome,cat:CAT[m.tipo][0][0],fase:'durante',citar:a};$('pop').hidden=true;folhaNova()}
+function citar(tipo){const tx=$('tx'),s=getSelection(),fora=!tx.contains(s.anchorNode)||s.anchorNode===tx;tx.focus();if(fora){s.selectAllChildren(tx.lastElementChild||tx);s.collapseToEnd()}
+ const r=s.getRangeAt(0);let n=r.startContainer,o=r.startOffset;const t=n.nodeType===3?n.data.slice(0,o):'';const nt=document.createTextNode((t&&!/\s$/.test(t)?' ':n.nodeType===3||!o?'':' ')+'/');r.insertNode(nt);s.collapse(nt,nt.length);nt.parentNode.normalize();m=tipo?{tipo,fixo:1,sel:0}:null;verMenu()}
+function ligarTexto(){const tx=$('tx');tx.oninput=()=>{st.txt=tx.innerHTML;verMenu()};tx.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+ tx.onkeydown=e=>{if(e.target.matches?.('.ref')&&e.key==='Enter'){e.preventDefault();return resumo(e.target.dataset.ref)}if(!m||$('pop').hidden)return;const n=m.itens.length+1;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();m.sel=(m.sel+(e.key==='ArrowDown'?1:n-1))%n;desenhaMenu()}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();escolhe(m.sel)}else if(e.key==='Escape'){m.fora=m.de;$('pop').hidden=true}};
+ $('pop').onmousedown=e=>e.preventDefault()}
+
+/* toques */
+const mostra=()=>{if(innerWidth<=800)ph.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+document.addEventListener('click',e=>{const b=e.target.closest('button,.ref,[data-fecha]');if(!b)return;const d=b.dataset,x=F(st.id),p=b.parentNode;
+ if(d.pular){st.pilha=[];fecha();const t=d.pular;ir(t,t==='lista'?{tab:d.x,filtro:''}:t==='ficha'?{id:d.x}:{});return mostra()}
+ if(p.dataset.d){st[p.dataset.d]=d.v;fecha();const alvo={abas:['lista','evento'],qd:['lista','evento'],sub:['texto']}[p.dataset.d];if(p.dataset.d==='qd'&&st.tela==='ficha'&&x.tipo==='evento')render(true);else Object.assign(st,{tela:alvo[0],tab:alvo[1]||st.tab,reord:false,filtro:''}),render();return mostra()}
+ if(b.id==='copiar'){const N={duas:'duas abas',uma:'uma aba só',fase:'fase e texto livre',texto:'só o texto livre',sem:'sem data por enquanto',ponto:'traço e ponto',grossa:'linha grossa',onda:'ondulada'},s=`Prévia de objeto e evento, minhas escolhas:\n1. Abas: ${N[st.abas]}\n2. Data do evento: ${N[st.qd]}\n3. Linha do evento: ${N[st.sub]}\n4. Campos e categorias: ${st.obs.trim()||'como estão'}`,ok=()=>$('copiado').textContent='Copiado. Agora é só colar no chat.',nao=()=>{$('copiado').style.whiteSpace='pre-line';$('copiado').textContent=s};try{navigator.clipboard.writeText(s).then(ok,nao)}catch{nao()}return}
+ if(!ph.contains(b))return;
+ if(d.fecha!==undefined){fecha();nova=null;return st.tela==='ficha'&&render(true)}
+ if(b.classList.contains('ref')&&$('tx')?.contains(b))return resumo(d.ref);
+ if(d.volta!==undefined)return volta();
+ if(d.aviso){fecha();return aviso(d.aviso)}
+ if(d.ir)return ir(d.ir);
+ if(d.tab){const era=st.tela;if(era==='lista'){st.tab=d.tab;st.filtro='';st.reord=false;return render(true)}return ir('lista',{tab:d.tab,filtro:''})}
+ if(d.ficha)return ir('ficha',{id:d.ficha});
+ if(d.lugar)return d.lugar===c7?ir('texto'):aviso(`Abriria ${d.lugar}`);
+ if(d.fil!==undefined){st.filtro=d.fil;st.reord=false;return render(true)}
+ if(d.reord!==undefined){st.reord=!st.reord;st.filtro='';return render(true)}
+ if(d.mv){const y=F(d.id),g=daLista('evento').filter(z=>st.qd!=='fase'||z.fase===y.fase),o=g[g.indexOf(y)+ +d.mv],i=st.F.indexOf(y),j=st.F.indexOf(o);[st.F[i],st.F[j]]=[o,y];return render(true)}
+ if(d.sec){st.aberto[d.sec]=!st.aberto[d.sec];return render(true)}
+ if(d.perg!==undefined){st.perg=st.perg?0:3;return render(true)}
+ if(d.cat){x.cat=d.cat;return render(true)}
+ if(d.fase){x.fase=d.fase;return render(true)}
+ if(d.folha)return d.folha==='mais'?folhaMais():folhaLigar();
+ if(d.nova){nova={tipo:d.nova,nome:'',cat:CAT[d.nova][0][0],fase:'durante'};return folhaNova()}
+ if(d.ncat){nova.cat=d.ncat;return folhaNova()}
+ if(d.nfase){nova.fase=d.nfase;return folhaNova()}
+ if(b.id==='ncria')return criar();
+ if(d.lig){const k=st.L.findIndex(q=>q===`${x.id} ${d.lig}`||q===`${d.lig} ${x.id}`);k<0?st.L.push(`${x.id} ${d.lig}`):st.L.splice(k,1);const y=ph.querySelector('.sheet').scrollTop;folhaLigar();ph.querySelector('.sheet').scrollTop=y;return}
+ if(d.barra!==undefined)return citar();
+ if(d.citar){fecha();return citar(d.citar)}
+ if(d.mt){m.tipo=d.mt;m.fixo=1;m.sel=0;const q=sem(m.nome||'');m.itens=daLista(d.mt).filter(y=>sem(y.nome).includes(q));return desenhaMenu()}
+ if(d.mi)return escolhe(+d.mi)});
+ph.addEventListener('input',e=>{const k=e.target.dataset?.campo;if(!k)return;const x=F(st.id),v=e.target.textContent;if(!v)e.target.textContent='';k.startsWith('c:')?x.campos[k.slice(2)]=v:x[k]=k==='nome'?v.replace(/\n/g,' '):v;if(k==='nome')ph.querySelector('.top b').textContent=v||'Sem nome'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
+$('obs').oninput=e=>st.obs=e.target.value;
+const hot=window.claude?.hot,começa=d=>{if(d?.F)Object.assign(st,d);$('obs').value=st.obs;render()};
+hot?.snapshot?.(()=>JSON.parse(JSON.stringify(st)));hot?.ready?hot.ready(começa):começa(hot?.data);
+}</script>
+</body></html>
