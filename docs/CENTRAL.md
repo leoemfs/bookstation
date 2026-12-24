@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 a 3**, fichas, relações, `/` no editor e “Aparece em” (v0.7.0 a v0.9.0, 24/12). Correção da navegação (v0.9.1, 24/12). **Aguardando o Leonardo:** escolher a **nova barra** na prévia P8. Depois dela: **F5 parte 4** (objeto e evento), que começa pela **prévia**; ou a F6.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 a 3**, fichas, relações, `/` no editor e “Aparece em” (v0.7.0 a v0.9.0, 24/12). Correção da navegação (v0.9.1) e **nova barra, ⋮ em todas as telas e vidro fosco** (N1, v0.10.0), 24/12. **Aguardando o Leonardo:** escolher os **tutoriais** na prévia P9. Depois: **F5 parte 4** (objeto e evento), que começa pela **prévia**; ou a F6.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -33,7 +33,8 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 a 
 | P5 | Fichas: personagem, local, clima, imagens, relações, "aparece em" | `previas/fichas.html` | **aprovada** |
 | P6 | Leitor do próprio livro (páginas, ajustes de leitura) | `previas/leitor.html` | **aprovada** |
 | P7 | Comunidade a fundo (página do livro publicado, perfil de autor, denúncia, idade) | `previas/comunidade.html` | **aprovada** |
-| P8 | Nova barra, menu ⋮ em todas as telas, menu do +, vidro fosco e visual igual ao do CP Hub | `previas/barra-navegacao.html` | **aguardando escolha** |
+| P8 | Nova barra, menu ⋮ em todas as telas, menu do +, vidro fosco e visual igual ao do CP Hub | `previas/barra-navegacao.html` | **aprovada** (24/12) |
+| P9 | Tutoriais de uso: tutorial da barra, “Como usar o app” e guia de cada área | `previas/tutoriais.html` | **aguardando escolha** |
 
 ## Fila aprovada (18/11/2026: todas as prévias P1 a P7 aprovadas)
 Ordem de construção, uma fase por PR, seguindo as prévias como planta:
@@ -54,15 +55,9 @@ Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA 
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
-- **Nova navegação (N1), pedido de 24/12, com prévia P8 (aguardando escolha):** tirar Comunidade e Ajustes da barra de baixo e levar para um **⋮ em todas as telas**
-  (Comunidade como “Em breve”); **casa** fixa que leva à Biblioteca, também no editor; **Vidro fosco** em Ajustes › Personalização; visual igual ao do CP Hub (fundo, peças da barra, menus, linhas de Ajustes).
-  O que a verificação de 24/12 achou e a N1 resolve:
-  - do editor até a Biblioteca são 3 toques; até Ajustes ou outro livro, 4;
-  - a barra muda de sentido no editor (some o Painel, entra “Ler”, que ainda não existe);
-  - em Rascunhos, Estrutura, página do capítulo, cena, rascunho aberto e Copiar para IA, nenhum botão da barra fica aceso;
-  - a barra é quase opaca e deixa o texto de trás aparecer sem embaçar;
-  - ações espalhadas: lupa no topo (Biblioteca, Fichas), ⋯ no Painel, ⋮ só no editor, Reordenar na linha dos filtros.
-- **Voltar do celular no passo 2 de Novo livro** sai da tela e perde o título digitado (a seta ‹ já volta ao passo 1).
+- **Tutoriais de uso (N2), pedido de 24/12:** ensinar a usar o app, **principalmente a barra**. Prévia P9 (aguardando escolha).
+- **Voltar do celular no passo 2 de Novo livro** sai da tela em vez de voltar ao passo 1 (desde a v0.10.0 o que foi digitado fica guardado).
+- **Testar no celular de verdade (v0.10.0):** puxar a barra para cima, puxar os menus para baixo e o vidro fosco ao rolar.
 - **Testar no celular de verdade (v0.9.0):** o menu do `/` com o teclado aberto e o toque no nome citado.
 - **Texto próprio na citação:** hoje o `/` mostra sempre o nome inteiro da ficha; poder escrever só “Iracema” (ou um apelido) ligado à mesma ficha.
 - **Ideias no “Aparece em”:** a prévia P5 cita ideias, mas nelas não há `/`. Ver se vale ligar ideia a ficha.
@@ -103,5 +98,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   Diferenças da prévia: no resumo há só **Abrir ficha** (a ficha já abre editável, “Editar” seria igual).
   Confirmado pelo Leonardo: no celular de verdade, a barra do editor v2 fica colada no teclado.
 - Correção da navegação, v0.9.1 (24/12/2026): a seta ‹ criava uma tela nova em vez de voltar; na Biblioteca, o voltar do celular levava de novo ao livro e ao editor (até 8 toques para sair). Agora há uma trilha de telas (`src/trilha.ts`) e um toque sai do app.
+- **N1, nova barra**, v0.10.0 (24/12/2026), pela P8: casa · peça com 3 atalhos e gaveta · + compacto; ⋮ em todas as telas com Ajustes e Comunidade (Em breve); vidro fosco em Ajustes › Personalização, ligado de início; fundo, cartões e menus com as medidas do CP Hub, em dourado. Do editor à Biblioteca: 1 toque (eram 3). Foram para o ⋮: lupa, ordenar e Lixeira (Biblioteca), ⋯ do Painel, Reordenar e arquivados (Capítulos), arquivadas (Fichas, Ideias) e as opções da ficha. O que foi digitado em “Novo livro” não se perde mais ao sair da tela.
   As folhas que sobem de baixo (menu do + e as outras) **fecham ao puxar para baixo**. O ‹ de “Copiar para IA” volta ao capítulo, e o do passo 2 de “Novo livro” volta ao passo 1 sem perder o título.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

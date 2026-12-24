@@ -58,6 +58,7 @@ export function Ideias({ livroId }: { livroId: string | null }) {
   const todas = dados.ideias.filter((i) => i.livroId === livroId);
   const lista = filtrarIdeias(dados.ideias, livroId, { tag, arquivadas });
   const usadas = tagsEmUso(todas).filter((t) => todas.some((i) => i.tags.includes(t)));
+  const nArq = todas.filter((i) => i.arquivada).length;
   const agora = Date.now();
   const livrosAtivos = dados.livros.filter((l) => l.excluidoEm === null);
   const muda = (id: string, p: Partial<Ideia>) => mudar((d) => ({ ...d, ideias: d.ideias.map((i) => (i.id === id ? { ...i, ...p } : i)) }));
@@ -70,17 +71,17 @@ export function Ideias({ livroId }: { livroId: string | null }) {
 
   return (
     <>
-      <Topo cima={livro ? livro.titulo : 'Biblioteca'} tela={livro ? 'Ideias' : 'Ideias soltas'} />
+      <Topo cima={livro ? livro.titulo : 'Biblioteca'} tela={livro ? 'Ideias' : 'Ideias soltas'} menu={[{ ic: 'arquivo', t: arquivadas ? 'Voltar às ideias' : `Ver arquivadas${nArq ? ` (${nArq})` : ''}`, off: !arquivadas && !nArq, fn: () => { setArquivadas(!arquivadas); setTag(null); } }]} />
       <main className="scroll">
         {!livro && <div className="sub" style={{ marginTop: 0 }}>Ideias que ainda não têm livro. Depois dá para levar cada uma para um livro.</div>}
         {!arquivadas && <CapturaIdeia livroId={livroId} />}
-        {(usadas.length > 0 || todas.some((i) => i.arquivada)) && (
+        {(usadas.length > 0 || arquivadas) && (
           <>
             <div className="lbl">Filtrar</div>
             <div className="row">
               <button className={`chip${!tag && !arquivadas ? ' on' : ''}`} onClick={() => { setTag(null); setArquivadas(false); }}>Todas {todas.filter((i) => !i.arquivada).length}</button>
               {usadas.map((t) => <button key={t} className={`chip${tag === t ? ' on' : ''}${t === 'Cocriação IA' ? ' ia' : ''}`} onClick={() => { setTag(tag === t ? null : t); setArquivadas(false); }}>{t}</button>)}
-              {todas.some((i) => i.arquivada) && <button className={`chip${arquivadas ? ' on' : ''}`} onClick={() => { setArquivadas(!arquivadas); setTag(null); }}>Arquivadas</button>}
+              {arquivadas && <button className="chip on" onClick={() => setArquivadas(false)}>Arquivadas ✕</button>}
             </div>
           </>
         )}

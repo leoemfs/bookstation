@@ -10,7 +10,7 @@
 | 18/11/2026 | P6: leitor do livro | https://claude.ai/artifact/TxusD6ABSfWRdgtYYPYix6 | `docs/previas/leitor.html` | **aprovada** (18/11) |
 | 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11) |
 | 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | **aprovada** (23/12); a nota do autor fica para depois |
-| 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | v1, **aguardando escolha** |
+| 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | **aprovada** (24/12): três peças com gaveta, + compacto, dourado, vidro fosco ligado |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -98,7 +98,9 @@
 - **Meu painel:** leituras, curtidas, seguidores, **leituras por capítulo** (onde leitores param), publicações
   (atualizar, despublicar, estatísticas), privacidade (perfil, quem sigo, 18+, bloqueados).
 
-## P8: nova barra de navegação (v1)
+## P8: nova barra de navegação (aprovada em 24/12, construída na v0.10.0)
+**Escolhido:** três peças com gaveta · menu do + compacto · dourado · vidro fosco ligado de início.
+
 Inspirada na barra do CP Hub (E49: casa · peça do meio · +), com as mesmas medidas, vidro e menus. A prévia deixa trocar as opções.
 - **Barra:** três peças com gaveta (recomendada) · três peças · barra única com 4 atalhos.
   No livro e no editor: casa (Biblioteca) · Capítulos, Painel, Fichas · **+**. Fora do livro: casa · Ideias, Continuar, Buscar · **+**.

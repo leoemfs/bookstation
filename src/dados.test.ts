@@ -15,7 +15,11 @@ test('normalize: dados vazios ou estranhos viram dados válidos', () => {
     assert.deepEqual(d.livros, []);
     assert.equal(d.ajustes.barraRecolhe, true);
     assert.equal(d.ajustes.tema, 'escuro');
+    assert.equal(d.ajustes.vidro, true);
   }
+  // quem já usava o app começa com o vidro ligado; quem desligou continua desligado
+  assert.equal(normalize({ ajustes: { barraRecolhe: false, tema: 'claro' } }, T0).ajustes.vidro, true);
+  assert.equal(normalize({ ajustes: { vidro: false } }, T0).ajustes.vidro, false);
 });
 
 test('normalize: corrige campos, descarta sem id e repetidos', () => {

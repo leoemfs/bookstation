@@ -1,4 +1,4 @@
-/** Restaurar backup: escolhe o arquivo, confere e pergunta antes de trocar tudo. */
+/** Restaurar backup: escolhe o arquivo, confere e pergunta antes de trocar tudo. `useImportar` serve aos menus, que fecham no toque. */
 import { useRef, useState, type ReactNode } from 'react';
 import { importar, juntarLivro, type Importado } from './backup.ts';
 import { novoId } from './livros.ts';
@@ -6,6 +6,12 @@ import { useApp } from './store.tsx';
 import { avisar, Sheet } from './ui.tsx';
 
 export function Importar({ children, className }: { children: ReactNode; className?: string }) {
+  const { escolher, janela } = useImportar();
+  return <><button type="button" className={className} onClick={escolher}>{children}</button>{janela}</>;
+}
+
+/** `escolher` abre a escolha do arquivo; `janela` precisa estar na tela (campo do arquivo e perguntas). */
+export function useImportar(): { escolher: () => void; janela: ReactNode } {
   const { mudar } = useApp();
   const inp = useRef<HTMLInputElement>(null);
   const [lido, setLido] = useState<Importado | null>(null);
@@ -18,11 +24,8 @@ export function Importar({ children, className }: { children: ReactNode; classNa
     }
     if (inp.current) inp.current.value = '';
   }
-  return (
+  const janela = (
     <>
-      <button type="button" className={className} onClick={() => inp.current?.click()}>
-        {children}
-      </button>
       <input ref={inp} type="file" accept="application/json,.json" hidden onChange={(e) => escolheu(e.target.files?.[0])} />
       {lido?.tipo === 'livro' && (
         <Sheet onClose={() => setLido(null)}>
@@ -50,4 +53,5 @@ export function Importar({ children, className }: { children: ReactNode; classNa
       )}
     </>
   );
+  return { escolher: () => inp.current?.click(), janela };
 }

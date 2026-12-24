@@ -74,3 +74,11 @@ export function ir(r: Rota, trocar = false) {
 
 /** Seta ‹: sobe um nível. Nunca empilha, para o voltar do celular não trazer de volta a tela que se deixou. */
 export const subir = (r: Rota) => ir(r, true);
+
+/** ‹ das telas que abrem de qualquer lugar (Ajustes, Comunidade, Lixeira): volta para onde a pessoa estava. */
+export function recuar(pai: Rota) {
+  if (pos === 0) return subir(pai);
+  if (Date.now() - voltando < 400) return;
+  voltando = Date.now();
+  history.back();
+}

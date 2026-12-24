@@ -44,6 +44,15 @@ Cada tela aberta é uma entrada do histórico, e `src/trilha.ts` guarda a lista 
 volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta ‹ (`subir()`) nunca empilha. Uma folha aberta
 (`Sheet`) ocupa uma entrada a mais. Por isso, **navegar sempre por `ir()` ou `subir()`**, nunca mexendo em `location.hash`.
 
+## Barra de baixo, menus e vidro fosco (N1, v0.10.0)
+- `src/Barra.tsx`: a barra, a gaveta e tudo o que o + abre. As regras (botão aceso, “Continuar”) ficam em `src/navegacao.ts`, com testes.
+- `src/Topo.tsx`: toda tela usa `<Topo>`, que já põe o ⋮. Ações da tela entram em `menu`; a busca, em `busca` (fica por último).
+  Tela nova com função extra: pôr no ⋮, não espalhar botões. ‹ de Ajustes, Comunidade e Lixeira volta para onde a pessoa estava (`recuar()`).
+- `MenuLista` (`src/ui.tsx`) é o menu do ⋮ e do +. Fecha tocando fora, com Esc, com o voltar do celular e ao puxar para baixo.
+- `<Vidro />` é o fundo fosco. É maior que a peça e tem a sobra cortada, porque perto da borda o navegador deixa de embaçar.
+  Desligado em Ajustes, vira fundo sólido (`data-vidro='nao'`). Formulários (`Sheet`) têm sempre fundo sólido.
+- Cores em `src/styles.css`: `--accent` preenche; `--accent-text` escreve (no tema claro o dourado puro não dá para ler).
+
 ## O que reaproveitar do CP Hub (copiando, nunca importando)
 | Peça do CP Hub | Uso aqui |
 |---|---|
@@ -51,7 +60,7 @@ volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta
 | `src/ui.tsx` (Sheet, Fullscreen, Segmented, Toggle, Progress, notify, Chips) | componentes de tela |
 | `src/styles.css` (tokens preto/verde, cartões) | ponto de partida do visual (tom próprio do livro) |
 | `src/router.ts` + `src/navStack.ts` (rotas por hash, voltar do celular) | navegação com trilha |
-| `src/BarPull.tsx` + `src/moduleBar.ts` (barra de baixo e gaveta) | barra de 5 ações com + no meio |
+| `src/BarPull.tsx` + `src/moduleBar.ts` (barra de baixo e gaveta) | copiado o desenho: casa, peça do meio com gaveta e + (N1) |
 | `src/db.ts` / `normalize()` de `src/data.ts` | banco local e dados antigos |
 | `public/sw.js` + manifest | PWA offline |
 

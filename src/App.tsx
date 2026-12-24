@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { normalize, type Dados, type TipoFicha } from './data.ts';
+import { normalize, type Dados } from './data.ts';
 import { dbGet, dbSet, gravarEmergencia, lerEmergencia, pedirPersistencia } from './db.ts';
 import { limparLixeira } from './livros.ts';
-import { Importar } from './Importar.tsx';
+import { Barra } from './Barra.tsx';
 import { lerRota, type Rota } from './router.ts';
 import { Ctx, ir } from './store.tsx';
-import { avisar, Icon, Sheet, Toasts, type IconName } from './ui.tsx';
+import { avisar, Toasts } from './ui.tsx';
 import { Ajustes } from './telas/Ajustes.tsx';
 import { Biblioteca } from './telas/Biblioteca.tsx';
 import { EmBreve } from './telas/EmBreve.tsx';
@@ -14,36 +14,29 @@ import { NovoLivro } from './telas/NovoLivro.tsx';
 import { Painel } from './telas/Painel.tsx';
 const Escrever = lazy(() => import('./telas/Escrever.tsx').then((m) => ({ default: m.Escrever })));
 const RascunhoTela = lazy(() => import('./telas/RascunhoTela.tsx').then((m) => ({ default: m.RascunhoTela })));
-import { CapturaIdeia, Ideias } from './telas/Ideias.tsx';
-import { criarRascunho, Rascunhos } from './telas/Rascunhos.tsx';
+import { Ideias } from './telas/Ideias.tsx';
+import { Rascunhos } from './telas/Rascunhos.tsx';
 import { CopiarIA } from './telas/CopiarIA.tsx';
 import { Capitulos } from './telas/Capitulos.tsx';
 import { CapituloTela } from './telas/CapituloTela.tsx';
 import { CenaTela } from './telas/CenaTela.tsx';
 import { Estrutura } from './telas/Estrutura.tsx';
-import { Fichas, ICONE_FICHA, NovaFicha } from './telas/Fichas.tsx';
-import { FolhaRelacao, Relacoes } from './telas/Relacoes.tsx';
+import { Fichas } from './telas/Fichas.tsx';
+import { Relacoes } from './telas/Relacoes.tsx';
 import { FichaTela } from './telas/FichaTela.tsx';
-import { limparFichasLixeira, tipoDaArea, tipoInfo, TIPOS } from './fichas.ts';
-import { conferirRefs, mapaFichas } from './refsDoc.ts';
+import { limparFichasLixeira, tipoDaArea } from './fichas.ts';
 import { semVinculosSoltos } from './relacoes.ts';
-import { limparCapsLixeira, novoCapitulo, semOrfaos } from './capitulos.ts';
+import { limparCapsLixeira, semOrfaos } from './capitulos.ts';
 import { semOrfas } from './versoes.ts';
-import { novoId } from './livros.ts';
-import { ativo as edAtivo } from './editorAtivo.ts';
-import { alternarManuscrito } from './manuscrito.ts';
 
 const CHAVE = 'dados';
 
 export function App() {
   const [dados, setDados] = useState<Dados | null>(null);
   const [rota, setRota] = useState<Rota>(() => lerRota(location.hash));
-  const [mais, setMais] = useState(false);
-  const [captura, setCaptura] = useState(false);
-  const [trazer, setTrazer] = useState(false);
-  const [novaFicha, setNovaFicha] = useState<TipoFicha | null>(null);
-  const [novaRelacao, setNovaRelacao] = useState(false);
-  const [some, setSome] = useState(false);
+  const [buscando, setBuscando] = useState(false);
+  /** "Buscar" tocado fora da Biblioteca: a busca abre quando ela chegar. */
+  const chegaBuscando = useRef(false);
   const avisouReserva = useRef(false);
   const atual = useRef<Dados | null>(null);
 
@@ -66,7 +59,13 @@ export function App() {
     const aoSair = () => { if (atual.current) gravarEmergencia(atual.current); };
     document.addEventListener('visibilitychange', aoFechar);
     addEventListener('pagehide', aoSair);
-    const onHash = () => { setRota(lerRota(location.hash)); setMais(false); setCaptura(false); setTrazer(false); setNovaFicha(null); setNovaRelacao(false); scrollTo(0, 0); setSome(false); };
+    const onHash = () => {
+      const r = lerRota(location.hash);
+      setRota(r);
+      setBuscando(chegaBuscando.current && r.tela === 'biblioteca');
+      chegaBuscando.current = false;
+      scrollTo(0, 0);
+    };
     addEventListener('hashchange', onHash);
     return () => {
       removeEventListener('hashchange', onHash);
@@ -81,7 +80,7 @@ export function App() {
     const aplicar = () => {
       const t = tema === 'sistema' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro') : tema;
       document.documentElement.dataset.theme = t;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'claro' ? '#f6f4ef' : '#0b0b0d');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'claro' ? '#f4f5f7' : '#000000');
       try { localStorage.setItem('bookstation:tema', t); } catch { /* ignora */ }
     };
     aplicar();
@@ -90,15 +89,17 @@ export function App() {
     return () => mq.removeEventListener('change', aplicar);
   }, [tema]);
 
-  // barra de baixo some ao rolar para baixo e volta ao subir
-  const recolhe = dados?.ajustes.barraRecolhe ?? true;
+  // vidro fosco nas barras e nos menus
+  const vidro = dados?.ajustes.vidro ?? true;
   useEffect(() => {
-    if (!recolhe) { setSome(false); return; }
-    let y0 = scrollY;
-    const f = () => { const y = scrollY; if (y > y0 + 6 && y > 60) setSome(true); else if (y < y0 - 6) setSome(false); y0 = y; };
-    addEventListener('scroll', f, { passive: true });
-    return () => removeEventListener('scroll', f);
-  }, [recolhe]);
+    if (!dados) return;
+    document.documentElement.dataset.vidro = vidro ? 'sim' : 'nao';
+    try { localStorage.setItem('bookstation:vidro', vidro ? 'sim' : 'nao'); } catch { /* ignora */ }
+  }, [vidro, !dados]);
+
+  // no texto, a cor da página pode ser o contrário do tema: o vidro fica mais fechado para dar para ler
+  const pagina = rota.tela === 'editor' || rota.tela === 'rascunho' ? dados?.livros.find((l) => l.id === rota.id)?.aparencia.pagina : undefined;
+  useEffect(() => { document.documentElement.dataset.pagina = !pagina ? '' : pagina === 'preta' ? 'escura' : 'clara'; }, [pagina]);
 
   if (!dados) return null;
 
@@ -128,32 +129,15 @@ export function App() {
     pedirPersistencia();
   };
 
-  const noLivro = rota.tela === 'livro' || rota.tela === 'area' || rota.tela === 'editor' || rota.tela === 'rascunho' || rota.tela === 'ia' || rota.tela === 'capitulo' || rota.tela === 'cena' || rota.tela === 'ficha';
-  const noEditor = rota.tela === 'editor';
-  const livroId = noLivro ? rota.id : '';
-  const barra: [IconName, string, Rota | null | (() => void)][] = noEditor
-    ? [['lista', 'Capítulos', { tela: 'area', id: livroId, area: 'capitulos' }], ['pessoa', 'Fichas', { tela: 'area', id: livroId, area: 'fichas' }], ['mais', '', null], ['copia', 'Copiar p/ IA', { tela: 'ia', id: livroId, alvo: `cap.${rota.cap}` }], ['livro', 'Ler', () => avisar('A leitura chega na F8')]]
-    : noLivro
-    ? [['casa', 'Painel', { tela: 'livro', id: livroId }], ['lista', 'Capítulos', { tela: 'area', id: livroId, area: 'capitulos' }], ['mais', '', null], ['pessoa', 'Fichas', { tela: 'area', id: livroId, area: 'fichas' }], ['ideia', 'Ideias', { tela: 'area', id: livroId, area: 'ideias' }]]
-    : [['lib', 'Biblioteca', { tela: 'biblioteca' }], ['ideia', 'Ideias', { tela: 'ideias' }], ['mais', '', null], ['globo', 'Comunidade', { tela: 'comunidade' }], ['engrenagem', 'Ajustes', { tela: 'ajustes' }]];
-  // aba aberta em Fichas (personagens, locais, climas, imagens, relações); null fora de Fichas
-  const abaFichas = (rota.tela === 'area' && ['fichas', 'personagens', 'locais', 'climas', 'imagens', 'relacoes'].includes(rota.area)) || rota.tela === 'ficha' ? rota.area : null;
-  const ativo = (r: Rota | null | (() => void)) => !!r && typeof r !== 'function' && (r.tela === 'area' && r.area === 'fichas' ? !!abaFichas : JSON.stringify(r) === JSON.stringify(rota));
-  const novoCap = () => {
-    const id = novoId();
-    mudar((d) => ({ ...d, capitulos: [...d.capitulos, novoCapitulo(d.capitulos, livroId, Date.now(), id)] }));
-    setMais(false);
-    ir({ tela: 'editor', id: livroId, cap: id });
+  const buscar = () => {
+    if (rota.tela === 'biblioteca') return setBuscando(!buscando);
+    chegaBuscando.current = true;
+    ir({ tela: 'biblioteca' });
   };
-  const inserir = (fn: () => void) => () => { setMais(false); setTimeout(fn, 0); };
-  const breve = (fase: string) => () => { setMais(false); avisar(`Chega na fase ${fase}`); };
-
-  const botaoFicha = (t: TipoFicha) => <button key={t} className="act" onClick={() => { setMais(false); setNovaFicha(t); }}><span className="ic"><Icon n={ICONE_FICHA[t]} /></span>{tipoInfo(t).l}</button>;
-  const botaoRelacao = <button className="act" onClick={() => { setMais(false); setNovaRelacao(true); }}><span className="ic"><Icon n="ligar" /></span>Relação</button>;
 
   return (
     <Ctx.Provider value={{ dados, mudar }}>
-      {rota.tela === 'biblioteca' && <Biblioteca />}
+      {rota.tela === 'biblioteca' && <Biblioteca buscando={buscando} setBuscando={setBuscando} />}
       {rota.tela === 'novo' && <NovoLivro />}
       {rota.tela === 'livro' && <Painel id={rota.id} key={rota.id} />}
       {rota.tela === 'area' && rota.area === 'ideias' && <Ideias livroId={rota.id} key={rota.id} />}
@@ -174,83 +158,7 @@ export function App() {
       {rota.tela === 'ideias' && <Ideias livroId={null} key="soltas" />}
       {rota.tela === 'comunidade' && <EmBreve area="comunidade" />}
 
-      {rota.tela !== 'novo' && (
-        <nav className={`tabbar${some ? ' some' : ''}`} aria-label="Navegação">
-          {barra.map(([ic, nome, r]) =>
-            r ? (
-              <button key={nome} className={ativo(r) ? 'on' : ''} aria-current={ativo(r) ? 'page' : undefined} onClick={() => (typeof r === 'function' ? r() : ir(r))}>
-                <Icon n={ic} />{nome}
-              </button>
-            ) : (
-              <button key="mais" className="mais" aria-label="Criar" onClick={() => setMais(true)}><Icon n="mais" /></button>
-            ),
-          )}
-        </nav>
-      )}
-
-      {mais && (
-        <Sheet titulo={noEditor ? 'Inserir no capítulo' : abaFichas ? 'Criar em Fichas' : noLivro ? `Criar em ${dados.livros.find((l) => l.id === livroId)?.titulo ?? 'livro'}` : 'Criar na Biblioteca'} onClose={() => setMais(false)}>
-          <div className="acts">
-            {noEditor ? (
-              <>
-                <button className="act" onClick={inserir(() => edAtivo.editor?.chain().focus().setHorizontalRule().run())}><span className="ic" style={{ fontSize: 18 }}>⁂</span>Separador</button>
-                <button className="act" onClick={inserir(() => edAtivo.editor?.chain().focus().toggleBlockquote().run())}><span className="ic" style={{ fontSize: 18 }}>❝</span>Citação</button>
-                <button className="act" onClick={inserir(() => { if (edAtivo.editor) alternarManuscrito(edAtivo.editor); })}><span className="ic" style={{ fontFamily: 'var(--f-mao)', fontSize: 20 }}>Aa</span>Bloco manuscrito</button>
-                <button className="act" onClick={novoCap}><span className="ic"><Icon n="lista" /></span>Novo capítulo</button>
-                <button className="act" onClick={() => { setMais(false); setTrazer(true); }}><span className="ic"><Icon n="rascunho" /></span>Trazer rascunho</button>
-                <button className="act" onClick={() => { setMais(false); setCaptura(true); }}><span className="ic"><Icon n="ideia" /></span>Ideia rápida</button>
-                {TIPOS.map((t) => <button key={t.v} className="act" onClick={inserir(() => edAtivo.citar?.(t.v))}><span className="ic"><Icon n={ICONE_FICHA[t.v]} /></span>{t.l}</button>)}
-              </>
-            ) : abaFichas ? (
-              <>
-                {abaFichas === 'relacoes' && botaoRelacao}
-                {({ locais: ['local'], climas: ['clima', 'local'], imagens: ['personagem', 'local', 'clima'] } as Record<string, TipoFicha[]>)[abaFichas]?.map(botaoFicha) ?? botaoFicha('personagem')}
-                {(abaFichas === 'personagens' || abaFichas === 'fichas') && botaoRelacao}
-                {([['imagem', 'Imagem', 'F7'], ['bussola', 'Objeto ou evento', 'F5, parte 4']] as [IconName, string, string][]).map(([ic, t, f]) => (
-                  <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
-                ))}
-              </>
-            ) : noLivro ? (
-              <>
-                <button className="act" onClick={novoCap}><span className="ic"><Icon n="lista" /></span>Capítulo</button>
-                <button className="act" onClick={() => { setMais(false); setCaptura(true); }}><span className="ic"><Icon n="ideia" /></span>Ideia rápida</button>
-                <button className="act" onClick={() => { setMais(false); const id = criarRascunho(mudar, livroId); ir({ tela: 'rascunho', id: livroId, rasc: id }); }}><span className="ic"><Icon n="rascunho" /></span>Rascunho</button>
-                {(['personagem', 'local', 'clima'] as TipoFicha[]).map(botaoFicha)}
-                {([['imagem', 'Imagem', 'F7']] as [IconName, string, string][]).map(([ic, t, f]) => (
-                  <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
-                ))}
-                <div className="sep" />
-                <button className="act breve" onClick={breve('F5')}><span className="ic"><Icon n="estrela" /></span>Categorias<small>em breve</small></button>
-              </>
-            ) : (
-              <>
-                <button className="act" onClick={() => { setMais(false); ir({ tela: 'novo' }); }}><span className="ic"><Icon n="livro" /></span>Novo livro</button>
-                <button className="act" onClick={() => { setMais(false); setCaptura(true); }}><span className="ic"><Icon n="ideia" /></span>Ideia solta</button>
-                <Importar className="act"><span className="ic"><Icon n="enviar" /></span>Importar backup</Importar>
-              </>
-            )}
-          </div>
-        </Sheet>
-      )}
-      {captura && (
-        <Sheet titulo={noLivro ? 'Ideia rápida' : 'Ideia solta'} onClose={() => setCaptura(false)}>
-          <CapturaIdeia livroId={noLivro ? livroId : null} autoFocus aoSalvar={() => setCaptura(false)} />
-        </Sheet>
-      )}
-      {novaFicha && <NovaFicha livroId={livroId} tipo={novaFicha} onClose={() => setNovaFicha(null)} key={novaFicha} />}
-      {novaRelacao && <FolhaRelacao livroId={livroId} de={rota.tela === 'ficha' && dados.fichas.some((f) => f.id === rota.ficha && f.tipo === 'personagem' && f.excluidoEm === null) ? rota.ficha : undefined} onClose={() => setNovaRelacao(false)} />}
-      {trazer && (
-        <Sheet titulo="Trazer rascunho para o capítulo" onClose={() => setTrazer(false)}>
-          <div className="menu">
-            {dados.rascunhos.filter((r) => r.livroId === livroId).sort((a, b) => b.editadoEm - a.editadoEm).map((r) => (
-              <button key={r.id} onClick={() => { setTrazer(false); const doc = conferirRefs(r.conteudo, mapaFichas(dados.fichas)); setTimeout(() => { if (doc?.content?.length) edAtivo.editor?.chain().focus().insertContent(doc.content).run(); avisar('Rascunho trazido. O original continua guardado.'); }, 0); }}>
-                <span className="ic"><Icon n="rascunho" /></span>{r.titulo || 'Sem título'}<span className="meta" style={{ marginLeft: 'auto' }}>{r.palavras}</span>
-              </button>
-            ))}
-            {!dados.rascunhos.some((r) => r.livroId === livroId) && <div className="meta" style={{ padding: 10 }}>Este livro ainda não tem rascunhos.</div>}
-          </div>
-        </Sheet>
-      )}
+      <Barra rota={rota} buscando={buscando} onBuscar={buscar} />
       <Toasts />
     </Ctx.Provider>
   );

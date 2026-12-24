@@ -47,7 +47,7 @@ export function RascunhoTela({ livroId, rascId }: { livroId: string; rascId: str
 
   return (
     <>
-      <Topo cima="Rascunhos" tela={r.titulo || 'Sem título'} direita={<span className={`salvo${salvando ? ' ing' : ''}`} role="status"><i />{salvando ? 'Salvando…' : 'Salvo'}</span>} />
+      <Topo cima="Rascunhos" tela={r.titulo || 'Sem título'} direita={<span className={`salvo${salvando ? ' ing' : ''}`} role="status"><i />{salvando ? 'Salvando…' : 'Salvo'}</span>} casa />
       <main className="scroll escrever">
         <div className="rasc-info">
           <input className="inp" value={r.titulo} placeholder="Título do rascunho" aria-label="Título do rascunho" onChange={(e) => muda({ titulo: e.target.value })} />

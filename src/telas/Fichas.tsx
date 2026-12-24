@@ -76,8 +76,13 @@ export function Fichas({ livroId, area }: { livroId: string; area: string }) {
   const grupos: [string, Ficha[]][] = tipo === 'personagem' ? GRUPOS.map((g): [string, Ficha[]] => [g, lista.filter((f) => categoria(f).pl === g)]).filter(([, fs]) => fs.length) : lista.length ? [['', lista]] : [];
   return (
     <>
-      <Topo cima={livro?.titulo ?? 'Livro'} tela="Fichas" direita={todas.length > 0 ? <button className="ib" aria-label={q === null ? 'Buscar fichas' : 'Fechar busca'} onClick={() => setQ(q === null ? '' : null)}><Icon n={q === null ? 'busca' : 'fechar'} /></button> : undefined} />
-      {q !== null && <div className="busca"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Buscar em ${info.pl.toLowerCase()}`} aria-label="Buscar" /></div>}
+      <Topo
+        cima={livro?.titulo ?? 'Livro'}
+        tela="Fichas"
+        menu={[{ ic: 'arquivo', t: arquivadas.length ? `Ver arquivadas (${arquivadas.length})` : 'Ver arquivadas', off: !arquivadas.length, fn: () => setVerArquivadas(true) }]}
+        busca={{ ic: 'busca', t: 'Buscar fichas', off: !todas.length, fn: () => setQ(q ?? '') }}
+      />
+      {q !== null && <div className="busca"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Buscar em ${info.pl.toLowerCase()}`} aria-label="Buscar" /><button className="ib" aria-label="Fechar busca" onClick={() => setQ(null)}><Icon n="fechar" /></button></div>}
       <main className={`scroll${q !== null ? ' com-busca' : ''}`}>
         <AbasFichas livroId={livroId} atual={info.area} />
         {usadas.length + (temFicticio ? 1 : 0) > 1 && (
@@ -108,7 +113,6 @@ export function Fichas({ livroId, area }: { livroId: string; area: string }) {
           ))
         )}
         {todas.length > 0 && lista.length === 0 && <div className="vazio">Nenhuma ficha com essa busca.</div>}
-        {arquivadas.length > 0 && <div className="meta" style={{ margin: '12px 2px' }}>Arquivadas: {arquivadas.length} · <button className="link-btn" onClick={() => setVerArquivadas(true)}>ver</button></div>}
       </main>
       {nova && <NovaFicha livroId={livroId} tipo={tipo} onClose={() => setNova(false)} />}
       {verArquivadas && (
