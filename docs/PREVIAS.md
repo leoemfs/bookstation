@@ -11,6 +11,7 @@
 | 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11) |
 | 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | **aprovada** (23/12); a nota do autor fica para depois |
 | 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | **aprovada** (24/12): três peças com gaveta, + compacto, dourado, vidro fosco ligado |
+| 24/12/2026 | P9: tutoriais de uso (tutorial da barra, “Como usar o app”, guia de cada área) | https://claude.ai/artifact/RApYaX54iXVGunYdwKXJJ7 | `docs/previas/tutoriais.html` | v1, **aguardando escolha** |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -109,3 +110,14 @@ Inspirada na barra do CP Hub (E49: casa · peça do meio · +), com as mesmas me
 - **Menu do +:** compacto, em cima do + (recomendado), ou folha como hoje. Os dois fecham ao puxar para baixo.
 - **Vidro fosco:** interruptor em Ajustes › Personalização. Sobre a página clara do editor, a barra e os menus ficam mais fechados, para ler bem.
 - **Cor:** dourado (recomendado, para diferenciar os apps) ou o verde do CP Hub.
+
+## P9: tutoriais de uso (v1, aguardando escolha)
+Mesmo jeito do CP Hub (tutorial da barra e guia por módulo), com os textos escritos para o BookStation.
+- **Tutorial da barra:** 8 passos dentro de um livro (atalhos, puxar a barra, gaveta, +, fechar menus, ⋮, casa, fim).
+  Fazendo de verdade, com balão e anel (recomendado), ou só lendo (6 passos).
+- **Na primeira vez:** um cartão convida, na Biblioteca e no Painel (recomendado), ou o tutorial abre sozinho ao entrar num livro.
+- **Guia de cada área:** cartão pequeno na 1ª visita (recomendado) ou só no ⋮. São 7: Biblioteca, Capítulos, Escrever, Fichas,
+  Ideias e rascunhos, Copiar para IA, Guardar seus livros (2 a 5 passos cada).
+- **Como usar:** item novo no ⋮ de todas as telas. Abre o guia da tela, ou a lista com todos (Novo/Visto).
+- O balão nunca cobre o menu ou a gaveta de que está falando.
+- Guia de área que ainda não existe (leitor, imagens, objeto e evento) entra junto com a área.
