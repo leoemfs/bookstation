@@ -49,7 +49,7 @@ test('backup de um livro: leva os capítulos e entra sem apagar nada', () => {
   const caps = [novoCapitulo([], 'a', T0, 'c1', 'Abertura'), novoCapitulo([], 'b', T0, 'x1')];
   const ideias = [novaIdeia('ideia', 'a', [], T0, 'i1'), novaIdeia('outra', 'b', [], T0, 'i2')];
   const rascunhos = [novoRascunho('a', T0, 'r1', { capituloId: 'c1' })];
-  const r = importar(exportarLivro(l, { capitulos: caps, cenas: [], ideias, rascunhos, fichas: [] }, T0), T0);
+  const r = importar(exportarLivro(l, { capitulos: caps, cenas: [], ideias, rascunhos, fichas: [], relacoes: [], ligacoes: [] }, T0), T0);
   assert.equal(r.tipo, 'livro');
   if (r.tipo !== 'livro') return;
   assert.deepEqual(r.capitulos.map((c) => c.id), ['c1']);

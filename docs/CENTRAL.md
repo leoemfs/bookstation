@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 parte 1**, fichas (v0.7.0, 24/12). Próxima: **F5 parte 2** (relações e ligações entre fichas).
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 e 2**, fichas, relações e ligações (v0.7.0 e v0.8.0, 24/12). Próxima: **F5 parte 3** (`/` no editor e “aparece em”).
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -11,7 +11,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 parte 1**, 
 | F2 | Capítulos + editor (fontes, cor da página, autosave, contador) | G | **feito** (v0.2.0 e v0.3.0) |
 | F3 | Rascunhos + caixa de ideias (captura rápida, transferir, **tags**, incluindo a tag "Cocriação IA") | M | **feito** (v0.4.0) |
 | F3b | **Copiar para IA**: texto simples (capítulo, vários ou livro + guia + fichas + pedido pronto de coerência) para colar no chat da IA | P | **feito** (v0.4.0; guia e fichas entram na F5/F6) |
-| F4 | Personagens e locais (fichas, relações, participações) | G | **em construção** (F5 da fila; parte 1 feita) |
+| F4 | Personagens e locais (fichas, relações, participações) | G | **em construção** (F5 da fila; partes 1 e 2 feitas) |
 | F5 | Comandos `/` e conexões reversas | M | anotado |
 | F6 | Guia do livro + preparar contexto para IA | M | anotado |
 | F7 | Climas, imagens, cenas | M | anotado |
@@ -42,7 +42,7 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
 4. ~~**F4** Capítulos, cenas, estrutura~~ feito v0.5.0
 5. **F5** (P5, P3) · G, em 3 partes, um PR por parte:
    - ~~parte 1: fichas de personagens, locais e climas~~ feito v0.7.0
-   - parte 2: relações entre personagens e ligações entre fichas (“Ligado a”)
+   - ~~parte 2: relações entre personagens e ligações entre fichas (“Ligado a”)~~ feito v0.8.0
    - parte 3: `/` no editor (na linha da barra v2), “aparece em”, fichas na cena e no capítulo, objeto e evento
 6. **F6** Guia do livro completo + contexto para IA (P2) · P
 7. **F8** Leitor (P6) · M
@@ -81,4 +81,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - F5 parte 1: fichas de personagens, locais e climas, v0.7.0 (24/12/2026): lista com grupos, filtro e busca; seções com contador; perguntas para pensar; caminho do local; arquivar, duplicar, lixeira, backup, duplicar livro e Copiar para IA incluem as fichas.
   Decisões (24/12): F5 em 3 partes; **imagens (galeria e fotos) ficam para a F7**, até lá a ficha mostra a inicial com cor; mapa de relações na F9.
   Correção junto: a busca da Biblioteca deixava um espaço vazio grande no alto (desde a v0.6.0).
+- F5 parte 2: relações entre personagens e ligações entre fichas, v0.8.0 (24/12/2026): aba Relações, nova relação (na ficha, na aba e no +), mudar e excluir, “Ligado a” no local, “Usado em” no clima (só locais, por enquanto).
+  Decisões (24/12): relações e ligações vão **junto com as fichas** no Copiar para IA. Ficha na lixeira esconde os vínculos dela; recuperar traz de volta; excluir de vez apaga. Duplicar **uma ficha** não copia os vínculos; duplicar, exportar e importar **o livro** copia. O mesmo par pode ter mais de uma relação, desde que de tipos diferentes. As fichas da parte 1 funcionaram bem no celular do Leonardo.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

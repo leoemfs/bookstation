@@ -39,11 +39,11 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
     rascunho: escopo === 'este' ? rascunho : null,
     ideias: comIdeias ? ideiasIA : [],
     fichas: comFichas ? (ficha && escopo === 'este' && !fichas.includes(ficha) ? [ficha, ...fichas] : fichas) : escopo === 'este' && ficha ? [ficha] : [],
-    todasFichas: dados.fichas,
+    universo: dados,
     pedido,
     pedidoLivre: livre,
     incluirLivro,
-  }) : '', [livro, selecionados, rascunho, escopo, comIdeias, ideiasIA, pedido, livre, incluirLivro, dados.capitulos, dados.fichas, comFichas, ficha]);
+  }) : '', [livro, selecionados, rascunho, escopo, comIdeias, ideiasIA, pedido, livre, incluirLivro, dados.capitulos, dados.fichas, dados.relacoes, dados.ligacoes, comFichas, ficha]);
   if (!livro) return null;
   const palavras = contar(texto).palavras;
 

@@ -63,7 +63,6 @@ export const AREAS: Record<string, { nome: string; fase: string }> = {
   capitulos: { nome: 'Capítulos', fase: 'F4' },
   rascunhos: { nome: 'Rascunhos', fase: 'F3' },
   ideias: { nome: 'Ideias', fase: 'F3' },
-  relacoes: { nome: 'Relações', fase: 'F5 (parte 2)' },
   imagens: { nome: 'Imagens', fase: 'F7' },
   guia: { nome: 'Guia do livro', fase: 'F6' },
   biblia: { nome: 'Bíblia do universo', fase: 'F6' },

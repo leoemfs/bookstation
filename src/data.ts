@@ -162,6 +162,36 @@ export interface Ficha {
   editadoEm: number;
 }
 
+export type TipoRelacao = 'familia' | 'amizade' | 'amor' | 'rivalidade' | 'inimizade' | 'trabalho' | 'alianca' | 'outra';
+export const TIPOS_RELACAO: { v: TipoRelacao; l: string; tom: 'verde' | 'azul' | 'rosa' | 'vermelho' | 'cinza' | 'violeta' }[] = [
+  { v: 'familia', l: 'Família', tom: 'verde' },
+  { v: 'amizade', l: 'Amizade', tom: 'azul' },
+  { v: 'amor', l: 'Amor', tom: 'rosa' },
+  { v: 'rivalidade', l: 'Rivalidade', tom: 'vermelho' },
+  { v: 'inimizade', l: 'Inimizade', tom: 'vermelho' },
+  { v: 'trabalho', l: 'Trabalho', tom: 'cinza' },
+  { v: 'alianca', l: 'Aliança', tom: 'violeta' },
+  { v: 'outra', l: 'Outra', tom: 'cinza' },
+];
+/** Relação entre dois personagens do mesmo livro. É uma só e aparece nas duas fichas. */
+export interface Relacao {
+  id: string;
+  livroId: string;
+  deId: string;
+  paraId: string;
+  tipo: TipoRelacao;
+  descricao: string;
+  criadoEm: number;
+  editadoEm: number;
+}
+/** "Ligado a": duas fichas quaisquer do mesmo livro, sem lado certo. */
+export interface Ligacao {
+  id: string;
+  livroId: string;
+  aId: string;
+  bId: string;
+}
+
 export const TAGS_PADRAO = ['Cocriação IA', 'Diálogo', 'Cena', 'Reviravolta', 'Personagem', 'Lugar', 'Frase'];
 
 export interface Ajustes {
@@ -180,6 +210,8 @@ export interface Dados {
   ideias: Ideia[];
   rascunhos: Rascunho[];
   fichas: Ficha[];
+  relacoes: Relacao[];
+  ligacoes: Ligacao[];
   ajustes: Ajustes;
 }
 
@@ -310,6 +342,31 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
   });
   // "fica dentro de" só vale para um local do mesmo livro
   const fichas = lidas.map((f) => (f.dentroDe && !(f.tipo === 'local' && lidas.some((p) => p.id === f.dentroDe && p.id !== f.id && p.tipo === 'local' && p.livroId === f.livroId)) ? { ...f, dentroDe: null } : f));
+  // relações e ligações só valem entre fichas diferentes do mesmo livro (as da lixeira contam: podem voltar)
+  const porId = new Map(fichas.map((f) => [f.id, f]));
+  const par = (x: unknown, y: unknown): [Ficha, Ficha] | null => {
+    const p = porId.get(str(x)), q = porId.get(str(y));
+    return p && q && p !== q && p.livroId === q.livroId ? [p, q] : null;
+  };
+  const vistosRel = new Set<string>();
+  const relacoes: Relacao[] = (Array.isArray(r.relacoes) ? r.relacoes : []).flatMap((x) => {
+    const i = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
+    const p = i && par(i.deId, i.paraId);
+    if (!i || !p || !str(i.id) || vistosRel.has(str(i.id)) || p.some((f) => f.tipo !== 'personagem')) return [];
+    vistosRel.add(str(i.id));
+    const criadoEm = num(i.criadoEm, agora);
+    return [{ id: str(i.id), livroId: p[0].livroId, deId: p[0].id, paraId: p[1].id, tipo: oneOf(i.tipo, TIPOS_RELACAO.map((t) => t.v), 'outra'), descricao: str(i.descricao), criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+  });
+  const vistosLig = new Set<string>();
+  const ligacoes: Ligacao[] = (Array.isArray(r.ligacoes) ? r.ligacoes : []).flatMap((x) => {
+    const i = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
+    const p = i && par(i.aId, i.bId);
+    if (!i || !p || !str(i.id)) return [];
+    const chave = JSON.stringify([p[0].id, p[1].id].sort());
+    if (vistosLig.has(chave)) return [];
+    vistosLig.add(chave);
+    return [{ id: str(i.id), livroId: p[0].livroId, aId: p[0].id, bId: p[1].id }];
+  });
   return {
     versao: 1,
     salvoEm: num(r.salvoEm, 0),
@@ -320,6 +377,8 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     ideias,
     rascunhos,
     fichas,
+    relacoes,
+    ligacoes,
     ajustes: {
       barraRecolhe: typeof a.barraRecolhe === 'boolean' ? a.barraRecolhe : AJUSTES_PADRAO.barraRecolhe,
       tema: oneOf(a.tema, ['escuro', 'claro', 'sistema'] as const, AJUSTES_PADRAO.tema),
