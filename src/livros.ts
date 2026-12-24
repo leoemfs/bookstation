@@ -27,6 +27,7 @@ export function novoLivro(
     roteiro: e.roteiro ?? 'livre',
     aparencia: { ...APARENCIA_PADRAO },
     estrutura: {},
+    guia: {},
     arquivado: false,
     excluidoEm: null,
     criadoEm: agora,

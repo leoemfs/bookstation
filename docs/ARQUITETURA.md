@@ -14,7 +14,7 @@ exportado/importado sozinho.
 ## Modelo de dados (rascunho)
 | Tabela | Campos principais |
 |---|---|
-| livros | id, titulo, genero, descricao, capaId, situacao, guia{…}, criadoEm, editadoEm, excluidoEm |
+| livros | id, titulo, generos[], descricao, capa, situacao, roteiro, estrutura{marco → capítulos}, guia{campo → texto} (campos em `src/guia.ts`; título e gênero não se repetem lá), criadoEm, editadoEm, excluidoEm |
 | capitulos | id, livroId, ordem, titulo, conteudo(JSON), resumo, objetivo, situacao, fichas[] (ids ligados à mão; as citadas no texto não precisam estar aqui) |
 | cenas | id, livroId, capituloId, ordem, titulo, texto, local, momento, clima, objetivo, conflito, resultado, fichas[] (quem participa) |
 | rascunhos | id, livroId, titulo, conteudo, tags, situacao, capituloId? |

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ROTEIROS, type Roteiro } from '../data.ts';
+import { ROTEIROS, type Livro, type Roteiro } from '../data.ts';
 import { doLivro } from '../capitulos.ts';
 import { atualizar } from '../livros.ts';
 import { useApp } from '../store.tsx';
@@ -34,19 +34,23 @@ export function Estrutura({ livroId }: { livroId: string }) {
         ))}
         <div className="card soon" style={{ marginTop: 12 }}><span className="pill t-azul">Depois</span><b style={{ fontSize: 14 }}>Quadro narrativo</b><div className="meta">Arrastar ideias, cenas e acontecimentos entre etapas (fase F9).</div></div>
       </main>
-      {ligar && (
-        <Sheet titulo={`Capítulos de “${ligar}”`} onClose={() => setLigar(null)}>
-          {caps.length === 0 ? <div className="meta">Crie capítulos primeiro.</div> : (
-            <div className="wrapchips">
-              {caps.map((c, i) => {
-                const on = (livro.estrutura[ligar] ?? []).includes(c.id);
-                return <button key={c.id} className={`chip${on ? ' on' : ''}`} onClick={() => { const atual = livro.estrutura[ligar] ?? []; set({ estrutura: { ...livro.estrutura, [ligar]: on ? atual.filter((x) => x !== c.id) : [...atual, c.id] } }); }}>{i + 1}. {c.titulo || 'Sem título'}</button>;
-              })}
-            </div>
-          )}
-          <button className="btn full" style={{ marginTop: 14 }} onClick={() => setLigar(null)}>Pronto</button>
-        </Sheet>
-      )}
+      {ligar && <LigarCapitulos livro={livro} marco={ligar} onClose={() => setLigar(null)} />}
     </>
+  );
+}
+
+/** Folha para ligar capítulos a um marco (Estrutura e Guia do livro). */
+export function LigarCapitulos({ livro, marco, onClose }: { livro: Livro; marco: string; onClose: () => void }) {
+  const { dados, mudar } = useApp();
+  const caps = doLivro(dados.capitulos, livro.id);
+  const atual = livro.estrutura[marco] ?? [];
+  const alternar = (id: string) => mudar((d) => ({ ...d, livros: atualizar(d.livros, livro.id, { estrutura: { ...livro.estrutura, [marco]: atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id] } }, Date.now()) }));
+  return (
+    <Sheet titulo={`Capítulos de “${marco}”`} onClose={onClose}>
+      {caps.length === 0 ? <div className="meta">Crie capítulos primeiro.</div> : (
+        <div className="wrapchips">{caps.map((c, i) => <button key={c.id} aria-pressed={atual.includes(c.id)} className={`chip${atual.includes(c.id) ? ' on' : ''}`} onClick={() => alternar(c.id)}>{i + 1}. {c.titulo || 'Sem título'}</button>)}</div>
+      )}
+      <button className="btn full" style={{ marginTop: 14 }} onClick={onClose}>Pronto</button>
+    </Sheet>
   );
 }

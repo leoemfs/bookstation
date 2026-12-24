@@ -1,6 +1,7 @@
 /** Copiar para IA: monta um texto simples (como copiar de um chat) para colar no ChatGPT, Claude etc. */
 import { ROTEIROS, type Capitulo, type Ficha, type Ideia, type Livro, type Rascunho } from './data.ts';
 import { textoFicha } from './fichas.ts';
+import { textoGuia } from './guia.ts';
 import { textoVinculos, type Universo } from './relacoes.ts';
 import { textoDoc } from './ideias.ts';
 import { mapaFichas } from './refsDoc.ts';
@@ -25,6 +26,9 @@ export interface OpcoesIA {
   pedido: Pedido;
   pedidoLivre?: string;
   incluirLivro: boolean;
+  incluirGuia?: boolean;
+  /** Os capítulos do livro, para numerar os que estão ligados à estrutura do guia. */
+  todosCapitulos?: Capitulo[];
 }
 
 export function montarTextoIA(o: OpcoesIA): string {
@@ -38,9 +42,11 @@ export function montarTextoIA(o: OpcoesIA): string {
     if (l.generos.length) linhas.push(`Gênero: ${l.generos.join(', ')}`);
     if (l.descricao.trim()) linhas.push(`Sobre: ${l.descricao.trim()}`);
     const r = ROTEIROS.find((x) => x.v === l.roteiro);
-    if (r && r.marcos.length) linhas.push(`Estrutura: ${r.l} (${r.marcos.join(', ')})`);
+    // com o guia junto, a estrutura vai nele (com os capítulos ligados)
+    if (r && r.marcos.length && !o.incluirGuia) linhas.push(`Estrutura: ${r.l} (${r.marcos.join(', ')})`);
     partes.push(linhas.join('\n'));
   }
+  if (o.incluirGuia) partes.push(textoGuia(o.livro, o.todosCapitulos ?? [], o.incluirLivro));
   for (const f of o.fichas ?? []) partes.push([textoFicha(f, o.universo?.fichas ?? o.fichas ?? []), o.universo ? textoVinculos(o.universo, f) : ''].filter(Boolean).join('\n'));
   if (o.ideias?.length) partes.push(['## Ideias para considerar', ...o.ideias.map((i) => `- ${i.texto.trim()}`)].join('\n'));
   for (const { cap, numero } of o.capitulos) {

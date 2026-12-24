@@ -3,6 +3,7 @@ import { CAPAS, GENEROS, ROTEIROS, SITUACOES, type Livro } from '../data.ts';
 import { copiarConteudo, exportarLivro, nomeArquivo } from '../backup.ts';
 import { atualizar, duplicar, novoId, paraLixeira, quando } from '../livros.ts';
 import { fichasDoLivro, tipoDaArea } from '../fichas.ts';
+import { andamentoGuia } from '../guia.ts';
 import { doLivro, novoCapitulo, numero, trecho, ultimoEditado } from '../capitulos.ts';
 import { textoDoc } from '../ideias.ts';
 import { mapaFichas, refsDoDoc } from '../refsDoc.ts';
@@ -49,6 +50,7 @@ export function Painel({ id }: { id: string }) {
   const rascs = dados.rascunhos.filter((r) => r.livroId === l.id);
   const semCap = rascs.filter((r) => !r.capituloId).length;
   const ideias = dados.ideias.filter((i) => i.livroId === l.id && !i.arquivada);
+  const guia = andamentoGuia(l);
   const set = (patch: Partial<Livro>) => mudar((d) => ({ ...d, livros: atualizar(d.livros, l.id, patch, Date.now()) }));
   const nFichas = (area: string) => { const n = fichasDoLivro(dados.fichas, l.id, tipoDaArea(area)!).length; return `${n} ${n === 1 ? 'ficha' : 'fichas'}`; };
   const fechar = () => setFolha(null);
@@ -104,12 +106,13 @@ export function Painel({ id }: { id: string }) {
           )}
         </div>
 
-        {(semCap > 0 || ideias.length > 0) && (
+        {(semCap > 0 || ideias.length > 0 || guia.n < guia.de) && (
           <>
             <div className="lbl">Para organizar quando quiser</div>
             <div className="card stack" style={{ gap: 12 }}>
               {semCap > 0 && <button className="dica" onClick={() => ir({ tela: 'area', id: l.id, area: 'rascunhos' })}><span className="ic"><Icon n="rascunho" /></span><span>{semCap} {semCap === 1 ? 'rascunho sem capítulo' : 'rascunhos sem capítulo'}</span><em>Ver</em></button>}
               {ideias.length > 0 && <button className="dica" onClick={() => ir({ tela: 'area', id: l.id, area: 'ideias' })}><span className="ic"><Icon n="ideia" /></span><span>{ideias.length} {ideias.length === 1 ? 'ideia' : 'ideias'} na caixa de entrada</span><em>Ver</em></button>}
+              {guia.n < guia.de && <button className="dica" onClick={() => ir({ tela: 'area', id: l.id, area: 'guia' })}><span className="ic"><Icon n="bussola" /></span><span>Guia do livro: {guia.n} de {guia.de} campos</span><em>Abrir</em></button>}
             </div>
           </>
         )}
