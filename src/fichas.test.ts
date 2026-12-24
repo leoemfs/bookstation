@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize, type Dados, type Ficha } from './data.ts';
+import { normalize, TIPOS_FICHA, type Dados, type Ficha } from './data.ts';
 import { copiarConteudo, exportar, exportarLivro, importar, juntarLivro } from './backup.ts';
-import { atualizarFicha, buscarFichas, caminho, categoria, duplicarFicha, fichaParaLixeira, fichaRestaurar, fichasArquivadas, fichasDoLivro, fichasNaLixeira, limparFichasLixeira, novaFicha, podeConter, preenchidos, SECOES, textoFicha } from './fichas.ts';
+import { atualizarFicha, buscarFichas, caminho, categoria, duplicarFicha, fichaParaLixeira, fichaRestaurar, fichasArquivadas, fichasDoLivro, fichasNaLixeira, limparFichasLixeira, moverEvento, novaFicha, podeConter, preenchidos, SECOES, textoFicha, TIPOS } from './fichas.ts';
 import { montarTextoIA } from './ia.ts';
 import { novoLivro } from './livros.ts';
 
@@ -108,4 +108,43 @@ test('texto para a IA: só o que foi preenchido', () => {
   const { fichas } = exemplo();
   assert.equal(textoFicha(fichas[0], fichas), '## Local: farol\nCategoria: Local\nFica em: vila › ilheu\nSons: ondas');
   assert.match(montarTextoIA({ livro, capitulos: [], fichas: [fichas[3]], pedido: 'livre', incluirLivro: false }), /^## Personagem: ira\nFunção: Protagonista\n$/);
+});
+
+test('objeto e evento: dados antigos ganham fase e ordem; valor estranho volta ao padrão', () => {
+  assert.deepEqual(TIPOS.map((t) => t.v), TIPOS_FICHA, 'mesma ordem nos dois lugares');
+  const d = normalize({ livros: [livro], fichas: [{ id: 'a', livroId: 'L', tipo: 'local' }, { id: 'o', livroId: 'L', tipo: 'objeto', categoria: 'xpto' }, { id: 'e', livroId: 'L', tipo: 'evento', fase: 'ontem', ordem: 'x' }, { id: 'n', livroId: 'L', tipo: 'evento', fase: 'antes', ordem: 3, campos: { quando: '1958' } }] }, T0);
+  assert.deepEqual(d.fichas.map((x) => [x.id, x.fase, x.ordem, categoria(x).v]), [['a', 'durante', 0, 'local'], ['o', 'durante', 0, 'objeto'], ['e', 'durante', 0, 'acontecimento'], ['n', 'antes', 3, 'acontecimento']]);
+});
+
+test('eventos: por fase e na ordem em que foram criados; ▲▼ só dentro da fase', () => {
+  let fs: Ficha[] = [f('Zé', 'personagem'), f('Caderno', 'objeto')];
+  const cria = (id: string, fase: Ficha['fase']) => { fs = [...fs, novaFicha(fs, 'L', 'evento', T0, id, { nome: id, fase })]; };
+  cria('leilão', 'durante'); cria('naufrágio', 'antes'); cria('fim', 'depois'); cria('aceso', 'antes'); cria('chegada', 'antes');
+  const ordem = (x: Ficha[]) => ids(fichasDoLivro(x, 'L', 'evento'));
+  assert.deepEqual(ordem(fs), ['naufrágio', 'aceso', 'chegada', 'leilão', 'fim']);
+  assert.deepEqual(ids(fichasDoLivro(fs, 'L')).slice(0, 2), ['Caderno', 'Zé'], 'na lista com tudo, os eventos ficam no fim');
+  const sobe = moverEvento(fs, 'aceso', -1);
+  assert.deepEqual(ordem(sobe), ['aceso', 'naufrágio', 'chegada', 'leilão', 'fim']);
+  assert.deepEqual(ordem(moverEvento(sobe, 'aceso', 1)), ordem(fs));
+  assert.equal(moverEvento(fs, 'naufrágio', -1), fs);
+  assert.equal(moverEvento(fs, 'chegada', 1), fs, 'não passa para outra fase');
+  assert.equal(moverEvento(fs, 'Caderno', 1), fs);
+  // mudar a fase muda de grupo; a cópia fica logo depois da original
+  assert.deepEqual(ordem(atualizarFicha(sobe, 'fim', { fase: 'antes' }, T0)), ['aceso', 'naufrágio', 'chegada', 'fim', 'leilão']);
+  assert.deepEqual(ordem(duplicarFicha(sobe, 'aceso', T0 + 1, 'cópia')), ['aceso', 'cópia', 'naufrágio', 'chegada', 'leilão', 'fim']);
+});
+
+test('objeto e evento em texto para a IA e na busca', () => {
+  const nau = f('Naufrágio', 'evento', { categoria: 'desastre', fase: 'antes', campos: { quando: '1958', causa: 'o farol apagado', verdade: ' ' } });
+  assert.equal(textoFicha(nau, [nau]), '## Evento: Naufrágio\nCategoria: Desastre\nFase: Antes da história\nQuando: 1958\nO que leva a isso: o farol apagado');
+  const cad = f('Caderno', 'objeto', { categoria: 'documento', resumo: 'os nomes', campos: { comQuem: 'Lia' } });
+  assert.equal(textoFicha(cad, [cad]), '## Objeto: Caderno\nCategoria: Documento\nDescrição: os nomes\nCom quem está: Lia');
+  assert.deepEqual(ids(buscarFichas([nau, cad], '1958')), ['Naufrágio']);
+});
+
+test('livro duplicado mantém a fase e a ordem dos eventos', () => {
+  const d = normalize({ livros: [livro], fichas: [f('b', 'evento', { ordem: 2, fase: 'antes' }), f('a', 'evento', { ordem: 1, fase: 'antes' }), f('c', 'evento', { ordem: 1 })] }, T0);
+  let n = 0;
+  const novas = copiarConteudo(d, 'L', 'D', () => `n${++n}`, T0 + 5).fichas;
+  assert.deepEqual(fichasDoLivro(novas, 'D', 'evento').map((x) => x.nome), ['a', 'b', 'c']);
 });

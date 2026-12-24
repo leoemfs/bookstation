@@ -1,28 +1,15 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { Ficha } from '../data.ts';
-import { atualizarFicha, caminho, categoria, CATEGORIAS, CORES_FICHA, duplicarFicha, fichaParaLixeira, PERGUNTAS_PERSONAGEM, podeConter, preenchidos, SECOES, tipoInfo, type Secao } from '../fichas.ts';
+import { atualizarFicha, caminho, categoria, CATEGORIAS, CORES_FICHA, duplicarFicha, fichaParaLixeira, PERGUNTAS, podeConter, preenchidos, SECOES, tipoInfo, type Secao } from '../fichas.ts';
 import { novoId } from '../livros.ts';
 import { apareceEm } from '../referencias.ts';
 import { ir, useApp } from '../store.tsx';
+import { Texto } from '../Texto.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
-import { Inicial } from './Fichas.tsx';
+import { EscolherFase, Inicial } from './Fichas.tsx';
 import { ApareceEm, emLugares } from './Aparece.tsx';
-import { LigadoA, RelacoesDaFicha, UsadoEm } from './Relacoes.tsx';
-
-/** Caixa de texto que cresce com o que se escreve. */
-function Texto({ id, valor, mudar, placeholder, rotulo, className = '' }: { id?: string; valor: string; mudar: (v: string) => void; placeholder: string; rotulo?: string; className?: string }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ajustar = () => { el.style.height = '0'; el.style.height = `${el.scrollHeight}px`; };
-    ajustar();
-    addEventListener('resize', ajustar);
-    return () => removeEventListener('resize', ajustar);
-  }, [valor]);
-  return <textarea ref={ref} id={id} rows={1} className={`txt-livre ${className}`} value={valor} placeholder={placeholder} aria-label={rotulo} onChange={(e) => mudar(e.target.value)} />;
-}
+import { LigadoA, RelacoesDaFicha } from './Relacoes.tsx';
 
 function Linha({ nome, valor, mudar, placeholder = '—' }: { nome: string; valor: string; mudar: (v: string) => void; placeholder?: string }) {
   const id = useId();
@@ -40,13 +27,13 @@ function SecaoAbre({ titulo, n, de, inicio, children }: { titulo: string; n: num
   );
 }
 
-/** Ficha de personagem, local ou clima (prévia P5). Tudo opcional e salvo ao digitar. */
+/** Ficha de personagem, local ou clima (prévia P5), objeto ou evento (prévia da parte 4). Tudo opcional e salvo ao digitar. */
 export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: string }) {
   const { dados, mudar } = useApp();
   const [folha, setFolha] = useState<null | 'excluir' | 'dentro'>(null);
   const [perg, setPerg] = useState(0);
   const f = dados.fichas.find((x) => x.id === fichaId && x.livroId === livroId && x.excluidoEm === null);
-  // no local há muitas categorias: a que estava escolhida ao abrir vem primeiro, para não ficar escondida
+  // onde há muitas categorias, a que estava escolhida ao abrir vem primeiro, para não ficar escondida
   const [catInicial] = useState(() => (f ? categoria(f).v : ''));
   if (!f) return (<><Topo cima="Fichas" tela="Ficha" /><main className="scroll"><div className="vazio"><b>Ficha não encontrada</b>Ela pode ter ido para a lixeira.</div></main></>);
   const info = tipoInfo(f.tipo);
@@ -57,12 +44,34 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
   const cor = CORES_FICHA[f.cor % CORES_FICHA.length];
   const cat = categoria(f);
   const dentro = caminho(dados.fichas, f);
-  const lugares = f.tipo === 'personagem' ? apareceEm(dados, f).length : 0;
+  const lugares = f.tipo === 'local' || f.tipo === 'clima' ? 0 : apareceEm(dados, f).length;
+  const perguntas = PERGUNTAS[f.tipo] ?? [];
   const nome = <Texto className="nome" valor={f.nome} mudar={(v) => set({ nome: v.replace(/\n/g, ' ') })} placeholder="Nome" rotulo="Nome" />;
   const chipsDe = (cs: typeof CATEGORIAS.local) => cs.map((c) => <button key={c.v} aria-pressed={cat.v === c.v} className={`chip${cat.v === c.v ? ' on' : ''}`} onClick={() => set({ categoria: c.v })}>{c.l}</button>);
+  const chipsCategoria = <div className="row" style={{ marginBottom: 10 }}>{chipsDe([...CATEGORIAS[f.tipo].filter((c) => c.v === catInicial), ...CATEGORIAS[f.tipo].filter((c) => c.v !== catInicial)])}</div>;
   const descricao = (ph: string) => (
     <div className={`gf${f.resumo.trim() ? ' cheio' : ''}`}><div className="k">Descrição</div><Texto valor={f.resumo} mudar={(v) => set({ resumo: v })} placeholder={ph} rotulo="Descrição" /></div>
   );
+  const cabeca = (...meta: (string | undefined)[]) => (
+    <div className="fh"><Inicial ficha={f} /><div>{nome}<div className="meta">{meta.map((m) => m?.trim()).filter(Boolean).join(' · ')}</div>{lugares > 0 && <div className="refs">{emLugares(lugares)}</div>}</div></div>
+  );
+  const pensar = (
+    <div className="qcard">
+      <b>Perguntas para pensar (opcional)</b>
+      <ul>{perguntas.slice(perg, perg + 3).map((p) => <li key={p}>{p}</li>)}</ul>
+      <button className="link-btn" onClick={() => setPerg((perg + 3) % perguntas.length)}>mais perguntas</button>
+    </div>
+  );
+  /** Cartões com ícone: perguntas sensoriais do local; causa e consequência do evento. */
+  const cartoes = (s: Secao) => (
+    <>
+      <div className="lbl">{s.t}</div>
+      <div className="stack" style={{ gap: 8, marginBottom: 12 }}>
+        {s.campos.map(([k, n, ic]) => <div key={k} className="sn"><b aria-hidden="true">{ic}</b><div><small>{n}</small><Texto valor={f.campos[k] ?? ''} mudar={(v) => setCampo(k, v)} placeholder="Toque para descrever" rotulo={n} /></div></div>)}
+      </div>
+    </>
+  );
+  const abre = (s: Secao, inicio = false) => <SecaoAbre key={s.k} titulo={s.t} n={preenchidos(f, s)} de={s.campos.length} inicio={inicio}>{linhas(s)}</SecaoAbre>;
   const fechar = () => setFolha(null);
 
   return (
@@ -82,20 +91,17 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
 
         {f.tipo === 'personagem' && (
           <>
-            <div className="fh"><Inicial ficha={f} /><div>{nome}<div className="meta">{cat.l}{f.campos.ocupacao?.trim() && ` · ${f.campos.ocupacao.trim()}`}</div>{lugares > 0 && <div className="refs">{emLugares(lugares)}</div>}</div></div>
-            <div className="qcard">
-              <b>Perguntas para pensar (opcional)</b>
-              <ul>{PERGUNTAS_PERSONAGEM.slice(perg, perg + 3).map((p) => <li key={p}>{p}</li>)}</ul>
-              <button className="link-btn" onClick={() => setPerg((perg + 3) % PERGUNTAS_PERSONAGEM.length)}>mais perguntas</button>
-            </div>
+            {cabeca(cat.l, f.campos.ocupacao)}
+            {pensar}
             {secoes.map((s) => s.k === 'bas' ? (
               <SecaoAbre key={s.k} titulo={s.t} n={preenchidos(f, s) + 1 + (f.resumo.trim() ? 1 : 0)} de={s.campos.length + 2} inicio>
                 <Linha nome="Em uma frase" valor={f.resumo} mudar={(v) => set({ resumo: v })} placeholder="Aparece na lista" />
                 {linhas(s)}
                 <div className="fld"><label htmlFor="funcao">Função</label><select id="funcao" value={cat.v} onChange={(e) => set({ categoria: e.target.value })}>{CATEGORIAS.personagem.map((c) => <option key={c.v} value={c.v}>{c.l}</option>)}</select></div>
               </SecaoAbre>
-            ) : <SecaoAbre key={s.k} titulo={s.t} n={preenchidos(f, s)} de={s.campos.length} inicio={s.k === 'per'}>{linhas(s)}</SecaoAbre>)}
+            ) : abre(s, s.k === 'per'))}
             <RelacoesDaFicha ficha={f} />
+            <LigadoA ficha={f} />
             <ApareceEm ficha={f} />
           </>
         )}
@@ -111,11 +117,8 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
               {chipsDe(CATEGORIAS.local.filter((c) => c.v !== catInicial))}
             </div>
             {descricao('Como é este lugar, em poucas frases.')}
-            <div className="lbl">{secoes[0].t}</div>
-            <div className="stack" style={{ gap: 8, marginBottom: 12 }}>
-              {secoes[0].campos.map(([k, n, ic]) => <div key={k} className="sn"><b aria-hidden="true">{ic}</b><div><small>{n}</small><Texto valor={f.campos[k] ?? ''} mudar={(v) => setCampo(k, v)} placeholder="Toque para descrever" rotulo={n} /></div></div>)}
-            </div>
-            <SecaoAbre titulo={secoes[1].t} n={preenchidos(f, secoes[1])} de={secoes[1].campos.length} inicio={false}>{linhas(secoes[1])}</SecaoAbre>
+            {cartoes(secoes[0])}
+            {abre(secoes[1])}
             <LigadoA ficha={f} />
             <ApareceEm ficha={f} />
           </>
@@ -128,7 +131,38 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
             <div className="row" style={{ marginBottom: 10 }}>{chipsDe(CATEGORIAS.clima)}</div>
             {descricao('Em uma frase, para reconhecer na lista.')}
             {secoes.map((s) => <div key={s.k} className="half"><h2>{s.k === 'cli' ? '☁' : '✦'} {s.t}</h2>{linhas(s)}</div>)}
-            <UsadoEm ficha={f} />
+            <LigadoA ficha={f} />
+            <ApareceEm ficha={f} />
+          </>
+        )}
+
+        {f.tipo === 'objeto' && (
+          <>
+            {cabeca(cat.l)}
+            {chipsCategoria}
+            {descricao('O que é, em poucas palavras.')}
+            {pensar}
+            {secoes.map((s) => abre(s, s.k !== 'his'))}
+            <LigadoA ficha={f} />
+            <ApareceEm ficha={f} />
+          </>
+        )}
+
+        {f.tipo === 'evento' && (
+          <>
+            {cabeca(cat.l, f.campos.quando)}
+            {chipsCategoria}
+            <div className={`gf${f.campos.quando?.trim() ? ' cheio' : ''}`}>
+              <div className="k">Quando</div>
+              <EscolherFase fase={f.fase} mudar={(fase) => set({ fase })} />
+              <Texto valor={f.campos.quando ?? ''} mudar={(v) => setCampo('quando', v)} placeholder="1958, Dia 3 de manhã, no inverno…" rotulo="Data ou momento" />
+            </div>
+            {descricao('O que é, em poucas palavras.')}
+            {cartoes(secoes[1])}
+            {pensar}
+            {abre(secoes[2])}
+            <LigadoA ficha={f} titulo="Quem e onde" />
+            <ApareceEm ficha={f} />
           </>
         )}
 

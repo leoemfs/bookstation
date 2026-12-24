@@ -1,10 +1,11 @@
 /** Regras da barra de baixo (prévia P8): o que fica aceso, para onde vai "Continuar". */
 import type { Dados } from './data.ts';
 import { ultimoEditado } from './capitulos.ts';
+import { TIPOS } from './fichas.ts';
 import type { Rota } from './router.ts';
 
 /** Áreas que ficam dentro de "Fichas". */
-export const ABAS_FICHAS = ['fichas', 'personagens', 'locais', 'climas', 'imagens', 'relacoes'];
+export const ABAS_FICHAS = ['fichas', ...TIPOS.map((t) => t.area), 'imagens', 'relacoes'];
 
 export type Aceso = 'casa' | 'capitulos' | 'painel' | 'fichas' | 'ideias' | null;
 

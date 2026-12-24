@@ -2,14 +2,14 @@
  * Referências "/" dentro do documento. A referência é um nó `ref` com o id da ficha (não é texto): renomear a ficha
  * muda o nome em todo lugar. O nome guardado junto é só reserva, para o texto nunca perder a palavra se a ficha sumir.
  */
-import type { Doc, Ficha, TipoFicha } from './data.ts';
+import { TIPOS_FICHA, type Doc, type Ficha, type TipoFicha } from './data.ts';
 
 export interface Ref { id: string; tipo: TipoFicha; nome: string }
 export type MapaFichas = ReadonlyMap<string, Ficha>;
 export const mapaFichas = (fichas: Ficha[]): MapaFichas => new Map(fichas.map((f) => [f.id, f]));
 
 const texto = (v: unknown) => (typeof v === 'string' ? v : '');
-const lerRef = (n: Doc): Ref => ({ id: texto(n.attrs?.id), tipo: (['local', 'clima'] as const).find((t) => t === n.attrs?.tipo) ?? 'personagem', nome: texto(n.attrs?.nome) });
+const lerRef = (n: Doc): Ref => ({ id: texto(n.attrs?.id), tipo: TIPOS_FICHA.find((t) => t === n.attrs?.tipo) ?? 'personagem', nome: texto(n.attrs?.nome) });
 export const refDe = (f: Ficha, reserva = ''): Ref => ({ id: f.id, tipo: f.tipo, nome: f.nome.trim() || reserva.trim() || 'Sem nome' });
 
 /** Nome que aparece no texto: o atual da ficha ou, sem ela, o guardado na referência. */

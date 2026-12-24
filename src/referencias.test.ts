@@ -160,6 +160,19 @@ test('menu do "/": tipo, busca e nome para criar', () => {
   assert.deepEqual(op('iracema d'), ['personagem', ['2'], 'iracema d']);
 });
 
+test('objeto e evento citados: "/" escolhe, a referência guarda o tipo, "Aparece em" conta', () => {
+  const fs = [f('1', 'personagem', { nome: 'Lia' }), f('2', 'objeto', { nome: 'Caderno de Iracema' }), f('3', 'evento', { nome: 'Naufrágio de 1958' })];
+  const op = (q: string) => { const o = opcoesBarra(fs, 'L', q); return [o.tipo, ids(o.itens), o.criar]; };
+  assert.deepEqual(op('obj'), ['objeto', ['2'], '']);
+  assert.deepEqual(op('eve'), ['evento', ['3'], '']);
+  assert.deepEqual(op('naufragio'), ['evento', ['3'], 'naufragio']);
+  assert.deepEqual(op('evento Festa do sal'), ['evento', [], 'Festa do sal']);
+  const d = normalize({ livros: [livro], fichas: fs, capitulos: [cap('um', 1, doc([ref('2', 'objeto', 'velho'), t(' e '), ref('3', 'evento'), t(' e '), ref('3', 'xpto')]))] }, T0);
+  assert.deepEqual(d.capitulos[0].conteudo, doc([ref('2', 'objeto', 'Caderno de Iracema'), t(' e '), ref('3', 'evento', 'Naufrágio de 1958'), t(' e '), ref('3', 'evento', 'Naufrágio de 1958')]));
+  assert.deepEqual(apareceEm(d, d.fichas[2]).map((l) => l.vezes), [2]);
+  assert.deepEqual(resumoFicha(f('n', 'evento', { campos: { depois: 'a vila se cala', quando: '1958' } })), [['Quando', '1958'], ['O que muda depois', 'a vila se cala']]);
+});
+
 test('resumo da ficha: só o preenchido, até 5', () => {
   assert.deepEqual(resumoFicha(f('a', 'personagem', { campos: { medos: 'o mar', idade: ' 64 ', olhos: ' ' } })), [['Idade', '64'], ['Medos', 'o mar']]);
   assert.deepEqual(resumoFicha(f('a', 'clima')), []);

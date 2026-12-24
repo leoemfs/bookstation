@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { Ficha, TipoFicha } from '../data.ts';
+import { TIPOS_FICHA, type Ficha, type TipoFicha } from '../data.ts';
 import { ativo } from '../editorAtivo.ts';
 import { categoria, fichaRestaurar, fichasDoLivro, tipoInfo } from '../fichas.ts';
 import { apareceEm, lugaresEmLinha, nomeLugar, resumoFicha, type Lugar } from '../referencias.ts';
@@ -20,21 +20,18 @@ function abrirLugar(l: Lugar, f: Ficha) {
   else ir({ tela: l.vezes ? 'editor' : 'capitulo', id: f.livroId, cap: l.id });
 }
 
-/** "Aparece em" (prévia P5): capítulos com quantas vezes, cenas e rascunhos. No clima, "Usado em" começa pelos locais ligados. */
-export function ApareceEm({ ficha, locais = [] }: { ficha: Ficha; locais?: Ficha[] }) {
+/** "Aparece em" (prévia P5): capítulos com quantas vezes, cenas e rascunhos. No clima chama-se "Usado em". */
+export function ApareceEm({ ficha }: { ficha: Ficha }) {
   const { dados } = useApp();
   const [todos, setTodos] = useState(false);
-  const linhas: [k: string, nome: string, vezes: number, abrir: () => void][] = [
-    ...locais.map((f): [string, string, number, () => void] => ['Local', nomeDe(f), 0, () => abrirFicha(f)]),
-    ...apareceEm(dados, ficha).map((l): [string, string, number, () => void] => [TIPO_LUGAR[l.tipo], nomeLugar(l), l.vezes, () => abrirLugar(l, ficha)]),
-  ];
+  const linhas = apareceEm(dados, ficha);
   const mostra = todos || linhas.length <= 7 ? linhas : linhas.slice(0, 6);
   return (
     <>
       <div className="lbl">{ficha.tipo === 'clima' ? 'Usado em' : 'Aparece em'}{linhas.length > 0 && ` · ${linhas.length}`}</div>
       {linhas.length ? (
         <div className="card rels">
-          {mostra.map(([k, nome, vezes, abrir], i) => <button key={i} className="rel" onClick={abrir}><span className="k">{k}</span><span className="par">{nome}</span>{vezes > 1 && <small className="vezes">{vezes}×</small>}</button>)}
+          {mostra.map((l) => <button key={`${l.tipo} ${l.id}`} className="rel" onClick={() => abrirLugar(l, ficha)}><span className="k">{TIPO_LUGAR[l.tipo]}</span><span className="par">{nomeLugar(l)}</span>{l.vezes > 1 && <small className="vezes">{l.vezes}×</small>}</button>)}
           {mostra.length < linhas.length && <button className="rel" onClick={() => setTodos(true)}><span className="link-btn">ver os {linhas.length}</span></button>}
         </div>
       ) : <div className="meta" style={{ margin: '0 2px' }}>Em nenhum lugar ainda. Escrevendo um capítulo ou rascunho, digite / para citar esta ficha.</div>}
@@ -43,16 +40,17 @@ export function ApareceEm({ ficha, locais = [] }: { ficha: Ficha; locais?: Ficha
 }
 
 /**
- * Fichas ligadas em etiquetas, com "+ ligar" (capítulo, cena e "Ligado a" do local).
+ * Fichas ligadas em etiquetas, com "+ ligar" (capítulo, cena e "Ligado a" das fichas).
  * `fixas`: as que já estão por outro motivo (citadas no texto) e não dá para desligar aqui.
  */
-export function FichasLigadas({ livroId, titulo, fixas = [], ligadas, exceto, ordem = ['personagem', 'local', 'clima'], aviso, alternar }: {
+export function FichasLigadas({ livroId, titulo, fixas = [], ligadas, exceto, tipos = TIPOS_FICHA, aviso, alternar }: {
   livroId: string;
   titulo: string;
   fixas?: Ficha[];
   ligadas: Ficha[];
   exceto?: string;
-  ordem?: TipoFicha[];
+  /** Tipos que dá para ligar aqui. */
+  tipos?: readonly TipoFicha[];
   aviso?: ReactNode;
   alternar: (f: Ficha) => void;
 }) {
@@ -60,7 +58,7 @@ export function FichasLigadas({ livroId, titulo, fixas = [], ligadas, exceto, or
   const [aberta, setAberta] = useState(false);
   // as ligadas que estão arquivadas também aparecem, para dar para desligar
   const opcoes = [...fichasDoLivro(dados.fichas, livroId), ...ligadas.filter((f) => f.arquivada)].filter((f) => f.id !== exceto && !fixas.includes(f));
-  const grupos = ordem.map((t) => [tipoInfo(t).pl, opcoes.filter((f) => f.tipo === t)] as const).filter(([, fs]) => fs.length);
+  const grupos = tipos.map((t) => [tipoInfo(t).pl, opcoes.filter((f) => f.tipo === t)] as const).filter(([, fs]) => fs.length);
   return (
     <>
       <div className="peo">
@@ -69,7 +67,7 @@ export function FichasLigadas({ livroId, titulo, fixas = [], ligadas, exceto, or
       </div>
       {aberta && (
         <Sheet titulo={titulo} onClose={() => setAberta(false)}>
-          {opcoes.length === 0 && <div className="meta" style={{ margin: '4px 6px 12px' }}>{fixas.length ? 'Todas as fichas do livro já estão aqui.' : exceto ? 'Crie personagens, climas ou outros locais para ligar aqui.' : 'Crie personagens, locais ou climas para ligar aqui.'}</div>}
+          {grupos.length === 0 && <div className="meta" style={{ margin: '4px 6px 12px' }}>{fixas.length ? 'Todas as fichas do livro já estão aqui.' : `Crie ${exceto ? 'outras ' : ''}fichas (${tipos.map((t) => tipoInfo(t).pl.toLowerCase()).join(', ')}) para ligar aqui.`}</div>}
           {grupos.map(([g, fs]) => (
             <section key={g}>
               <div className="lbl" style={{ marginTop: 10 }}>{g}</div>

@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 a 3**, fichas, relações, `/` no editor e “Aparece em” (v0.7.0 a v0.9.0, 24/12). Correção da navegação (v0.9.1) e **nova barra, ⋮ em todas as telas e vidro fosco** (N1, v0.10.0), 24/12. **Aguardando o Leonardo:** escolher os **tutoriais** na prévia P9. Depois: **F5 parte 4** (objeto e evento), que começa pela **prévia**; ou a F6.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12, PR #12). **Aguardando o Leonardo:** mesclar o PR #12 e escolher os **tutoriais** na prévia P9. Depois, próximo da fila: **F8** (leitor).
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -10,10 +10,10 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 partes 1 a 
 | F1 | Esqueleto: Biblioteca, painel do livro, barras, lixeira, backup | M | **feito** (v0.1.0, PR #2) |
 | F2 | Capítulos + editor (fontes, cor da página, autosave, contador) | G | **feito** (v0.2.0 e v0.3.0) |
 | F3 | Rascunhos + caixa de ideias (captura rápida, transferir, **tags**, incluindo a tag "Cocriação IA") | M | **feito** (v0.4.0) |
-| F3b | **Copiar para IA**: texto simples (capítulo, vários ou livro + guia + fichas + pedido pronto de coerência) para colar no chat da IA | P | **feito** (v0.4.0; guia e fichas entram na F5/F6) |
+| F3b | **Copiar para IA**: texto simples (capítulo, vários ou livro + guia + fichas + pedido pronto de coerência) para colar no chat da IA | P | **feito** (v0.4.0; fichas na v0.7.0, guia na v0.11.0) |
 | F4 | Personagens e locais (fichas, relações, participações) | G | **feito** (F5 da fila, partes 1 a 3) |
-| F5 | Comandos `/` e conexões reversas | M | **feito** (v0.9.0; objeto e evento na parte 4 da fila) |
-| F6 | Guia do livro + preparar contexto para IA | M | anotado |
+| F5 | Comandos `/` e conexões reversas | M | **feito** (v0.9.0; objeto e evento na v0.10.0) |
+| F6 | Guia do livro + preparar contexto para IA | M | **feito** (v0.11.0) |
 | F7 | Climas, imagens, cenas | M | anotado |
 | F8 | Leitor do livro (páginas, gestos; folhear depois) | G | anotado |
 | F9 | Linha do tempo, mapa de relações, continuidade, quadro | G | anotado |
@@ -42,12 +42,12 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
 2. **F2** Editor (P3) · G: ~~parte 1~~ v0.2.0, ~~parte 2 (aparência, manuscrito, histórico, busca, foco, atalhos)~~ v0.3.0
 3. ~~**F3 + F3b** Ideias com tags, rascunhos, Copiar para IA~~ feito v0.4.0
 4. ~~**F4** Capítulos, cenas, estrutura~~ feito v0.5.0
-5. **F5** (P5, P3) · G, em 4 partes, um PR por parte:
+5. ~~**F5**~~ (P5, P3) · G, em 4 partes, um PR por parte:
    - ~~parte 1: fichas de personagens, locais e climas~~ feito v0.7.0
    - ~~parte 2: relações entre personagens e ligações entre fichas (“Ligado a”)~~ feito v0.8.0
    - ~~parte 3: `/` no editor (na linha da barra v2), “Aparece em”, fichas na cena e no capítulo~~ feito v0.9.0
-   - parte 4: fichas de **objeto** e **evento** (também no `/`) · **falta a prévia** delas
-6. **F6** Guia do livro completo + contexto para IA (P2) · P
+   - ~~parte 4: fichas de objeto e evento, também no `/` (`previas/objeto-evento.html`)~~ feito v0.10.0
+6. ~~**F6** Guia do livro completo + contexto para IA (P2) · P~~ feito v0.11.0
 7. **F8** Leitor (P6) · M
 8. **F12x** Comunidade como **experiência dentro do app** (P1, P7) · M, **baixa prioridade**
 
@@ -56,9 +56,12 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
 - **Tutoriais de uso (N2), pedido de 24/12:** ensinar a usar o app, **principalmente a barra**. Prévia P9 (aguardando escolha).
-- **Voltar do celular no passo 2 de Novo livro** sai da tela em vez de voltar ao passo 1 (desde a v0.10.0 o que foi digitado fica guardado).
-- **Testar no celular de verdade (v0.10.0):** puxar a barra para cima, puxar os menus para baixo e o vidro fosco ao rolar.
-- **Testar no celular de verdade (v0.9.0):** o menu do `/` com o teclado aberto e o toque no nome citado.
+- **Voltar do celular no passo 2 de Novo livro** sai da tela em vez de voltar ao passo 1 (desde a v0.12.0 o que foi digitado fica guardado).
+- **Testar no celular de verdade (v0.12.0):** puxar a barra para cima, puxar os menus para baixo e o vidro fosco ao rolar.
+- **Testar no celular de verdade:** o toque no nome citado (v0.9.0) e o guia do livro com o teclado aberto (v0.11.0).
+- **Bíblia do universo:** estava como “F6” no app, mas não tem definição nem prévia. Agora diz “Ainda sem fase definida”. Decidir o que é.
+- **Criar o próprio modelo de estrutura:** a prévia P2 cita “criar o seu”; hoje há 4 modelos prontos. Precisa de prévia.
+- **“Categorias” no + do livro:** estava como “em breve, F5”, mas não tem definição nem prévia. Decidir o que é, ou tirar o botão.
 - **Texto próprio na citação:** hoje o `/` mostra sempre o nome inteiro da ficha; poder escrever só “Iracema” (ou um apelido) ligado à mesma ficha.
 - **Ideias no “Aparece em”:** a prévia P5 cita ideias, mas nelas não há `/`. Ver se vale ligar ideia a ficha.
 - **Opções nas folhas que sobem de baixo:** as não escolhidas parecem texto solto (o fundo é igual ao da folha). Ver um contorno para todas, com prévia.
@@ -97,7 +100,14 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   Decisões (24/12): **objeto e evento ficam para a parte 4, com prévia**. O `/` vale também nos rascunhos. A citação guarda o id da ficha: renomear a ficha muda o nome em todo o texto. Ficha na lixeira: o nome continua no texto e o toque oferece recuperar; excluída de vez: o nome vira palavra comum. Colar em outro livro também vira palavra comum. Exportar, importar e duplicar livro refazem as citações. “Trocar todos” não mexe em nome citado (muda na ficha).
   Diferenças da prévia: no resumo há só **Abrir ficha** (a ficha já abre editável, “Editar” seria igual).
   Confirmado pelo Leonardo: no celular de verdade, a barra do editor v2 fica colada no teclado.
+- F5 parte 4: fichas de objeto e de evento, v0.10.0 (24/12/2026): abas Objetos e Eventos, também no `/`, no +, no painel, em “Aparece em”, na cena, no capítulo, na busca, na lixeira, no backup e no Copiar para IA.
+  Decisões (24/12, prévia aprovada como estava): 8 categorias para cada tipo; o evento tem **fase** (antes, durante ou depois da história) e **quando** em texto livre, sem calendário; a lista de eventos segue a fase e a ordem arrumada com **Reordenar** (a F9 aproveita); no texto, objeto com linha dupla e evento com traço e ponto.
+  “Ligado a” agora aparece em **todas** as fichas (no evento chama-se “Quem e onde”) e a ligação vale nos dois lados. Entre dois personagens continua sendo a relação. No clima, os locais ligados saíram de “Usado em” e foram para “Ligado a”.
+- F6: guia do livro, v0.11.0 (24/12/2026): 16 campos opcionais em 3 abas (Identidade, Direção, Planejamento), com ✓, botão Ajuda e os marcos da estrutura ligados aos capítulos; no painel, “Guia do livro: N de 16 campos”; no Copiar para IA, o botão “Guia do livro”.
+  Decisões (24/12): “preparar contexto” é **marcar o guia no Copiar para IA**, sem tela própria (já vem ligado quando há algo preenchido, como na prévia P1). **Sinopse e descrição são separadas**: a descrição é curta, do cartão da Biblioteca; a sinopse tem 3 a 5 frases, e um botão traz a descrição como começo. Título e gênero do guia são os mesmos do livro; o subgênero é só do guia. A pergunta escolhida na Ajuda vira o exemplo do campo vazio, não entra no texto.
+  Confirmado pelo Leonardo: no celular de verdade, o menu do `/` funciona bem com o teclado aberto.
 - Correção da navegação, v0.9.1 (24/12/2026): a seta ‹ criava uma tela nova em vez de voltar; na Biblioteca, o voltar do celular levava de novo ao livro e ao editor (até 8 toques para sair). Agora há uma trilha de telas (`src/trilha.ts`) e um toque sai do app.
-- **N1, nova barra**, v0.10.0 (24/12/2026), pela P8: casa · peça com 3 atalhos e gaveta · + compacto; ⋮ em todas as telas com Ajustes e Comunidade (Em breve); vidro fosco em Ajustes › Personalização, ligado de início; fundo, cartões e menus com as medidas do CP Hub, em dourado. Do editor à Biblioteca: 1 toque (eram 3). Foram para o ⋮: lupa, ordenar e Lixeira (Biblioteca), ⋯ do Painel, Reordenar e arquivados (Capítulos), arquivadas (Fichas, Ideias) e as opções da ficha. O que foi digitado em “Novo livro” não se perde mais ao sair da tela.
   As folhas que sobem de baixo (menu do + e as outras) **fecham ao puxar para baixo**. O ‹ de “Copiar para IA” volta ao capítulo, e o do passo 2 de “Novo livro” volta ao passo 1 sem perder o título.
+- **N1, nova barra**, v0.12.0 (24/12/2026), pela P8: casa · peça com 3 atalhos e gaveta · + compacto; ⋮ em todas as telas com Ajustes e Comunidade (Em breve); vidro fosco em Ajustes › Personalização, ligado de início; fundo, cartões e menus com as medidas do CP Hub, em dourado. Do editor à Biblioteca: 1 toque (eram 3). Foram para o ⋮: lupa, ordenar e Lixeira (Biblioteca), ⋯ do Painel, Reordenar e arquivados (Capítulos), arquivadas (Fichas, Ideias) e as opções da ficha. O que foi digitado em “Novo livro” não se perde mais ao sair da tela.
+  Ao juntar com a F5 parte 4 e a F6: Objetos e Eventos na gaveta e no +; o **Reordenar** dos eventos foi para o ⋮, igual ao dos capítulos.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

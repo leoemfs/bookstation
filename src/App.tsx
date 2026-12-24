@@ -21,6 +21,7 @@ import { Capitulos } from './telas/Capitulos.tsx';
 import { CapituloTela } from './telas/CapituloTela.tsx';
 import { CenaTela } from './telas/CenaTela.tsx';
 import { Estrutura } from './telas/Estrutura.tsx';
+import { Guia } from './telas/Guia.tsx';
 import { Fichas } from './telas/Fichas.tsx';
 import { Relacoes } from './telas/Relacoes.tsx';
 import { FichaTela } from './telas/FichaTela.tsx';
@@ -144,7 +145,8 @@ export function App() {
       {rota.tela === 'area' && rota.area === 'rascunhos' && <Rascunhos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'capitulos' && <Capitulos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'estrutura' && <Estrutura livroId={rota.id} />}
-      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'fichas', 'relacoes'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
+      {rota.tela === 'area' && rota.area === 'guia' && <Guia livroId={rota.id} key={rota.id} />}
+      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'guia', 'fichas', 'relacoes'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
       {rota.tela === 'area' && (rota.area === 'fichas' || tipoDaArea(rota.area)) && <Fichas livroId={rota.id} area={rota.area} key={rota.area} />}
       {rota.tela === 'area' && rota.area === 'relacoes' && <Relacoes livroId={rota.id} />}
       {rota.tela === 'ficha' && <FichaTela livroId={rota.id} fichaId={rota.ficha} key={rota.ficha} />}

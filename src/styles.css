@@ -386,7 +386,8 @@ body.kb-open .tabbar { display: none !important; }
 .av { flex: none; width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font: 600 19px var(--f-book); color: #fff; position: relative; overflow: hidden; }
 .av::after, .faixa::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / .2), transparent 60%); }
 .card.ficha { display: flex; gap: 12px; align-items: center; }
-.card.ficha .info { min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+.card.ficha.reord { border-style: dashed; }
+.card.ficha .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
 .card.ficha b { font-size: 15px; } .card.ficha .meta { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .txt-livre { display: block; width: 100%; background: none; border: 0; padding: 0; margin: 0; outline: none; resize: none; overflow: hidden; line-height: 1.5; font-size: 15px; border-radius: 4px; }
 .txt-livre::placeholder { color: var(--faint); opacity: 1; }
@@ -408,6 +409,10 @@ body.kb-open .tabbar { display: none !important; }
 .gf { padding: 12px 14px; } .gf .k { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
 .gf.cheio .k::after { content: '✓'; color: var(--green); }
 .half { padding: 12px 14px 4px; } .half h2 { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; }
+.fases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--bg); border-radius: 12px; padding: 4px; }
+.gf .fases { margin-bottom: 10px; }
+.fases button { min-height: 40px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 13px; padding: 0 4px; }
+.fases button.on { background: var(--accent-soft); color: var(--accent-text); font-weight: 500; }
 .sn { display: flex; gap: 10px; padding: 10px 12px; margin: 0; }
 .sn > b { flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; font-size: 15px; }
 .sn > div { flex: 1; min-width: 0; } .sn small { color: var(--muted); font-size: 12px; }
@@ -439,7 +444,11 @@ body.kb-open .tabbar { display: none !important; }
 [data-theme='claro'] .ref { border-bottom-color: #a86b12; }
 .ref[data-tipo='local'] { border-bottom-style: dashed; }
 .ref[data-tipo='clima'] { border-bottom-style: dotted; }
-.barra-menu { z-index: 6; width: min(360px, 100%); display: flex; flex-direction: column; font-size: 14px; }
+.ref[data-tipo='objeto'] { border-bottom: 5px double var(--accent); }
+/* traço e ponto: não existe como borda, então é desenhado no fundo (em cada linha, se o nome quebrar).
+   Sem a cor de fundo, que é da busca (.achado). */
+.ref[data-tipo='evento'] { border: 0; padding-bottom: 3px; background-image: repeating-linear-gradient(90deg, var(--accent) 0 9px, transparent 9px 12px, var(--accent) 12px 14.5px, transparent 14.5px 17.5px); background-position: 0 100%; background-size: 100% 2.5px; background-repeat: no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.barra-menu { z-index: 6; width: min(440px, 100%); display: flex; flex-direction: column; font-size: 14px; }
 .barra-tipos { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 7px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
 .barra-tipos::-webkit-scrollbar { display: none; }
 .barra-tipos button { flex: none; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500; }
@@ -460,3 +469,12 @@ body.kb-open .tabbar { display: none !important; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .rel .vezes { margin-left: auto; flex: none; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* ---------- guia do livro (F6) ---------- */
+.gf .k label { flex: 1; }
+.gf-genero { display: block; width: 100%; background: none; border: 0; padding: 6px 0 10px; margin-top: -6px; font-size: 15px; line-height: 1.5; text-align: left; }
+.gf-genero em { font-style: normal; font-size: 12.5px; color: var(--accent-text); }
+.gf-comeco { display: block; padding: 12px 0 8px; margin-bottom: -6px; }
+.marco .n { flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--raised); display: grid; place-items: center; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.qs { display: flex; flex-direction: column; gap: 8px; }
+.qs button { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.45; text-align: left; }

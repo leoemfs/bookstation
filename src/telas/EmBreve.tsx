@@ -11,7 +11,6 @@ const TEXTOS: Record<string, [IconName, string]> = {
   rascunhos: ['rascunho', 'Rascunhos soltos, com vínculo opcional a capítulos e transferência sem perder o original.'],
   editor: ['caneta', 'Editor com fontes, cor da página, bloco manuscrito, comandos / e salvamento automático.'],
   imagens: ['imagem', 'Galeria do livro, para usar como referência nas fichas e ao escrever.'],
-  guia: ['bussola', 'Identidade, direção narrativa e planejamento do livro, tudo opcional.'],
   biblia: ['estrela', 'As regras do mundo do livro, num lugar só.'],
 };
 
@@ -32,7 +31,7 @@ export function EmBreve({ area, livroId }: { area: string; livroId?: string }) {
           <span className="pill t-azul" style={{ marginBottom: 10 }}>Em breve</span>
           <b>{info.nome}</b>
           {txt}
-          <div className="meta" style={{ marginTop: 10 }}>{info.fase === 'final' ? 'Entra no fim da fila de construção.' : `Chega na fase ${info.fase}.`}</div>
+          <div className="meta" style={{ marginTop: 10 }}>{info.fase === 'final' ? 'Entra no fim da fila de construção.' : !info.fase ? 'Ainda sem fase definida.' : `Chega na fase ${info.fase}.`}</div>
         </div>
       </main>
     </>

@@ -8,6 +8,8 @@ export const AREAS_LIVRO: [IconName, string, string, string][] = [
   ['pessoa', 'Personagens', 'personagens', ''],
   ['local', 'Locais', 'locais', ''],
   ['clima', 'Climas', 'climas', ''],
+  ['objeto', 'Objetos', 'objetos', ''],
+  ['evento', 'Eventos', 'eventos', ''],
   ['imagem', 'Imagens', 'imagens', 'chega na F7'],
   ['bussola', 'Guia do livro', 'guia', 'identidade e tom'],
   ['estrela', 'Bíblia do universo', 'biblia', 'regras do mundo'],

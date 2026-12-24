@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { AREAS_LIVRO } from './areas.ts';
 import { novoCapitulo } from './capitulos.ts';
-import type { TipoFicha } from './data.ts';
+import { TIPOS_FICHA, type TipoFicha } from './data.ts';
 import { ativo as edAtivo } from './editorAtivo.ts';
-import { tipoInfo, TIPOS } from './fichas.ts';
+import { tipoDaArea, tipoInfo, TIPOS } from './fichas.ts';
 import { useImportar } from './Importar.tsx';
 import { novoId } from './livros.ts';
 import { ABAS_FICHAS, aceso, areaAberta, continuar, livrosRecentes } from './navegacao.ts';
@@ -50,7 +50,9 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
   const ideia: ItemMenu = { ic: 'ideia', t: livroId ? 'Ideia rápida' : 'Ideia solta', fn: () => setAberto('ideia') };
   const ficha = (v: TipoFicha): ItemMenu => ({ ic: ICONE_FICHA[v], t: tipoInfo(v).l, fn: () => setAberto(v) });
   const relacao: ItemMenu = { ic: 'ligar', t: 'Relação', fn: () => setAberto('relacao') };
-  const breve = (ic: IconName, t: string, fase: string): ItemMenu => ({ ic, t, breve: true, fn: () => avisar(`Chega na fase ${fase}`) });
+  const breve = (ic: IconName, t: string, quando: string): ItemMenu => ({ ic, t, breve: true, fn: () => avisar(quando) });
+  // em Fichas, o tipo da aba vem primeiro
+  const criarNaAba: readonly TipoFicha[] = abaFichas === 'imagens' ? TIPOS_FICHA : [...new Set<TipoFicha>([tipoDaArea(abaFichas ?? '') ?? 'personagem', 'personagem', 'objeto', 'evento'])];
   // no editor, espera o menu sair para o texto receber o cursor de volta
   const noTexto = (fn: () => void) => () => void setTimeout(fn, 0);
   const criar: ItemMenu[][] = rota.tela === 'editor'
@@ -63,12 +65,8 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
       ]]
     : abaFichas
     ? [
-        abaFichas === 'relacoes' ? [relacao, ficha('personagem')]
-          : abaFichas === 'locais' ? [ficha('local')]
-          : abaFichas === 'climas' ? [ficha('clima'), ficha('local')]
-          : abaFichas === 'imagens' ? [ficha('personagem'), ficha('local'), ficha('clima')]
-          : [ficha('personagem'), relacao],
-        [breve('imagem', 'Imagem', 'F7'), breve('bussola', 'Objeto ou evento', 'F5, parte 4')],
+        abaFichas === 'relacoes' ? [relacao, ...criarNaAba.map(ficha)] : [...criarNaAba.map(ficha), relacao],
+        [breve('imagem', 'Imagem', 'Chega na fase F7')],
       ]
     : livroId
     ? [
@@ -78,10 +76,11 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
           { ic: 'rascunho', t: 'Rascunho', fn: () => ir({ tela: 'rascunho', id: livroId, rasc: criarRascunho(mudar, livroId) }) },
           ...TIPOS.map((t) => ficha(t.v)),
         ],
-        [breve('estrela', 'Categorias', 'F5')],
+        [breve('estrela', 'Categorias', 'Ainda sem fase definida')],
       ]
     : [[{ ic: 'livro', t: 'Novo livro', fn: () => ir({ tela: 'novo' }) }, ideia, { ic: 'enviar', t: 'Importar backup', fn: importar.escolher }]];
 
+  const novaFicha = TIPOS_FICHA.find((t) => t === aberto);
   const outros = livrosRecentes(dados).filter((l) => l.id !== livroId).slice(0, 2);
 
   return (
@@ -138,7 +137,7 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
           <CapturaIdeia livroId={livroId || null} autoFocus aoSalvar={fechar} />
         </Sheet>
       )}
-      {(aberto === 'personagem' || aberto === 'local' || aberto === 'clima') && <NovaFicha livroId={livroId} tipo={aberto} onClose={fechar} key={aberto} />}
+      {novaFicha && <NovaFicha livroId={livroId} tipo={novaFicha} onClose={fechar} key={novaFicha} />}
       {aberto === 'relacao' && <FolhaRelacao livroId={livroId} de={rota.tela === 'ficha' && dados.fichas.some((f) => f.id === rota.ficha && f.tipo === 'personagem' && f.excluidoEm === null) ? rota.ficha : undefined} onClose={fechar} />}
       {aberto === 'trazer' && (
         <Sheet titulo="Trazer rascunho para o capítulo" onClose={fechar}>

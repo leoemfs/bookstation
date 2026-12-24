@@ -36,6 +36,7 @@ export function MenuBarra({ editor, pos, opcoes, marcado, onTipo, onEscolher }: 
 }) {
   const caixa = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLDivElement>(null);
+  const tipos = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const colocar = () => {
@@ -64,11 +65,17 @@ export function MenuBarra({ editor, pos, opcoes, marcado, onTipo, onEscolher }: 
     else if (on.offsetTop + on.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = on.offsetTop + on.offsetHeight - l.clientHeight;
   }, [marcado, opcoes.tipo]);
 
+  // O tipo escolhido também (são cinco: no celular a fila rola para o lado).
+  useLayoutEffect(() => {
+    const l = tipos.current, on = l?.querySelector<HTMLElement>('.on');
+    if (l && on) l.scrollLeft = on.offsetLeft - l.offsetLeft - (l.clientWidth - on.offsetWidth) / 2;
+  }, [opcoes.tipo]);
+
   const n = opcoes.itens.length;
   return (
     // onMouseDown: não tira o cursor do texto nem fecha o teclado.
     <div className="pop barra-menu" role="group" aria-label="Inserir referência" ref={caixa} onMouseDown={(ev) => ev.preventDefault()}>
-      <div className="barra-tipos">
+      <div className="barra-tipos" ref={tipos}>
         {TIPOS.map((t) => <button type="button" key={t.v} className={opcoes.tipo === t.v ? 'on' : ''} aria-pressed={opcoes.tipo === t.v} onClick={() => onTipo(t.v)}>/{t.l.toLowerCase()}</button>)}
       </div>
       <div className="barra-lista" role="listbox" aria-label={tipoInfo(opcoes.tipo).pl} ref={lista}>

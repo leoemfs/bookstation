@@ -14,12 +14,12 @@ exportado/importado sozinho.
 ## Modelo de dados (rascunho)
 | Tabela | Campos principais |
 |---|---|
-| livros | id, titulo, genero, descricao, capaId, situacao, guia{…}, criadoEm, editadoEm, excluidoEm |
+| livros | id, titulo, generos[], descricao, capa, situacao, roteiro, estrutura{marco → capítulos}, guia{campo → texto} (campos em `src/guia.ts`; título e gênero não se repetem lá), criadoEm, editadoEm, excluidoEm |
 | capitulos | id, livroId, ordem, titulo, conteudo(JSON), resumo, objetivo, situacao, fichas[] (ids ligados à mão; as citadas no texto não precisam estar aqui) |
 | cenas | id, livroId, capituloId, ordem, titulo, texto, local, momento, clima, objetivo, conflito, resultado, fichas[] (quem participa) |
 | rascunhos | id, livroId, titulo, conteudo, tags, situacao, capituloId? |
 | ideias | id, livroId, texto, criadoEm, destino? |
-| fichas | id, livroId, tipo (personagem/local/clima; depois objeto/evento), nome, categoria, ficticio, dentroDe? (local que contém), resumo, campos{…}, cor, arquivada, excluidoEm (seções e campos em `src/fichas.ts`; imagemId? na F7) |
+| fichas | id, livroId, tipo (personagem/local/clima/objeto/evento), nome, categoria, ficticio, dentroDe? (local que contém), fase (antes/durante/depois) e ordem (só valem no evento; a data é texto livre em campos.quando), resumo, campos{…}, cor, arquivada, excluidoEm (seções e campos em `src/fichas.ts`; imagemId? na F7) |
 | relacoes | id, livroId, deId, paraId, tipo, descricao, criadoEm, editadoEm (uma só para as duas fichas; regras em `src/relacoes.ts`) |
 | ligacoes | id, livroId, aId, bId (“Ligado a”, sem lado certo) |
 | imagens | id, livroId, arquivo(blob), titulo, categoria, tags, ligações |
@@ -44,7 +44,7 @@ Cada tela aberta é uma entrada do histórico, e `src/trilha.ts` guarda a lista 
 volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta ‹ (`subir()`) nunca empilha. Uma folha aberta
 (`Sheet`) ocupa uma entrada a mais. Por isso, **navegar sempre por `ir()` ou `subir()`**, nunca mexendo em `location.hash`.
 
-## Barra de baixo, menus e vidro fosco (N1, v0.10.0)
+## Barra de baixo, menus e vidro fosco (N1, v0.12.0)
 - `src/Barra.tsx`: a barra, a gaveta e tudo o que o + abre. As regras (botão aceso, “Continuar”) ficam em `src/navegacao.ts`, com testes.
 - `src/Topo.tsx`: toda tela usa `<Topo>`, que já põe o ⋮. Ações da tela entram em `menu`; a busca, em `busca` (fica por último).
   Tela nova com função extra: pôr no ⋮, não espalhar botões. ‹ de Ajustes, Comunidade e Lixeira volta para onde a pessoa estava (`recuar()`).

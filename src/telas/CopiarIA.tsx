@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { contar, doLivro, numero } from '../capitulos.ts';
 import { fichasDoLivro } from '../fichas.ts';
+import { andamentoGuia, temGuia } from '../guia.ts';
 import { textoParaDoc } from '../ideias.ts';
 import { montarTextoIA, PEDIDOS, type Pedido } from '../ia.ts';
 import { ir, useApp } from '../store.tsx';
@@ -24,6 +25,8 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
   const [escopo, setEscopo] = useState<Escopo>(capAlvo || rascunho || ficha ? 'este' : 'todos');
   const [escolhidos, setEscolhidos] = useState<string[]>(capAlvo ? [capAlvo.id] : []);
   const [incluirLivro, setIncluirLivro] = useState(true);
+  const guiaCheio = !!livro && temGuia(livro, dados.capitulos);
+  const [comGuia, setComGuia] = useState(true);
   const ideiasIA = dados.ideias.filter((i) => i.livroId === livroId && !i.arquivada && i.tags.includes('Cocriação IA'));
   const [comIdeias, setComIdeias] = useState(false);
   const [pedido, setPedido] = useState<Pedido>(ficha ? 'livre' : 'coerencia');
@@ -43,7 +46,9 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
     pedido,
     pedidoLivre: livre,
     incluirLivro,
-  }) : '', [livro, selecionados, rascunho, escopo, comIdeias, ideiasIA, pedido, livre, incluirLivro, dados.capitulos, dados.fichas, dados.relacoes, dados.ligacoes, comFichas, ficha]);
+    incluirGuia: guiaCheio && comGuia,
+    todosCapitulos: dados.capitulos,
+  }) : '', [livro, selecionados, rascunho, escopo, comIdeias, ideiasIA, pedido, livre, incluirLivro, guiaCheio, comGuia, dados.capitulos, dados.fichas, dados.relacoes, dados.ligacoes, comFichas, ficha]);
   if (!livro) return null;
   const palavras = contar(texto).palavras;
 
@@ -78,10 +83,11 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
         <div className="lbl">Incluir junto</div>
         <div className="row">
           <button className={`chip${incluirLivro ? ' on' : ''}`} onClick={() => setIncluirLivro(!incluirLivro)}>Dados do livro</button>
+          {guiaCheio && <button className={`chip${comGuia ? ' on' : ''}`} onClick={() => setComGuia(!comGuia)}>Guia do livro ({andamentoGuia(livro).n} de {andamentoGuia(livro).de})</button>}
           {fichas.length > 0 && <button className={`chip${comFichas ? ' on' : ''}`} onClick={() => setComFichas(!comFichas)}>{ficha ? 'Todas as fichas' : 'Fichas'} ({fichas.length})</button>}
           {ideiasIA.length > 0 && <button className={`chip ia${comIdeias ? ' on' : ''}`} onClick={() => setComIdeias(!comIdeias)}>Ideias “Cocriação IA” ({ideiasIA.length})</button>}
         </div>
-        <div className="meta" style={{ margin: '6px 2px 0' }}>O guia do livro entra aqui quando existir (F6).</div>
+        {!guiaCheio && <div className="meta" style={{ margin: '6px 2px 0' }}>O guia do livro entra aqui depois de preenchido. <button className="link-btn toque" onClick={() => ir({ tela: 'area', id: livroId, area: 'guia' })}>Abrir o guia</button></div>}
         <div className="lbl">Pedido pronto</div>
         <div className="row">{PEDIDOS.map((p) => <button key={p.v} className={`chip${pedido === p.v ? ' on' : ''}`} onClick={() => setPedido(p.v)}>{p.l}</button>)}</div>
         {pedido === 'livre' && <textarea className="inp" style={{ marginTop: 10 }} value={livre} onChange={(e) => setLivre(e.target.value)} placeholder="O que você quer que a IA faça? Ex.: três jeitos de terminar a cena do farol sem revelar o segredo." />}

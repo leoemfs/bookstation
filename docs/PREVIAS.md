@@ -3,13 +3,14 @@
 | Data | Prévia | Link | Arquivo | Situação |
 |---|---|---|---|---|
 | 18/11/2026 | Navegação geral (Biblioteca, painel, capítulos, fichas, ideias, editor, contexto IA, leitura) | https://claude.ai/artifact/9Gdh32VLnRwumAfqb8cT9J | `docs/previas/navegacao.html` | v4 **aprovada** (18/11) |
-| 18/11/2026 | P2: criar livro (2 passos), painel do livro, guia do livro | https://claude.ai/artifact/GxHg39W2rZeaJx2bJ7s7tk | `docs/previas/livro.html` | **aprovada** (18/11) |
+| 18/11/2026 | P2: criar livro (2 passos), painel do livro, guia do livro | https://claude.ai/artifact/GxHg39W2rZeaJx2bJ7s7tk | `docs/previas/livro.html` | **aprovada** (18/11); guia construído na v0.11.0 |
 | 18/11/2026 | P3: editor completo | https://claude.ai/artifact/E8cZSQG26QuA3BWShxnCKi | `docs/previas/editor.html` | **aprovada** (18/11) |
 | 18/11/2026 | P4: capítulos, cenas e rascunhos | https://claude.ai/artifact/Fju1XY1PfuHYsenzch2r8t | `docs/previas/capitulos.html` | **aprovada** (18/11) |
 | 18/11/2026 | P5: fichas | https://claude.ai/artifact/UDfj9Yo4psMvAvL6gx52qj | `docs/previas/fichas.html` | **aprovada** (18/11) |
 | 18/11/2026 | P6: leitor do livro | https://claude.ai/artifact/TxusD6ABSfWRdgtYYPYix6 | `docs/previas/leitor.html` | **aprovada** (18/11) |
 | 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11) |
 | 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | **aprovada** (23/12); a nota do autor fica para depois |
+| 24/12/2026 | F5 parte 4: fichas de objeto e de evento, no `/` e no texto | https://claude.ai/artifact/973AtxDtb3LFugPM66sUQH | `docs/previas/objeto-evento.html` | v1, **aprovada (24/12)**, construída na v0.10.0 |
 | 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | **aprovada** (24/12): três peças com gaveta, + compacto, dourado, vidro fosco ligado |
 | 24/12/2026 | P9: tutoriais de uso (tutorial da barra, “Como usar o app”, guia de cada área) | https://claude.ai/artifact/RApYaX54iXVGunYdwKXJJ7 | `docs/previas/tutoriais.html` | v1, **aguardando escolha** |
 
@@ -34,6 +35,7 @@
   situação, "para organizar quando quiser" (sem cobrança), áreas do livro (incluindo Bíblia do universo), últimas alterações.
 - **Guia do livro:** abas Identidade · Direção · Planejamento; campos opcionais com ✓ quando preenchidos e
   botão "Ajuda" com perguntas; no Planejamento, os marcos da estrutura escolhida ligados aos capítulos.
+  (Construído na v0.11.0. O gênero usa a lista do app, com o subgênero em texto; tocar num marco liga capítulos; "criar o seu" modelo ficou para depois.)
 - Título do topo: quando não cabe, encurta o nível de cima e mantém o nome da tela.
 
 ## P3: o editor (v1)
@@ -46,7 +48,7 @@
 - **Comando /:** abre lista do livro por tipo (/personagem, /local, /clima, /objeto, /evento), filtra ao digitar, setas + Enter, "+ Criar".
   Insere **vínculo real**: sublinhado cheio (personagem), tracejado (local), pontilhado (clima).
 - **Tocar numa referência:** resumo da ficha, "aparece em" e botões Abrir ficha / Editar.
-  (Construído na v0.9.0 com um botão só, Abrir ficha, porque a ficha já abre editável; /objeto e /evento esperam a prévia deles.)
+  (Construído na v0.9.0 com um botão só, Abrir ficha, porque a ficha já abre editável; /objeto e /evento na v0.10.0: linha dupla e traço e ponto.)
 - **+** no editor: inserir personagem, local, clima, objeto, evento, cena, manuscrito, separador, imagem, rascunho, ideia.
 - Rodapé: palavras e caracteres ao vivo. No celular real, a barra de formatação fica presa acima do teclado.
 
@@ -99,7 +101,24 @@
 - **Meu painel:** leituras, curtidas, seguidores, **leituras por capítulo** (onde leitores param), publicações
   (atualizar, despublicar, estatísticas), privacidade (perfil, quem sigo, 18+, bloqueados).
 
-## P8: nova barra de navegação (aprovada em 24/12, construída na v0.10.0)
+## F5 parte 4: objeto e evento (v1, aprovada em 24/12, construída na v0.10.0)
+Segue o visual da P5 e do app (v0.9.0). O celular da prévia funciona, e cada decisão tem botões que mudam o celular na hora.
+- Aprovada **como estava**, com as opções sugeridas. As outras opções ficam só como registro.
+- **Abas (sugestão):** Objetos e Eventos, cada um na sua, depois de Climas (mesma ordem no `/`). Outra opção: uma aba só.
+- **Objeto:** categorias Objeto, Documento, Arma, Joia, Vestimenta, Ferramenta, Veículo, Relíquia. Descrição, perguntas para pensar e
+  três seções: *Como é* (aparência, material, tamanho, marcas), *Papel no livro* (**com quem está**, para que serve, por que importa,
+  o que esconde, destino) e *História do objeto* (origem, quem fez, de quem foi).
+- **Evento:** categorias Acontecimento, Encontro, Conflito, Descoberta, Perda, Celebração, Desastre, Fato histórico. Descrição, perguntas,
+  *Causa e consequência* (o que leva a isso, o que acontece, o que muda depois) e *O que se sabe* (quem sabe a verdade, o que contam,
+  o que escondem, marcas que deixou).
+- **Quando (sugestão):** fase (antes, durante ou depois da história) + texto livre, sem calendário. A lista fica agrupada pela fase, com
+  **Reordenar** (▲▼). A F9 aproveita essa ordem. Outras opções: só o texto; sem data por enquanto.
+- **No texto:** objeto com linha dupla; evento com traço e ponto (sugestão; outras: linha grossa, ondulada).
+- **Ligações nas duas pontas:** “Ligado a” no objeto, “Quem e onde” no evento, e **“Ligado a” também no personagem** (antes só o local mostrava).
+  No clima, o “Ligado a” também entrou: os locais ligados, que ficavam em “Usado em”, passaram para lá. “Usado em” ficou com capítulos, cenas e rascunhos.
+- **+ e painel:** Objeto e Evento no + (Fichas, livro e editor) e nas áreas do painel. Imagens só na F7.
+
+## P8: nova barra de navegação (aprovada em 24/12, construída na v0.12.0)
 **Escolhido:** três peças com gaveta · menu do + compacto · dourado · vidro fosco ligado de início.
 
 Inspirada na barra do CP Hub (E49: casa · peça do meio · +), com as mesmas medidas, vidro e menus. A prévia deixa trocar as opções.
@@ -116,8 +135,8 @@ Mesmo jeito do CP Hub (tutorial da barra e guia por módulo), com os textos escr
 - **Tutorial da barra:** 8 passos dentro de um livro (atalhos, puxar a barra, gaveta, +, fechar menus, ⋮, casa, fim).
   Fazendo de verdade, com balão e anel (recomendado), ou só lendo (6 passos).
 - **Na primeira vez:** um cartão convida, na Biblioteca e no Painel (recomendado), ou o tutorial abre sozinho ao entrar num livro.
-- **Guia de cada área:** cartão pequeno na 1ª visita (recomendado) ou só no ⋮. São 7: Biblioteca, Capítulos, Escrever, Fichas,
-  Ideias e rascunhos, Copiar para IA, Guardar seus livros (2 a 5 passos cada).
+- **Guia de cada área:** cartão pequeno na 1ª visita (recomendado) ou só no ⋮. São 8: Biblioteca, Capítulos, Escrever, Fichas,
+  Guia do livro, Ideias e rascunhos, Copiar para IA, Guardar seus livros (2 a 5 passos cada).
 - **Como usar:** item novo no ⋮ de todas as telas. Abre o guia da tela, ou a lista com todos (Novo/Visto).
 - O balão nunca cobre o menu ou a gaveta de que está falando.
-- Guia de área que ainda não existe (leitor, imagens, objeto e evento) entra junto com a área.
+- Guia de área que ainda não existe (leitor, imagens) entra junto com a área.
