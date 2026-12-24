@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { diasRestantes, excluirDeVez, naLixeira, restaurar } from '../livros.ts';
 import { capRestaurar, capsNaLixeira } from '../capitulos.ts';
+import { fichaRestaurar, fichasNaLixeira, tipoInfo } from '../fichas.ts';
 import { useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Capa, Icon, Sheet } from '../ui.tsx';
@@ -10,14 +11,16 @@ export function Lixeira() {
   const [apagar, setApagar] = useState<string | 'tudo' | null>(null);
   const lista = naLixeira(dados.livros);
   const caps = capsNaLixeira(dados.capitulos).filter((c) => dados.livros.some((l) => l.id === c.livroId && l.excluidoEm === null));
+  const fichas = fichasNaLixeira(dados.fichas).filter((f) => dados.livros.some((l) => l.id === f.livroId && l.excluidoEm === null));
   const [apagarCap, setApagarCap] = useState<string | null>(null);
+  const [apagarFicha, setApagarFicha] = useState<string | null>(null);
   const agora = Date.now();
   const alvo = apagar && apagar !== 'tudo' ? lista.find((l) => l.id === apagar) : null;
   return (
     <>
       <Topo cima="Biblioteca" tela="Lixeira" />
       <main className="scroll">
-        <div className="sub" style={{ marginTop: 0 }}>Livros e capítulos excluídos ficam aqui por 30 dias. Depois saem de vez.</div>
+        <div className="sub" style={{ marginTop: 0 }}>Livros, capítulos e fichas excluídos ficam aqui por 30 dias. Depois saem de vez.</div>
         {caps.length > 0 && (
           <>
             <div className="lbl">Capítulos</div>
@@ -33,11 +36,28 @@ export function Lixeira() {
                 </div>
               ))}
             </div>
-            <div className="lbl">Livros</div>
           </>
         )}
+        {fichas.length > 0 && (
+          <>
+            <div className="lbl">Fichas</div>
+            <div className="stack" style={{ marginBottom: 18 }}>
+              {fichas.map((f) => (
+                <div key={f.id} className="card">
+                  <b style={{ fontSize: 15 }}>{f.nome || 'Ficha sem nome'}</b>
+                  <div className="meta">{tipoInfo(f.tipo).l} de “{dados.livros.find((l) => l.id === f.livroId)?.titulo}” · sai de vez em {Math.max(0, Math.ceil((f.excluidoEm! + 30 * 86_400_000 - agora) / 86_400_000))} dias</div>
+                  <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                    <button className="chip on" onClick={() => { mudar((d) => ({ ...d, fichas: fichaRestaurar(d.fichas, f.id) })); avisar('Ficha recuperada'); }}>Recuperar</button>
+                    <button className="chip" onClick={() => setApagarFicha(f.id)}>Excluir de vez</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {caps.length + fichas.length > 0 && <div className="lbl">Livros</div>}
         {lista.length === 0 ? (
-          caps.length ? <div className="meta">Nenhum livro na lixeira.</div> : <div className="vazio"><div className="ic"><Icon n="lixo" /></div><b>A lixeira está vazia</b></div>
+          caps.length + fichas.length ? <div className="meta">Nenhum livro na lixeira.</div> : <div className="vazio"><div className="ic"><Icon n="lixo" /></div><b>A lixeira está vazia</b></div>
         ) : (
           <div className="stack">
             {lista.map((l) => (
@@ -65,6 +85,18 @@ export function Lixeira() {
             <div className="row2">
               <button className="btn ghost" onClick={() => setApagarCap(null)}>Cancelar</button>
               <button className="btn danger" onClick={() => { const id = apagarCap; mudar((d) => ({ ...d, capitulos: d.capitulos.filter((x) => x.id !== id) })); setApagarCap(null); avisar('Excluído de vez'); }}>Excluir</button>
+            </div>
+          </div>
+        </Sheet>
+      )}
+      {apagarFicha && (
+        <Sheet onClose={() => setApagarFicha(null)}>
+          <div className="confirm">
+            <h4>Excluir a ficha de vez?</h4>
+            <p>Tudo o que foi escrito nela sai. Isso não pode ser desfeito.</p>
+            <div className="row2">
+              <button className="btn ghost" onClick={() => setApagarFicha(null)}>Cancelar</button>
+              <button className="btn danger" onClick={() => { const id = apagarFicha; mudar((d) => ({ ...d, fichas: d.fichas.filter((x) => x.id !== id) })); setApagarFicha(null); avisar('Excluída de vez'); }}>Excluir</button>
             </div>
           </div>
         </Sheet>

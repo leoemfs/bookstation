@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12). Próxima da fila: **F5** (fichas, relações, comandos / e "aparece em").
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 parte 1**, fichas (v0.7.0, 24/12). Próxima: **F5 parte 2** (relações e ligações entre fichas).
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -11,7 +11,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12). Próxima da fila
 | F2 | Capítulos + editor (fontes, cor da página, autosave, contador) | G | **feito** (v0.2.0 e v0.3.0) |
 | F3 | Rascunhos + caixa de ideias (captura rápida, transferir, **tags**, incluindo a tag "Cocriação IA") | M | **feito** (v0.4.0) |
 | F3b | **Copiar para IA**: texto simples (capítulo, vários ou livro + guia + fichas + pedido pronto de coerência) para colar no chat da IA | P | **feito** (v0.4.0; guia e fichas entram na F5/F6) |
-| F4 | Personagens e locais (fichas, relações, participações) | G | anotado (construído como F5 na fila) |
+| F4 | Personagens e locais (fichas, relações, participações) | G | **em construção** (F5 da fila; parte 1 feita) |
 | F5 | Comandos `/` e conexões reversas | M | anotado |
 | F6 | Guia do livro + preparar contexto para IA | M | anotado |
 | F7 | Climas, imagens, cenas | M | anotado |
@@ -40,7 +40,10 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
 2. **F2** Editor (P3) · G: ~~parte 1~~ v0.2.0, ~~parte 2 (aparência, manuscrito, histórico, busca, foco, atalhos)~~ v0.3.0
 3. ~~**F3 + F3b** Ideias com tags, rascunhos, Copiar para IA~~ feito v0.4.0
 4. ~~**F4** Capítulos, cenas, estrutura~~ feito v0.5.0
-5. **F5** Fichas e relações + comandos `/` e "aparece em" (P5, P3) · G, dividir
+5. **F5** (P5, P3) · G, em 3 partes, um PR por parte:
+   - ~~parte 1: fichas de personagens, locais e climas~~ feito v0.7.0
+   - parte 2: relações entre personagens e ligações entre fichas (“Ligado a”)
+   - parte 3: `/` no editor (na linha da barra v2), “aparece em”, fichas na cena e no capítulo, objeto e evento
 6. **F6** Guia do livro completo + contexto para IA (P2) · P
 7. **F8** Leitor (P6) · M
 8. **F12x** Comunidade como **experiência dentro do app** (P1, P7) · M, **baixa prioridade**
@@ -49,6 +52,7 @@ Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA 
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
+- **Testar no celular de verdade:** a barra do editor v2 fica colada no teclado? (Leonardo ainda não testou em 24/12.)
 - **Nota do autor (E7 do editor v2)**: bloco que não sai no leitor, na contagem nem no Copiar para IA. Ficou para depois (`futuro/SESSOES-E-EDITOR-V2.md`).
 - Gmail só para os apps (dono dos projetos Google Cloud, conta da IA e servidor). Um projeto Google por app.
 - Personalização das barras: barra de baixo que se recolhe ao rolar (opção liga/desliga). A de cima fica fixa.
@@ -74,4 +78,7 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - Editor igual ao do CP Hub no celular: faixa de formatação colada em cima do teclado, com Pronto, v0.5.1 (23/11/2026).
 - Editor v2 (E1 a E6), v0.6.0 (23/12/2026): barra em uma linha, Estilo e Aa compactos, checklist, subir/descer parágrafo, travessão, menu ⋮ no topo, buscar e trocar.
   Decisões: "Trocar todos" só muda o que for igual ao digitado (maiúsculas e acentos), para trocar "Ana" sem estragar "semana". Lista numerada e Limpar formatação ficaram no fim da barra; "Pronto" só aparece no celular; o ⋮ só existe nos capítulos.
+- F5 parte 1: fichas de personagens, locais e climas, v0.7.0 (24/12/2026): lista com grupos, filtro e busca; seções com contador; perguntas para pensar; caminho do local; arquivar, duplicar, lixeira, backup, duplicar livro e Copiar para IA incluem as fichas.
+  Decisões (24/12): F5 em 3 partes; **imagens (galeria e fotos) ficam para a F7**, até lá a ficha mostra a inicial com cor; mapa de relações na F9.
+  Correção junto: a busca da Biblioteca deixava um espaço vazio grande no alto (desde a v0.6.0).
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

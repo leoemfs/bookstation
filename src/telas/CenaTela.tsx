@@ -35,7 +35,7 @@ export function CenaTela({ livroId, cenaId }: { livroId: string; cenaId: string 
         ))}
         {s.mostrarModelo && <div className="meta" style={{ margin: '0 2px 12px' }}>Cenas que não mudam nada costumam ser as primeiras a cortar na revisão.</div>}
         <div className="lbl">Participam</div>
-        <div className="meta">Personagens e locais chegam com as fichas, na F5.</div>
+        <div className="meta">Ligar personagens e locais à cena chega em breve (F5, parte 3).</div>
         <div className="stack" style={{ marginTop: 16 }}>
           <button className="btn" onClick={() => ir({ tela: 'editor', id: livroId, cap: s.capituloId })}><Icon n="caneta" /> Escrever no capítulo</button>
           <div className="row2">

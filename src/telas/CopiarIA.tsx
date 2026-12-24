@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { contar, doLivro, numero } from '../capitulos.ts';
+import { fichasDoLivro } from '../fichas.ts';
 import { textoParaDoc } from '../ideias.ts';
 import { montarTextoIA, PEDIDOS, type Pedido } from '../ia.ts';
 import { ir, useApp } from '../store.tsx';
@@ -17,13 +18,16 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
   const [tipo, idAlvo] = alvo.split('.');
   const capAlvo = tipo === 'cap' ? caps.find((c) => c.id === idAlvo) : undefined;
   const rascunho = tipo === 'rasc' ? dados.rascunhos.find((r) => r.id === idAlvo) : undefined;
-  const [escopo, setEscopo] = useState<Escopo>(capAlvo || rascunho ? 'este' : 'todos');
+  const ficha = tipo === 'ficha' ? dados.fichas.find((f) => f.id === idAlvo && f.livroId === livroId && f.excluidoEm === null) : undefined;
+  const fichas = fichasDoLivro(dados.fichas, livroId);
+  const [comFichas, setComFichas] = useState(false);
+  const [escopo, setEscopo] = useState<Escopo>(capAlvo || rascunho || ficha ? 'este' : 'todos');
   const [escolhidos, setEscolhidos] = useState<string[]>(capAlvo ? [capAlvo.id] : []);
   const [incluirLivro, setIncluirLivro] = useState(true);
   const ideiasIA = dados.ideias.filter((i) => i.livroId === livroId && !i.arquivada && i.tags.includes('Cocriação IA'));
   const [comIdeias, setComIdeias] = useState(false);
-  const [pedido, setPedido] = useState<Pedido>('coerencia');
-  const [livre, setLivre] = useState('');
+  const [pedido, setPedido] = useState<Pedido>(ficha ? 'livre' : 'coerencia');
+  const [livre, setLivre] = useState(ficha ? 'Leia a ficha abaixo e me faça perguntas para aprofundar o que falta ou se contradiz. Não invente fatos por mim.' : '');
   const [colar, setColar] = useState(false);
   const [resposta, setResposta] = useState('');
   const area = useRef<HTMLTextAreaElement>(null);
@@ -34,10 +38,12 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
     capitulos: selecionados.map((cap) => ({ cap, numero: numero(dados.capitulos, cap) })),
     rascunho: escopo === 'este' ? rascunho : null,
     ideias: comIdeias ? ideiasIA : [],
+    fichas: comFichas ? (ficha && escopo === 'este' && !fichas.includes(ficha) ? [ficha, ...fichas] : fichas) : escopo === 'este' && ficha ? [ficha] : [],
+    todasFichas: dados.fichas,
     pedido,
     pedidoLivre: livre,
     incluirLivro,
-  }) : '', [livro, selecionados, rascunho, escopo, comIdeias, ideiasIA, pedido, livre, incluirLivro, dados.capitulos]);
+  }) : '', [livro, selecionados, rascunho, escopo, comIdeias, ideiasIA, pedido, livre, incluirLivro, dados.capitulos, dados.fichas, comFichas, ficha]);
   if (!livro) return null;
   const palavras = contar(texto).palavras;
 
@@ -52,7 +58,7 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
     }
   }
 
-  const nomeAlvo = capAlvo ? `Cap. ${numero(dados.capitulos, capAlvo)}` : rascunho ? 'Este rascunho' : '';
+  const nomeAlvo = capAlvo ? `Cap. ${numero(dados.capitulos, capAlvo)}` : rascunho ? 'Este rascunho' : ficha ? ficha.nome || 'Esta ficha' : '';
   return (
     <>
       <Topo cima={capAlvo ? `Cap. ${numero(dados.capitulos, capAlvo)}` : livro.titulo} tela="Copiar para IA" />
@@ -72,9 +78,10 @@ export function CopiarIA({ livroId, alvo }: { livroId: string; alvo: string }) {
         <div className="lbl">Incluir junto</div>
         <div className="row">
           <button className={`chip${incluirLivro ? ' on' : ''}`} onClick={() => setIncluirLivro(!incluirLivro)}>Dados do livro</button>
+          {fichas.length > 0 && <button className={`chip${comFichas ? ' on' : ''}`} onClick={() => setComFichas(!comFichas)}>{ficha ? 'Todas as fichas' : 'Fichas'} ({fichas.length})</button>}
           {ideiasIA.length > 0 && <button className={`chip ia${comIdeias ? ' on' : ''}`} onClick={() => setComIdeias(!comIdeias)}>Ideias “Cocriação IA” ({ideiasIA.length})</button>}
         </div>
-        <div className="meta" style={{ margin: '6px 2px 0' }}>O guia do livro e as fichas entram aqui quando existirem (F5 e F6).</div>
+        <div className="meta" style={{ margin: '6px 2px 0' }}>O guia do livro entra aqui quando existir (F6).</div>
         <div className="lbl">Pedido pronto</div>
         <div className="row">{PEDIDOS.map((p) => <button key={p.v} className={`chip${pedido === p.v ? ' on' : ''}`} onClick={() => setPedido(p.v)}>{p.l}</button>)}</div>
         {pedido === 'livre' && <textarea className="inp" style={{ marginTop: 10 }} value={livre} onChange={(e) => setLivre(e.target.value)} placeholder="O que você quer que a IA faça? Ex.: três jeitos de terminar a cena do farol sem revelar o segredo." />}

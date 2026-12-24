@@ -29,7 +29,7 @@ export function CapituloTela({ livroId, capId }: { livroId: string; capId: strin
         <div className="campo"><label htmlFor="res">Resumo</label><textarea id="res" className="inp" value={c.resumo} onChange={(e) => set({ resumo: e.target.value })} placeholder="O que acontece, em poucas frases." /></div>
         <div className="campo"><label htmlFor="obj">Objetivo narrativo</label><textarea id="obj" className="inp" value={c.objetivo} onChange={(e) => set({ objetivo: e.target.value })} placeholder="O que este capítulo precisa mudar na história?" /></div>
         <div className="lbl">Quem e onde</div>
-        <div className="meta">Personagens e locais ligados (pelas referências / do texto) chegam com as fichas, na F5.</div>
+        <div className="meta">Personagens e locais citados com / no texto aparecem aqui em breve (F5, parte 3).</div>
         <div className="lbl"><span>Cenas · {cenas.length}</span><button className="link-btn" onClick={novaC}>+ cena</button></div>
         <div className="stack" style={{ gap: 8 }}>
           {cenas.map((s, j) => <button key={s.id} className="cena grande" onClick={() => ir({ tela: 'cena', id: livroId, cap: c.id, cena: s.id })}><span className="meta">{j + 1}</span>{s.titulo || 'Cena sem título'}<small>{s.momento}</small></button>)}

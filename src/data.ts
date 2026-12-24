@@ -137,6 +137,31 @@ export interface Rascunho {
   editadoEm: number;
 }
 
+export type TipoFicha = 'personagem' | 'local' | 'clima';
+/** Ficha do universo do livro. As seções e os nomes dos campos ficam em fichas.ts. */
+export interface Ficha {
+  id: string;
+  livroId: string;
+  tipo: TipoFicha;
+  nome: string;
+  /** Função do personagem ou categoria do local/clima. */
+  categoria: string;
+  /** Local inventado (não existe no mundo real). */
+  ficticio: boolean;
+  /** Local que contém este (só locais) ou null. */
+  dentroDe: string | null;
+  /** Descrição curta, a que aparece na lista. */
+  resumo: string;
+  campos: Record<string, string>;
+  /** Cor do quadrinho com a inicial (índice em CORES_FICHA). */
+  cor: number;
+  arquivada: boolean;
+  /** Na lixeira desde (ms) ou null. */
+  excluidoEm: number | null;
+  criadoEm: number;
+  editadoEm: number;
+}
+
 export const TAGS_PADRAO = ['Cocriação IA', 'Diálogo', 'Cena', 'Reviravolta', 'Personagem', 'Lugar', 'Frase'];
 
 export interface Ajustes {
@@ -154,6 +179,7 @@ export interface Dados {
   versoes: Versao[];
   ideias: Ideia[];
   rascunhos: Rascunho[];
+  fichas: Ficha[];
   ajustes: Ajustes;
 }
 
@@ -272,6 +298,18 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     const pg = Array.isArray(i.perguntas) ? i.perguntas : [];
     return [{ id: str(i.id), livroId: cap.livroId, capituloId: cap.id, ordem: num(i.ordem, 0), titulo: str(i.titulo), momento: str(i.momento), clima: str(i.clima), resumo: str(i.resumo), perguntas: PERGUNTAS_CENA.map((_, k) => str(pg[k])), mostrarModelo: i.mostrarModelo !== false, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
   });
+  const vistosFicha = new Set<string>();
+  const lidas: Ficha[] = (Array.isArray(r.fichas) ? r.fichas : []).flatMap((x) => {
+    const i = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
+    const tipo = (['personagem', 'local', 'clima'] as const).find((t) => t === i?.tipo);
+    if (!i || !tipo || !str(i.id) || !ids.has(str(i.livroId)) || vistosFicha.has(str(i.id))) return [];
+    vistosFicha.add(str(i.id));
+    const criadoEm = num(i.criadoEm, agora);
+    const campos = i.campos && typeof i.campos === 'object' && !Array.isArray(i.campos) ? Object.fromEntries(Object.entries(i.campos).filter((e): e is [string, string] => typeof e[1] === 'string')) : {};
+    return [{ id: str(i.id), livroId: str(i.livroId), tipo, nome: str(i.nome), categoria: str(i.categoria), ficticio: i.ficticio === true, dentroDe: typeof i.dentroDe === 'string' ? i.dentroDe : null, resumo: str(i.resumo), campos, cor: Math.max(0, Math.floor(num(i.cor, 0))), arquivada: i.arquivada === true, excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+  });
+  // "fica dentro de" só vale para um local do mesmo livro
+  const fichas = lidas.map((f) => (f.dentroDe && !(f.tipo === 'local' && lidas.some((p) => p.id === f.dentroDe && p.id !== f.id && p.tipo === 'local' && p.livroId === f.livroId)) ? { ...f, dentroDe: null } : f));
   return {
     versao: 1,
     salvoEm: num(r.salvoEm, 0),
@@ -281,6 +319,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     versoes,
     ideias,
     rascunhos,
+    fichas,
     ajustes: {
       barraRecolhe: typeof a.barraRecolhe === 'boolean' ? a.barraRecolhe : AJUSTES_PADRAO.barraRecolhe,
       tema: oneOf(a.tema, ['escuro', 'claro', 'sistema'] as const, AJUSTES_PADRAO.tema),

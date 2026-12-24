@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { normalize, type Dados } from './data.ts';
+import { normalize, type Dados, type TipoFicha } from './data.ts';
 import { dbGet, dbSet, gravarEmergencia, lerEmergencia, pedirPersistencia } from './db.ts';
 import { limparLixeira } from './livros.ts';
 import { Importar } from './Importar.tsx';
@@ -21,6 +21,9 @@ import { Capitulos } from './telas/Capitulos.tsx';
 import { CapituloTela } from './telas/CapituloTela.tsx';
 import { CenaTela } from './telas/CenaTela.tsx';
 import { Estrutura } from './telas/Estrutura.tsx';
+import { Fichas, ICONE_FICHA, NovaFicha } from './telas/Fichas.tsx';
+import { FichaTela } from './telas/FichaTela.tsx';
+import { limparFichasLixeira, tipoDaArea, tipoInfo } from './fichas.ts';
 import { limparCapsLixeira, novoCapitulo, semOrfaos } from './capitulos.ts';
 import { semOrfas } from './versoes.ts';
 import { novoId } from './livros.ts';
@@ -35,6 +38,7 @@ export function App() {
   const [mais, setMais] = useState(false);
   const [captura, setCaptura] = useState(false);
   const [trazer, setTrazer] = useState(false);
+  const [novaFicha, setNovaFicha] = useState<TipoFicha | null>(null);
   const [some, setSome] = useState(false);
   const avisouReserva = useRef(false);
   const atual = useRef<Dados | null>(null);
@@ -47,7 +51,7 @@ export function App() {
       const e = emerg ? normalize(emerg) : null;
       const d = e && e.salvoEm > banco.salvoEm ? e : banco;
       if (d === e) dbSet(CHAVE, e);
-      const ok = { ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()) };
+      const ok = { ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()) };
       atual.current = ok;
       setDados(ok);
     }, () => {
@@ -58,7 +62,7 @@ export function App() {
     const aoSair = () => { if (atual.current) gravarEmergencia(atual.current); };
     document.addEventListener('visibilitychange', aoFechar);
     addEventListener('pagehide', aoSair);
-    const onHash = () => { setRota(lerRota(location.hash)); setMais(false); setCaptura(false); setTrazer(false); scrollTo(0, 0); setSome(false); };
+    const onHash = () => { setRota(lerRota(location.hash)); setMais(false); setCaptura(false); setTrazer(false); setNovaFicha(null); scrollTo(0, 0); setSome(false); };
     addEventListener('hashchange', onHash);
     return () => {
       removeEventListener('hashchange', onHash);
@@ -102,7 +106,7 @@ export function App() {
     if (n.livros !== d.livros) n = { ...n, capitulos: semOrfaos(n.capitulos, new Set(n.livros.map((l) => l.id))) };
     if (n.livros !== d.livros) {
       const ls = new Set(n.livros.map((l) => l.id));
-      n = { ...n, ideias: n.ideias.filter((i) => !i.livroId || ls.has(i.livroId)), rascunhos: n.rascunhos.filter((r) => ls.has(r.livroId)) };
+      n = { ...n, ideias: n.ideias.filter((i) => !i.livroId || ls.has(i.livroId)), rascunhos: n.rascunhos.filter((r) => ls.has(r.livroId)), fichas: n.fichas.filter((f) => ls.has(f.livroId)) };
     }
     if (n.capitulos !== d.capitulos) {
       const cs = new Set(n.capitulos.map((c) => c.id));
@@ -118,7 +122,7 @@ export function App() {
     pedirPersistencia();
   };
 
-  const noLivro = rota.tela === 'livro' || rota.tela === 'area' || rota.tela === 'editor' || rota.tela === 'rascunho' || rota.tela === 'ia' || rota.tela === 'capitulo' || rota.tela === 'cena';
+  const noLivro = rota.tela === 'livro' || rota.tela === 'area' || rota.tela === 'editor' || rota.tela === 'rascunho' || rota.tela === 'ia' || rota.tela === 'capitulo' || rota.tela === 'cena' || rota.tela === 'ficha';
   const noEditor = rota.tela === 'editor';
   const livroId = noLivro ? rota.id : '';
   const barra: [IconName, string, Rota | null | (() => void)][] = noEditor
@@ -126,7 +130,9 @@ export function App() {
     : noLivro
     ? [['casa', 'Painel', { tela: 'livro', id: livroId }], ['lista', 'Capítulos', { tela: 'area', id: livroId, area: 'capitulos' }], ['mais', '', null], ['pessoa', 'Fichas', { tela: 'area', id: livroId, area: 'fichas' }], ['ideia', 'Ideias', { tela: 'area', id: livroId, area: 'ideias' }]]
     : [['lib', 'Biblioteca', { tela: 'biblioteca' }], ['ideia', 'Ideias', { tela: 'ideias' }], ['mais', '', null], ['globo', 'Comunidade', { tela: 'comunidade' }], ['engrenagem', 'Ajustes', { tela: 'ajustes' }]];
-  const ativo = (r: Rota | null | (() => void)) => !!r && typeof r !== 'function' && JSON.stringify(r) === JSON.stringify(rota);
+  // aba aberta em Fichas (personagens, locais, climas, imagens, relações); null fora de Fichas
+  const abaFichas = (rota.tela === 'area' && ['fichas', 'personagens', 'locais', 'climas', 'imagens', 'relacoes'].includes(rota.area)) || rota.tela === 'ficha' ? rota.area : null;
+  const ativo = (r: Rota | null | (() => void)) => !!r && typeof r !== 'function' && (r.tela === 'area' && r.area === 'fichas' ? !!abaFichas : JSON.stringify(r) === JSON.stringify(rota));
   const novoCap = () => {
     const id = novoId();
     mudar((d) => ({ ...d, capitulos: [...d.capitulos, novoCapitulo(d.capitulos, livroId, Date.now(), id)] }));
@@ -135,6 +141,8 @@ export function App() {
   };
   const inserir = (fn: () => void) => () => { setMais(false); setTimeout(fn, 0); };
   const breve = (fase: string) => () => { setMais(false); avisar(`Chega na fase ${fase}`); };
+
+  const botaoFicha = (t: TipoFicha) => <button key={t} className="act" onClick={() => { setMais(false); setNovaFicha(t); }}><span className="ic"><Icon n={ICONE_FICHA[t]} /></span>{tipoInfo(t).l}</button>;
 
   return (
     <Ctx.Provider value={{ dados, mudar }}>
@@ -145,7 +153,9 @@ export function App() {
       {rota.tela === 'area' && rota.area === 'rascunhos' && <Rascunhos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'capitulos' && <Capitulos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'estrutura' && <Estrutura livroId={rota.id} />}
-      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura'].includes(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
+      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'fichas'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
+      {rota.tela === 'area' && (rota.area === 'fichas' || tipoDaArea(rota.area)) && <Fichas livroId={rota.id} area={rota.area} key={rota.area} />}
+      {rota.tela === 'ficha' && <FichaTela livroId={rota.id} fichaId={rota.ficha} key={rota.ficha} />}
       {rota.tela === 'capitulo' && <CapituloTela livroId={rota.id} capId={rota.cap} key={rota.cap} />}
       {rota.tela === 'cena' && <CenaTela livroId={rota.id} cenaId={rota.cena} key={rota.cena} />}
       {rota.tela === 'rascunho' && <Suspense fallback={null}><RascunhoTela livroId={rota.id} rascId={rota.rasc} key={rota.rasc} /></Suspense>}
@@ -171,7 +181,7 @@ export function App() {
       )}
 
       {mais && (
-        <Sheet titulo={noEditor ? 'Inserir no capítulo' : noLivro ? `Criar em ${dados.livros.find((l) => l.id === livroId)?.titulo ?? 'livro'}` : 'Criar na Biblioteca'} onClose={() => setMais(false)}>
+        <Sheet titulo={noEditor ? 'Inserir no capítulo' : abaFichas ? 'Criar em Fichas' : noLivro ? `Criar em ${dados.livros.find((l) => l.id === livroId)?.titulo ?? 'livro'}` : 'Criar na Biblioteca'} onClose={() => setMais(false)}>
           <div className="acts">
             {noEditor ? (
               <>
@@ -185,12 +195,20 @@ export function App() {
                   <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
                 ))}
               </>
+            ) : abaFichas ? (
+              <>
+                {({ locais: ['local'], climas: ['clima', 'local'], imagens: ['personagem', 'local', 'clima'] } as Record<string, TipoFicha[]>)[abaFichas]?.map(botaoFicha) ?? botaoFicha('personagem')}
+                {([['copia', 'Relação', 'F5, parte 2'], ['imagem', 'Imagem', 'F7'], ['bussola', 'Objeto ou evento', 'F5, parte 3']] as [IconName, string, string][]).map(([ic, t, f]) => (
+                  <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
+                ))}
+              </>
             ) : noLivro ? (
               <>
                 <button className="act" onClick={novoCap}><span className="ic"><Icon n="lista" /></span>Capítulo</button>
                 <button className="act" onClick={() => { setMais(false); setCaptura(true); }}><span className="ic"><Icon n="ideia" /></span>Ideia rápida</button>
                 <button className="act" onClick={() => { setMais(false); const id = criarRascunho(mudar, livroId); ir({ tela: 'rascunho', id: livroId, rasc: id }); }}><span className="ic"><Icon n="rascunho" /></span>Rascunho</button>
-                {([['pessoa', 'Personagem', 'F5'], ['local', 'Local', 'F5'], ['imagem', 'Imagem', 'F5']] as [IconName, string, string][]).map(([ic, t, f]) => (
+                {(['personagem', 'local', 'clima'] as TipoFicha[]).map(botaoFicha)}
+                {([['imagem', 'Imagem', 'F7']] as [IconName, string, string][]).map(([ic, t, f]) => (
                   <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
                 ))}
                 <div className="sep" />
@@ -211,6 +229,7 @@ export function App() {
           <CapturaIdeia livroId={noLivro ? livroId : null} autoFocus aoSalvar={() => setCaptura(false)} />
         </Sheet>
       )}
+      {novaFicha && <NovaFicha livroId={livroId} tipo={novaFicha} onClose={() => setNovaFicha(null)} key={novaFicha} />}
       {trazer && (
         <Sheet titulo="Trazer rascunho para o capítulo" onClose={() => setTrazer(false)}>
           <div className="menu">
