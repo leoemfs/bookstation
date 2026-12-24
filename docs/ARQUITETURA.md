@@ -20,7 +20,8 @@ exportado/importado sozinho.
 | rascunhos | id, livroId, titulo, conteudo, tags, situacao, capituloId? |
 | ideias | id, livroId, texto, criadoEm, destino? |
 | fichas | id, livroId, tipo (personagem/local/clima; depois objeto/evento), nome, categoria, ficticio, dentroDe? (local que contém), resumo, campos{…}, cor, arquivada, excluidoEm (seções e campos em `src/fichas.ts`; imagemId? na F7) |
-| relacoes | id, livroId, deId, paraId, tipo, descricao |
+| relacoes | id, livroId, deId, paraId, tipo, descricao, criadoEm, editadoEm (uma só para as duas fichas; regras em `src/relacoes.ts`) |
+| ligacoes | id, livroId, aId, bId (“Ligado a”, sem lado certo) |
 | imagens | id, livroId, arquivo(blob), titulo, categoria, tags, ligações |
 | historico | id, livroId, alvoId, conteudo, data |
 

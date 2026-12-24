@@ -6,6 +6,7 @@ import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet } from '../ui.tsx';
 import { Inicial } from './Fichas.tsx';
+import { LigadoA, RelacoesDaFicha, UsadoEm } from './Relacoes.tsx';
 
 /** Caixa de texto que cresce com o que se escreve. */
 function Texto({ id, valor, mudar, placeholder, rotulo, className = '' }: { id?: string; valor: string; mudar: (v: string) => void; placeholder: string; rotulo?: string; className?: string }) {
@@ -82,6 +83,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
                 <div className="fld"><label htmlFor="funcao">Função</label><select id="funcao" value={cat.v} onChange={(e) => set({ categoria: e.target.value })}>{CATEGORIAS.personagem.map((c) => <option key={c.v} value={c.v}>{c.l}</option>)}</select></div>
               </SecaoAbre>
             ) : <SecaoAbre key={s.k} titulo={s.t} n={preenchidos(f, s)} de={s.campos.length} inicio={s.k === 'per'}>{linhas(s)}</SecaoAbre>)}
+            <RelacoesDaFicha ficha={f} />
           </>
         )}
 
@@ -101,6 +103,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
               {secoes[0].campos.map(([k, n, ic]) => <div key={k} className="sn"><b aria-hidden="true">{ic}</b><div><small>{n}</small><Texto valor={f.campos[k] ?? ''} mudar={(v) => setCampo(k, v)} placeholder="Toque para descrever" rotulo={n} /></div></div>)}
             </div>
             <SecaoAbre titulo={secoes[1].t} n={preenchidos(f, secoes[1])} de={secoes[1].campos.length} inicio={false}>{linhas(secoes[1])}</SecaoAbre>
+            <LigadoA ficha={f} />
           </>
         )}
 
@@ -111,10 +114,11 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
             <div className="row" style={{ marginBottom: 10 }}>{chipsDe(CATEGORIAS.clima)}</div>
             {descricao('Em uma frase, para reconhecer na lista.')}
             {secoes.map((s) => <div key={s.k} className="half"><h2>{s.k === 'cli' ? '☁' : '✦'} {s.t}</h2>{linhas(s)}</div>)}
+            <UsadoEm ficha={f} />
           </>
         )}
 
-        <div className="meta" style={{ margin: '14px 2px' }}>{f.tipo === 'personagem' ? 'As relações e o “aparece em” chegam nas próximas partes.' : 'As ligações e o “aparece em” chegam nas próximas partes.'}</div>
+        <div className="meta" style={{ margin: '14px 2px' }}>O “aparece em” (capítulos e cenas) chega na próxima parte.</div>
         <div className="row2">
           <button className="btn ghost" onClick={() => ir({ tela: 'ia', id: livroId, alvo: `ficha.${f.id}` })}>Copiar p/ IA</button>
           <button className="btn ghost" onClick={() => setFolha('menu')}>Mais opções</button>
@@ -143,7 +147,7 @@ export function FichaTela({ livroId, fichaId }: { livroId: string; fichaId: stri
         <Sheet onClose={fechar}>
           <div className="confirm">
             <h4>Mover ficha para a lixeira?</h4>
-            <p>O texto dos capítulos não muda. Dá para recuperar por 30 dias.</p>
+            <p>O texto dos capítulos não muda. As relações e ligações dela somem das outras fichas e voltam se você recuperar (até 30 dias).</p>
             <div className="row2">
               <button className="btn ghost" onClick={fechar}>Cancelar</button>
               <button className="btn danger" onClick={() => { mudar((d) => ({ ...d, fichas: fichaParaLixeira(d.fichas, f.id, Date.now()) })); avisar('Ficha na lixeira'); ir({ tela: 'area', id: livroId, area: info.area }, true); }}>Excluir</button>

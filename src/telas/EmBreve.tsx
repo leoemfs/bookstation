@@ -11,7 +11,6 @@ const TEXTOS: Record<string, [IconName, string]> = {
   rascunhos: ['rascunho', 'Rascunhos soltos, com vínculo opcional a capítulos e transferência sem perder o original.'],
   editor: ['caneta', 'Editor com fontes, cor da página, bloco manuscrito, comandos / e salvamento automático.'],
   imagens: ['imagem', 'Galeria do livro, para usar como referência nas fichas e ao escrever.'],
-  relacoes: ['pessoa', 'Quem é quem para quem: família, amizade, rivalidade… A relação aparece nas duas fichas.'],
   guia: ['bussola', 'Identidade, direção narrativa e planejamento do livro, tudo opcional.'],
   biblia: ['estrela', 'As regras do mundo do livro, num lugar só.'],
 };
@@ -22,7 +21,7 @@ export function EmBreve({ area, livroId }: { area: string; livroId?: string }) {
   const livro = livroId ? dados.livros.find((l) => l.id === livroId) : undefined;
   const info = AREAS[area] ?? { nome: area === 'comunidade' ? 'Comunidade' : 'Ideias', fase: area === 'comunidade' ? 'final' : 'F3' };
   const [ic, txt] = TEXTOS[area] ?? (['estrela', ''] as [IconName, string]);
-  const emFichas = livroId && (area === 'imagens' || area === 'relacoes');
+  const emFichas = livroId && area === 'imagens';
   return (
     <>
       <Topo cima={livro ? livro.titulo : 'Biblioteca'} tela={emFichas ? 'Fichas' : info.nome} />

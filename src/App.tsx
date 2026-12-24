@@ -22,8 +22,10 @@ import { CapituloTela } from './telas/CapituloTela.tsx';
 import { CenaTela } from './telas/CenaTela.tsx';
 import { Estrutura } from './telas/Estrutura.tsx';
 import { Fichas, ICONE_FICHA, NovaFicha } from './telas/Fichas.tsx';
+import { FolhaRelacao, Relacoes } from './telas/Relacoes.tsx';
 import { FichaTela } from './telas/FichaTela.tsx';
 import { limparFichasLixeira, tipoDaArea, tipoInfo } from './fichas.ts';
+import { semVinculosSoltos } from './relacoes.ts';
 import { limparCapsLixeira, novoCapitulo, semOrfaos } from './capitulos.ts';
 import { semOrfas } from './versoes.ts';
 import { novoId } from './livros.ts';
@@ -39,6 +41,7 @@ export function App() {
   const [captura, setCaptura] = useState(false);
   const [trazer, setTrazer] = useState(false);
   const [novaFicha, setNovaFicha] = useState<TipoFicha | null>(null);
+  const [novaRelacao, setNovaRelacao] = useState(false);
   const [some, setSome] = useState(false);
   const avisouReserva = useRef(false);
   const atual = useRef<Dados | null>(null);
@@ -51,7 +54,7 @@ export function App() {
       const e = emerg ? normalize(emerg) : null;
       const d = e && e.salvoEm > banco.salvoEm ? e : banco;
       if (d === e) dbSet(CHAVE, e);
-      const ok = { ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()) };
+      const ok = semVinculosSoltos({ ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()) });
       atual.current = ok;
       setDados(ok);
     }, () => {
@@ -62,7 +65,7 @@ export function App() {
     const aoSair = () => { if (atual.current) gravarEmergencia(atual.current); };
     document.addEventListener('visibilitychange', aoFechar);
     addEventListener('pagehide', aoSair);
-    const onHash = () => { setRota(lerRota(location.hash)); setMais(false); setCaptura(false); setTrazer(false); setNovaFicha(null); scrollTo(0, 0); setSome(false); };
+    const onHash = () => { setRota(lerRota(location.hash)); setMais(false); setCaptura(false); setTrazer(false); setNovaFicha(null); setNovaRelacao(false); scrollTo(0, 0); setSome(false); };
     addEventListener('hashchange', onHash);
     return () => {
       removeEventListener('hashchange', onHash);
@@ -108,6 +111,8 @@ export function App() {
       const ls = new Set(n.livros.map((l) => l.id));
       n = { ...n, ideias: n.ideias.filter((i) => !i.livroId || ls.has(i.livroId)), rascunhos: n.rascunhos.filter((r) => ls.has(r.livroId)), fichas: n.fichas.filter((f) => ls.has(f.livroId)) };
     }
+    // relações e ligações de fichas que saíram de vez também saem
+    if (n.fichas !== d.fichas) n = semVinculosSoltos(n);
     if (n.capitulos !== d.capitulos) {
       const cs = new Set(n.capitulos.map((c) => c.id));
       if (n.versoes.length) n = { ...n, versoes: semOrfas(n.versoes, cs) };
@@ -143,6 +148,7 @@ export function App() {
   const breve = (fase: string) => () => { setMais(false); avisar(`Chega na fase ${fase}`); };
 
   const botaoFicha = (t: TipoFicha) => <button key={t} className="act" onClick={() => { setMais(false); setNovaFicha(t); }}><span className="ic"><Icon n={ICONE_FICHA[t]} /></span>{tipoInfo(t).l}</button>;
+  const botaoRelacao = <button className="act" onClick={() => { setMais(false); setNovaRelacao(true); }}><span className="ic"><Icon n="ligar" /></span>Relação</button>;
 
   return (
     <Ctx.Provider value={{ dados, mudar }}>
@@ -153,8 +159,9 @@ export function App() {
       {rota.tela === 'area' && rota.area === 'rascunhos' && <Rascunhos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'capitulos' && <Capitulos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'estrutura' && <Estrutura livroId={rota.id} />}
-      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'fichas'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
+      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'fichas', 'relacoes'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
       {rota.tela === 'area' && (rota.area === 'fichas' || tipoDaArea(rota.area)) && <Fichas livroId={rota.id} area={rota.area} key={rota.area} />}
+      {rota.tela === 'area' && rota.area === 'relacoes' && <Relacoes livroId={rota.id} />}
       {rota.tela === 'ficha' && <FichaTela livroId={rota.id} fichaId={rota.ficha} key={rota.ficha} />}
       {rota.tela === 'capitulo' && <CapituloTela livroId={rota.id} capId={rota.cap} key={rota.cap} />}
       {rota.tela === 'cena' && <CenaTela livroId={rota.id} cenaId={rota.cena} key={rota.cena} />}
@@ -197,8 +204,10 @@ export function App() {
               </>
             ) : abaFichas ? (
               <>
+                {abaFichas === 'relacoes' && botaoRelacao}
                 {({ locais: ['local'], climas: ['clima', 'local'], imagens: ['personagem', 'local', 'clima'] } as Record<string, TipoFicha[]>)[abaFichas]?.map(botaoFicha) ?? botaoFicha('personagem')}
-                {([['copia', 'Relação', 'F5, parte 2'], ['imagem', 'Imagem', 'F7'], ['bussola', 'Objeto ou evento', 'F5, parte 3']] as [IconName, string, string][]).map(([ic, t, f]) => (
+                {(abaFichas === 'personagens' || abaFichas === 'fichas') && botaoRelacao}
+                {([['imagem', 'Imagem', 'F7'], ['bussola', 'Objeto ou evento', 'F5, parte 3']] as [IconName, string, string][]).map(([ic, t, f]) => (
                   <button key={t} className="act breve" onClick={breve(f)}><span className="ic"><Icon n={ic} /></span>{t}<small>em breve</small></button>
                 ))}
               </>
@@ -230,6 +239,7 @@ export function App() {
         </Sheet>
       )}
       {novaFicha && <NovaFicha livroId={livroId} tipo={novaFicha} onClose={() => setNovaFicha(null)} key={novaFicha} />}
+      {novaRelacao && <FolhaRelacao livroId={livroId} de={rota.tela === 'ficha' && dados.fichas.some((f) => f.id === rota.ficha && f.tipo === 'personagem' && f.excluidoEm === null) ? rota.ficha : undefined} onClose={() => setNovaRelacao(false)} />}
       {trazer && (
         <Sheet titulo="Trazer rascunho para o capítulo" onClose={() => setTrazer(false)}>
           <div className="menu">

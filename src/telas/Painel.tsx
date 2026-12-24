@@ -137,7 +137,7 @@ export function Painel({ id }: { id: string }) {
         <Sheet titulo={l.titulo} onClose={fechar}>
           <div className="menu">
             <button onClick={() => setFolha('editar')}><span className="ic"><Icon n="caneta" /></span>Editar título, gênero e capa</button>
-            <button onClick={() => { const nid = novoId(); mudar((d) => { const c = copiarConteudo(d, l.id, nid, novoId, Date.now()); return { ...d, livros: duplicar(d.livros, l.id, Date.now(), nid).map((x) => (x.id === nid ? { ...x, estrutura: c.estrutura } : x)), capitulos: c.capitulos, cenas: c.cenas, fichas: c.fichas }; }); fechar(); avisar('Livro duplicado'); }}><span className="ic"><Icon n="copia" /></span>Duplicar livro</button>
+            <button onClick={() => { const nid = novoId(); mudar((d) => { const { estrutura, ...conteudo } = copiarConteudo(d, l.id, nid, novoId, Date.now()); return { ...d, ...conteudo, livros: duplicar(d.livros, l.id, Date.now(), nid).map((x) => (x.id === nid ? { ...x, estrutura } : x)) }; }); fechar(); avisar('Livro duplicado'); }}><span className="ic"><Icon n="copia" /></span>Duplicar livro</button>
             <button onClick={() => { baixarArquivo(nomeArquivo(l.titulo, Date.now()), exportarLivro(l, dados, Date.now())); fechar(); avisar('Arquivo do livro baixado'); }}><span className="ic"><Icon n="baixar" /></span>Exportar este livro</button>
             <button onClick={() => { set({ arquivado: !l.arquivado }); fechar(); avisar(l.arquivado ? 'Livro voltou para a Biblioteca' : 'Livro arquivado'); }}><span className="ic"><Icon n="arquivo" /></span>{l.arquivado ? 'Desarquivar' : 'Arquivar'}</button>
             <button className="danger" onClick={() => setFolha('excluir')}><span className="ic"><Icon n="lixo" /></span>Excluir</button>
