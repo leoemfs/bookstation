@@ -87,6 +87,10 @@
 - **Aa:** cor da página (branca, papel antigo, preta), fonte, tamanho, margens, entrelinhas, alinhamento, tipo de virada.
 - Sem barra de baixo do app: a leitura ocupa a tela toda.
 
+**Construída na v0.14.0 (27/12).** Diferenças da prévia: tem o **⋮** (regra de 24/12: ⋮ em todas as telas), com “Ir para a Biblioteca”; a página que vira
+é opaca e tem perspectiva; com o Aa aberto, a página continua à vista; o marcador aparece no índice com o começo do trecho (o número da página muda
+com a letra); a régua anda dentro do capítulo; a dica das zonas aparece na primeira vez de cada livro.
+
 ## P7: comunidade a fundo (v1)
 - **Primeira entrada:** data de nascimento. Menos de 12: sem comunidade (continua escrevendo). 12 a 17: conta protegida
   (perfil discreto, sem 16+/18+, sem mensagens diretas, sem recomendação por anúncio). Adulto: 18+ começa desligado.
@@ -145,4 +149,4 @@ Mesmo jeito do CP Hub (tutorial da barra e guia por módulo), com os textos escr
   Guia do livro, Ideias e rascunhos, Copiar para IA, Guardar seus livros (2 a 5 passos cada).
 - **Como usar:** item novo no ⋮ de todas as telas. Abre o guia da tela, ou a lista com todos (Novo/Visto).
 - O balão nunca cobre o menu ou a gaveta de que está falando.
-- Guia de área que ainda não existe (leitor, imagens) entra junto com a área.
+- Guia de área que ainda não existe (imagens) entra junto com a área. O do leitor entrou na v0.14.0.

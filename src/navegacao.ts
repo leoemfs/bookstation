@@ -14,7 +14,7 @@ export function aceso(r: Rota): Aceso {
   switch (r.tela) {
     case 'biblioteca': return 'casa';
     case 'ideias': return 'ideias';
-    case 'livro': return 'painel';
+    case 'livro': case 'ler': return 'painel';
     case 'ficha': return 'fichas';
     case 'editor': case 'capitulo': case 'cena': case 'rascunho': return 'capitulos';
     case 'ia': return r.alvo.startsWith('ficha.') ? 'fichas' : r.alvo ? 'capitulos' : 'painel';

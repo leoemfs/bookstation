@@ -28,6 +28,7 @@ export function novoLivro(
     aparencia: { ...APARENCIA_PADRAO },
     estrutura: {},
     guia: {},
+    lendo: { onde: null, marcas: [] },
     arquivado: false,
     excluidoEm: null,
     criadoEm: agora,
@@ -73,7 +74,7 @@ export function atualizar(livros: Livro[], id: string, patch: Partial<Omit<Livro
 export function duplicar(livros: Livro[], id: string, agora: number, novo: string): Livro[] {
   const o = livros.find((l) => l.id === id);
   if (!o) return livros;
-  const copia: Livro = { ...o, id: novo, titulo: `${o.titulo} (cópia)`, arquivado: false, excluidoEm: null, criadoEm: agora, editadoEm: agora };
+  const copia: Livro = { ...o, id: novo, titulo: `${o.titulo} (cópia)`, lendo: { onde: null, marcas: [] }, arquivado: false, excluidoEm: null, criadoEm: agora, editadoEm: agora };
   const i = livros.indexOf(o);
   return [...livros.slice(0, i + 1), copia, ...livros.slice(i + 1)];
 }

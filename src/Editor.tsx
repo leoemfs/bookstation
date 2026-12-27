@@ -25,7 +25,7 @@ import { conferirRefs, mapaFichas, refDe } from './refsDoc.ts';
 import { useApp } from './store.tsx';
 import { abrirFicha, ResumoFicha } from './telas/Aparece.tsx';
 import { NovaFicha } from './telas/Fichas.tsx';
-import { achar, barraNoCursor, colarPontuacao, moverBloco, porBarra, trocarPorRef, type Achado } from './textoEditor.ts';
+import { achar, barraNoCursor, colarPontuacao, letrasAntes, moverBloco, posDaLetra, porBarra, trocarPorRef, type Achado } from './textoEditor.ts';
 import { avisar } from './ui.tsx';
 
 /** Recuo da primeira linha e bloco manuscrito: marcações do parágrafo. */
@@ -167,12 +167,36 @@ function acompanhar(e: Editor) {
 }
 
 /** Leva até uma referência do texto e pisca nela, para achar com os olhos. */
-function mostrarRef(e: Editor, alvo: { ficha?: string; pos?: number }) {
+function mostrarRef(e: Editor, alvo: { ficha?: string; pos?: number; letra?: number }) {
+  if (alvo.letra !== undefined) return mostrarParagrafo(e, posDaLetra(e.state.doc, alvo.letra));
   let onde = -1;
   e.state.doc.descendants((n, pos) => { if (onde < 0 && n.type.name === 'ref' && (alvo.ficha ? n.attrs.id === alvo.ficha : pos === alvo.pos)) onde = pos; });
   const el = onde < 0 ? null : (e.view.nodeDOM(onde) as HTMLElement | null);
   el?.scrollIntoView({ block: 'center' });
   el?.animate?.([{ backgroundColor: 'rgb(224 168 74 / .6)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-in' });
+}
+
+/** Veio do leitor ("Editar este trecho"): o parágrafo que se lia fica à vista e pisca. */
+function mostrarParagrafo(e: Editor, pos: number) {
+  const no = e.view.domAtPos(pos).node;
+  const p = (no.nodeType === 1 ? (no as Element) : no.parentElement)?.closest('p, h1, h2, h3, li') as HTMLElement | null;
+  if (!p) return;
+  // parágrafo mais alto que a tela: mostra a linha, não o meio dele
+  const linha = e.view.coordsAtPos(pos).top;
+  if (p.offsetHeight > innerHeight / 2) scrollBy(0, linha - innerHeight / 3);
+  else p.scrollIntoView({ block: 'center' });
+  p.animate?.([{ backgroundColor: 'rgb(224 168 74 / .45)' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-in' });
+}
+/** Letra do texto que está no alto da tela: é onde o leitor abre. */
+export function letraAVista(e: Editor): number {
+  const alto = (document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0) + 8;
+  let onde = 0;
+  e.state.doc.forEach((n, pos) => {
+    const r = (e.view.nodeDOM(pos) as HTMLElement | null)?.getBoundingClientRect?.();
+    // cortado pelo alto da tela: a parte que já subiu não conta
+    if (r && r.top < alto) onde = r.bottom > alto ? pos + 1 + Math.round((n.content.size * (alto - r.top)) / r.height) : pos + n.nodeSize;
+  });
+  return letrasAntes(e.state.doc, onde);
 }
 
 type FolhaRef = { ver: string; pos: number } | { criar: TipoFicha; nome: string; onde: { from: number; to: number } };

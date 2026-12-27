@@ -523,3 +523,75 @@ body[data-tutorial='atalho'] .alca + .tb { outline-width: 2px; outline-offset: 0
 body[data-tutorial='pontos'] .top > .ib:last-child { outline-width: 2px; outline-offset: -2px; }
 body[data-tutorial] .menu-lista, body[data-tutorial] .sheet.de-vidro { outline-width: 2px !important; outline-offset: -2px !important; }
 @keyframes anel { 50% { outline-color: color-mix(in srgb, var(--accent) 35%, transparent); } }
+
+/* ---------- leitor (F8, prévia P6) ----------
+ * O texto corre em colunas do tamanho da tela; virar a página é andar uma coluna (paginas.ts). --w: largura de uma página. */
+.leitor, .leitor-cores button { --pg: #efe3c4; --ink: #3a2f1c; }
+.leitor.pg-branca, .leitor-cores .pg-branca { --pg: #fbfaf7; --ink: #23211d; }
+.leitor.pg-preta, .leitor-cores .pg-preta { --pg: #111113; --ink: #e6e1d8; }
+.leitor { position: fixed; inset: 0; z-index: 10; background: var(--pg); font-family: var(--f-ui); --f-ler: var(--f-book); --alto: calc(44px + env(safe-area-inset-top, 0px)); --pe: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.leitor.f-simples { --f-ler: var(--f-ui); }
+.leitor-folha { position: absolute; inset: 0; color: var(--ink); touch-action: pan-y pinch-zoom; }
+.leitor-alto, .leitor-pe { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; opacity: .62; font-size: 12px; font-variant-numeric: tabular-nums; }
+.leitor-alto { top: 0; height: var(--alto); padding: env(safe-area-inset-top, 0px) 20px 0; font-family: var(--f-book); font-style: italic; white-space: nowrap; }
+.leitor-pe { bottom: 0; height: var(--pe); padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* No computador a página não passa da largura boa de ler. */
+.leitor-palco { position: absolute; top: var(--alto); bottom: var(--pe); left: 0; right: 0; max-width: 680px; margin: 0 auto; perspective: 1600px; }
+.leitor-vp { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: var(--pg); transform-origin: left center; backface-visibility: hidden; }
+@supports (overflow: clip) { .leitor-vp { overflow: clip; } }
+.leitor-copia { display: contents; }
+.leitor-copia .leitor-vp { pointer-events: none; }
+.leitor-vp.virando { z-index: 2; box-shadow: 0 0 30px rgb(0 0 0 / .35); }
+.leitor-vp.virando::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .16), transparent 12%, transparent 60%, rgb(0 0 0 / .14)); }
+.leitor-flow { height: 100%; padding: 0 var(--m); column-width: calc(var(--w, 100vw) - 2 * var(--m)); column-gap: calc(2 * var(--m)); column-fill: auto; font-family: var(--f-ler); text-align: justify; hyphens: auto; overflow-wrap: anywhere; orphans: 2; widows: 2; }
+.leitor-flow.solta { text-align: left; hyphens: manual; }
+.leitor-flow header { padding-top: 18%; margin-bottom: 1.4em; text-align: center; break-inside: avoid; }
+.leitor-flow header span { font: 600 11px/1.4 var(--f-ui); letter-spacing: .18em; text-transform: uppercase; opacity: .62; }
+.leitor-flow h2 { margin: 6px 0 0; font: 600 1.35em/1.3 var(--f-ler); text-wrap: balance; }
+.leitor-flow h3, .leitor-flow h4, .leitor-flow h5 { margin: 1.1em 0 .5em; font: 600 1.25em/1.3 var(--f-ler); text-align: left; break-after: avoid; break-inside: avoid; }
+.leitor-flow h4 { font-size: 1.12em; } .leitor-flow h5 { font-size: 1em; }
+.leitor-flow p { margin: 0; text-indent: 1.4em; }
+.leitor-flow p.abre, .leitor-flow li p, .leitor-flow blockquote p:first-child { text-indent: 0; }
+.leitor-flow p.vazia { height: 1lh; }
+.leitor-flow p.grande::first-letter { float: left; padding: 4px 6px 0 0; font-size: 2.6em; line-height: .9; font-weight: 600; }
+.leitor-flow p.mao { margin: .6em 0; padding-left: 12px; border-left: 2px solid currentColor; font-family: var(--f-mao); font-size: 1.3em; line-height: 1.35; text-indent: 0; text-align: left; }
+.leitor-flow blockquote { margin: .7em 0; padding-left: 14px; border-left: 3px solid currentColor; font-style: italic; }
+.leitor-flow ul, .leitor-flow ol { margin: .6em 0; padding-left: 1.5em; text-align: left; }
+.leitor-flow .tarefas { padding-left: 0; list-style: none; }
+.leitor-flow .tarefas li { position: relative; padding-left: 1.6em; }
+.leitor-flow .tarefas li::before { content: '☐'; position: absolute; left: 0; } .leitor-flow .tarefas li.feito::before { content: '☑'; }
+.leitor-flow .orn { margin: .9em 0 1.1em; text-align: center; break-inside: avoid; } .leitor-flow .orn::before { content: '⁂'; opacity: .6; }
+.leitor-flow mark { background: #f5d76e; color: #2a2108; border-radius: 2px; }
+.leitor-dica { position: absolute; z-index: 3; top: var(--alto); bottom: var(--pe); left: 0; right: 0; display: grid; grid-template-columns: 1fr 2fr 1fr; pointer-events: none; animation: leitor-dica 3.2s both; }
+.leitor-dica div { display: flex; align-items: flex-end; justify-content: center; margin: 6px; padding-bottom: 16px; border: 1px dashed currentColor; border-radius: 12px; font-size: 13px; font-weight: 600; background: linear-gradient(transparent calc(100% - 70px), var(--pg) calc(100% - 50px)); }
+@keyframes leitor-dica { 0%, 100% { opacity: 0; } 12%, 85% { opacity: .85; } }
+/* só aparece para quem anda pelo teclado ou usa leitor de tela */
+.leitor-chamar { position: absolute; z-index: 4; left: 50%; top: calc(8px + env(safe-area-inset-top, 0px)); translate: -50%; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--pg); font-size: 13px; }
+.leitor-chamar:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.leitor .top, .leitor-base { animation: fade .15s; }
+.leitor .marca.tem { color: var(--accent-text); } .leitor .marca.tem svg { fill: currentColor; }
+.leitor .aa { font: 600 16px var(--f-book); }
+.leitor-base { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px max(16px, calc((100% - 640px) / 2)) calc(16px + env(safe-area-inset-bottom, 0px)); --fundo: var(--glass-panel); --beira: 0; box-shadow: inset 0 1px 0 var(--border); color: var(--text); }
+.leitor-base .linha { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; } .leitor-base .linha b { color: var(--text); font-weight: 500; }
+.leitor-base input { width: 100%; height: 28px; margin: 0; accent-color: var(--accent-text); }
+.leitor-indice { display: flex; flex-direction: column; }
+.leitor-indice button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; padding: 10px 4px; border: 0; border-top: 1px solid var(--border); background: none; text-align: left; font-size: 15px; }
+.leitor-indice button:first-child { border-top: 0; }
+.leitor-indice button.on { color: var(--accent-text); font-weight: 600; }
+.leitor-indice button:disabled { color: var(--faint); }
+.leitor-indice span { min-width: 0; overflow-wrap: anywhere; } .leitor-indice em { color: var(--muted); } .leitor-indice small { flex: none; color: var(--muted); font-weight: 400; }
+/* ajustando a letra, a página continua à vista atrás */
+.sheet:has(.leitor-aa) { max-height: 58dvh; }
+.shade:has(+ .sheet .leitor-aa) { background: rgb(0 0 0 / .12); }
+.leitor-op { display: flex; gap: 6px; }
+.leitor-op button { flex: 1; min-height: 44px; padding: 6px 4px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 14px; font-weight: 500; }
+.leitor-op button.on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); }
+.leitor-op button:disabled { opacity: .4; }
+.leitor-op .f-literaria { font-family: var(--f-book); }
+.leitor-cores { display: flex; gap: 10px; }
+.leitor-cores button { width: 44px; height: 44px; border: 2px solid var(--border-strong); border-radius: 12px; background: var(--pg); }
+.leitor-cores button.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+/* na leitura não há barra de baixo; o balão do tutorial da barra espera a pessoa voltar */
+body:has(.leitor) .toast { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+body:has(.leitor-base) .toast { bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
+body:has(.leitor) .balao { display: none; }

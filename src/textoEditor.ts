@@ -128,3 +128,22 @@ export function colarPontuacao(state: EditorState, from: number, to: number, tex
   if (i < 2 || $p.parent.textBetween(i - 1, i, undefined, '￼') !== ' ' || $p.parent.childBefore(i - 1).node?.type.name !== 'ref') return null;
   return state.tr.insertText(texto, from - 1, to);
 }
+
+/** O leitor conta letras do texto corrido (com o nome das fichas citadas). Posição no editor da letra `n`. */
+export function posDaLetra(doc: PMNode, n: number): number {
+  let falta = n, onde = -1;
+  doc.descendants((no, pos) => {
+    if (onde >= 0) return false;
+    const t = no.isText ? no.text!.length : no.type.name === 'ref' ? String(no.attrs.nome).length : 0;
+    if (t > falta) onde = no.isText ? pos + falta : pos;
+    falta -= t;
+    return true;
+  });
+  return onde < 0 ? 0 : onde;
+}
+/** Letras antes da posição `pos` do editor (o contrário de `posDaLetra`). */
+export function letrasAntes(doc: PMNode, pos: number): number {
+  let n = 0;
+  doc.nodesBetween(0, Math.min(pos, doc.content.size), (no, p) => { n += no.isText ? Math.min(no.text!.length, pos - p) : no.type.name === 'ref' ? String(no.attrs.nome).length : 0; });
+  return n;
+}

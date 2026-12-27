@@ -44,7 +44,7 @@ export const depoisDe = (passo: number, s: Sinal | null) => (s && PASSOS[passo]?
 
 /* ---------- guia de cada área ---------- */
 
-export type IdGuia = 'biblioteca' | 'capitulos' | 'editor' | 'fichas' | 'guia' | 'ideias' | 'ia' | 'backup';
+export type IdGuia = 'biblioteca' | 'capitulos' | 'editor' | 'leitor' | 'fichas' | 'guia' | 'ideias' | 'ia' | 'backup';
 export interface Guia { n: string; ic: IconName; s: string; p: [IconName, string, string][] }
 
 export const GUIAS: Record<IdGuia, Guia> = {
@@ -65,6 +65,13 @@ export const GUIAS: Record<IdGuia, Guia> = {
     ['mais', 'Inserir sem sair daqui', 'O **+** põe um separador, traz um rascunho para o texto ou guarda uma ideia rápida.'],
     ['relogio', 'Voltar a uma versão', '**⋮ › Histórico de versões** tem cópias automáticas. Antes de uma mudança grande, guarde uma com nome.'],
     ['foco', 'Só você e o texto', '**⋮ › Sem distrações** esconde o resto da tela. O botão **Aa** muda a letra e a cor da página.'],
+  ] },
+  leitor: { n: 'Ler o livro', ic: 'livro', s: 'Virar páginas, marcar e ajustar a letra.', p: [
+    ['livro', 'Abrir a leitura', 'No Painel, **⋮ › Ler o livro** continua de onde você parou. No texto, **⋮ › Ler** abre no trecho que está na tela.'],
+    ['toque', 'Virar a página', 'Toque na **borda direita** para avançar e na **esquerda** para voltar, ou deslize o dedo. No computador, use as setas do teclado.'],
+    ['ajustes', 'Ver os controles', 'Toque no **meio** da página: aparecem o índice, o marcador, a régua das páginas e o **Aa**, que muda letra, margens e cor.'],
+    ['marcador', 'Marcar uma página', 'O marcador guarda o lugar, mesmo se você mudar o tamanho da letra. Os marcadores ficam no **índice**.'],
+    ['caneta', 'Corrigir enquanto lê', '**Editar este trecho** abre o texto no parágrafo que você estava lendo.'],
   ] },
   fichas: { n: 'Fichas', ic: 'pessoa', s: 'Personagens, locais, climas, objetos, eventos e relações.', p: [
     ['mais', 'Criar uma ficha', 'Toque no **+** e escreva só o nome. O resto você completa quando quiser.'],
@@ -101,6 +108,7 @@ export function guiaDaTela(r: Rota): IdGuia | null {
     case 'biblioteca': case 'novo': return 'biblioteca';
     case 'capitulo': case 'cena': return 'capitulos';
     case 'editor': return 'editor';
+    case 'ler': return 'leitor';
     case 'ficha': return 'fichas';
     case 'rascunho': case 'ideias': return 'ideias';
     case 'ia': return 'ia';
