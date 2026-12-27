@@ -60,6 +60,15 @@ volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta
 - O anel e o lugar do balão são só CSS, por `body[data-tutorial]`. Área nova: pôr em `GUIAS`, em `guiaDaTela` e o cartão na tela.
 - Vistos e dispensados ficam em `ajustes` (entram no backup).
 
+## Leitor (F8, v0.14.0)
+- `src/telas/Leitor.tsx`: a tela (`#/livro/<id>/ler`). `src/TextoLeitura.tsx`: o texto como num livro. `src/leitura.ts`: regras, com testes.
+- `src/paginas.ts`: as páginas são **colunas** do tamanho da tela; virar é andar uma coluna. Um capítulo por vez.
+- **O lugar é uma posição no texto** (letras antes dele), nunca o número da página, que muda com a letra e a tela. Fica em `livro.lendo`
+  (onde parou e marcadores), com um pedaço do texto para achar o lugar se o capítulo mudar. Ler não muda a data de edição do livro.
+- O que não é texto do livro (⁂, ☐) é desenhado pelo CSS: assim as letras contadas aqui batem com as do editor (`posDaLetra`, `letrasAntes`).
+- Aparência em `ajustes.leitura`, separada da do editor e igual para todos os livros.
+- Quem abre num ponto certo usa `ativo.ler` (`editorAtivo.ts`); “Editar este trecho” usa `ativo.alvo.letra`.
+
 ## O que reaproveitar do CP Hub (copiando, nunca importando)
 | Peça do CP Hub | Uso aqui |
 |---|---|

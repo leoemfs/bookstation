@@ -5,6 +5,7 @@ import { atualizar, duplicar, novoId, paraLixeira, quando } from '../livros.ts';
 import { fichasDoLivro, tipoDaArea } from '../fichas.ts';
 import { andamentoGuia } from '../guia.ts';
 import { doLivro, novoCapitulo, numero, trecho, ultimoEditado } from '../capitulos.ts';
+import { comTexto } from '../leitura.ts';
 import { textoDoc } from '../ideias.ts';
 import { mapaFichas, refsDoDoc } from '../refsDoc.ts';
 import { AREAS_LIVRO } from '../areas.ts';
@@ -56,6 +57,7 @@ export function Painel({ id }: { id: string }) {
       <Topo
         tela={l.titulo}
         menu={[
+          { ic: 'livro', t: 'Ler o livro', off: !comTexto(caps).length, fn: () => ir({ tela: 'ler', id: l.id }) },
           { ic: 'caneta', t: 'Editar livro', fn: () => setFolha('editar') },
           { ic: 'copia', t: 'Duplicar livro', fn: duplicarLivro },
           { ic: 'baixar', t: 'Exportar livro', fn: () => { baixarArquivo(nomeArquivo(l.titulo, Date.now()), exportarLivro(l, dados, Date.now())); avisar('Arquivo do livro baixado'); } },

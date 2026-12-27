@@ -29,6 +29,7 @@ test('"Como usar" abre o guia da tela, ou a lista onde não há guia próprio', 
   for (const h of ['ideias', 'rascunhos', 'rascunho/1']) assert.equal(guia(`#/livro/a/${h}`), 'ideias', h);
   assert.equal(guia('#/livro/a/cap/1'), 'editor');
   assert.equal(guia('#/livro/a/guia'), 'guia');
+  assert.equal(guia('#/livro/a/ler'), 'leitor');
   assert.equal(guia('#/livro/a/ia'), 'ia');
   assert.equal(guia('#/'), 'biblioteca');
   for (const h of ['#/livro/a', '#/ajustes', '#/lixeira', '#/comunidade', '#/livro/a/biblia', '#/ajuda']) assert.equal(guia(h), null, h);

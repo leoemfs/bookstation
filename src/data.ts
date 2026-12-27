@@ -39,6 +39,26 @@ export interface Aparencia {
 }
 export const APARENCIA_PADRAO: Aparencia = { fonte: 'literaria', tamanho: 17, pagina: 'papel' };
 
+/** Um lugar no texto de um capítulo. Não é número de página: a página muda com a letra e a tela. */
+export interface Ponto {
+  cap: string;
+  /** Letras antes deste ponto. */
+  pos: number;
+  /** Começo do texto ali, para achar de novo se o capítulo mudar. */
+  trecho: string;
+}
+/** A leitura de um livro: onde parou e os marcadores. */
+export interface Lendo { onde: Ponto | null; marcas: Ponto[] }
+
+/** Como as páginas aparecem no leitor (vale para todos os livros). */
+export interface Leitura extends Aparencia {
+  margem: 'estreita' | 'media' | 'larga';
+  linhas: 'junto' | 'normal' | 'solto';
+  justificado: boolean;
+  virada: 'folhear' | 'deslizar' | 'nenhuma';
+}
+export const LEITURA_PADRAO: Leitura = { ...APARENCIA_PADRAO, margem: 'media', linhas: 'normal', justificado: true, virada: 'folhear' };
+
 export interface Livro {
   id: string;
   titulo: string;
@@ -56,6 +76,7 @@ export interface Livro {
   estrutura: Record<string, string[]>;
   /** Guia do livro: campo → texto (campos em guia.ts; título e gênero são os de cima). */
   guia: Record<string, string>;
+  lendo: Lendo;
   arquivado: boolean;
   /** Quando foi para a lixeira (ms) ou null. */
   excluidoEm: number | null;
@@ -218,6 +239,7 @@ export interface Ajustes {
   tema: Tema;
   /** Vidro fosco nas barras e nos menus; desligado, fundo sólido. */
   vidro: boolean;
+  leitura: Leitura;
   /** Tutoriais já vistos e cartões dispensados (ids em tutoriais.ts). */
   tutoriaisVistos: string[];
   tutoriaisDispensados: string[];
@@ -239,7 +261,7 @@ export interface Dados {
   ajustes: Ajustes;
 }
 
-export const AJUSTES_PADRAO: Ajustes = { barraRecolhe: true, tema: 'escuro', vidro: true, tutoriaisVistos: [], tutoriaisDispensados: [] };
+export const AJUSTES_PADRAO: Ajustes = { barraRecolhe: true, tema: 'escuro', vidro: true, leitura: LEITURA_PADRAO, tutoriaisVistos: [], tutoriaisDispensados: [] };
 
 const str = (v: unknown, d = '') => (typeof v === 'string' ? v : d);
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
@@ -268,6 +290,26 @@ function normalizeAparencia(v: unknown): Aparencia {
   };
 }
 
+function normalizeLeitura(v: unknown): Leitura {
+  const a = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
+  return {
+    ...normalizeAparencia(v),
+    margem: oneOf(a.margem, ['estreita', 'media', 'larga'] as const, LEITURA_PADRAO.margem),
+    linhas: oneOf(a.linhas, ['junto', 'normal', 'solto'] as const, LEITURA_PADRAO.linhas),
+    justificado: a.justificado !== false,
+    virada: oneOf(a.virada, ['folhear', 'deslizar', 'nenhuma'] as const, LEITURA_PADRAO.virada),
+  };
+}
+
+function normalizeLendo(v: unknown): Lendo {
+  const l = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
+  const ponto = (x: unknown): Ponto[] => {
+    const p = x && typeof x === 'object' ? (x as Record<string, unknown>) : {};
+    return str(p.cap) ? [{ cap: str(p.cap), pos: Math.max(0, Math.floor(num(p.pos, 0))), trecho: str(p.trecho) }] : [];
+  };
+  return { onde: ponto(l.onde)[0] ?? null, marcas: Array.isArray(l.marcas) ? l.marcas.flatMap(ponto) : [] };
+}
+
 export function normalizeLivro(raw: unknown, agora = Date.now()): Livro | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
@@ -286,6 +328,7 @@ export function normalizeLivro(raw: unknown, agora = Date.now()): Livro | null {
     aparencia: normalizeAparencia(r.aparencia),
     estrutura: normalizeEstrutura(r.estrutura),
     guia: normalizeCampos(r.guia),
+    lendo: normalizeLendo(r.lendo),
     arquivado: r.arquivado === true,
     excluidoEm: typeof r.excluidoEm === 'number' ? r.excluidoEm : null,
     criadoEm,
@@ -420,6 +463,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
       barraRecolhe: typeof a.barraRecolhe === 'boolean' ? a.barraRecolhe : AJUSTES_PADRAO.barraRecolhe,
       tema: oneOf(a.tema, ['escuro', 'claro', 'sistema'] as const, AJUSTES_PADRAO.tema),
       vidro: typeof a.vidro === 'boolean' ? a.vidro : AJUSTES_PADRAO.vidro,
+      leitura: normalizeLeitura(a.leitura),
       tutoriaisVistos: lista(a.tutoriaisVistos),
       tutoriaisDispensados: lista(a.tutoriaisDispensados),
     },

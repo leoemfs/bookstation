@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Schema, type Node as PMNode } from '@tiptap/pm/model';
 import { EditorState, TextSelection } from '@tiptap/pm/state';
-import { achar, barraNoCursor, colarPontuacao, moverBloco, porBarra, refsCom, trocarPorRef, trocarTodos } from './textoEditor.ts';
+import { achar, barraNoCursor, colarPontuacao, letrasAntes, moverBloco, porBarra, posDaLetra, refsCom, trocarPorRef, trocarTodos } from './textoEditor.ts';
 import { textoDoc } from './ideias.ts';
 
 const s = new Schema({
@@ -121,4 +121,19 @@ test('busca acha o nome da referência; trocar todos não mexe nela', () => {
   assert.deepEqual(achar(d, 'viu lia.'), [{ from: 5, to: 11 }], 'atravessando a referência');
   assert.deepEqual(achar(d, 'Lia', true), [{ from: 1, to: 4 }]);
   assert.deepEqual([refsCom(d, 'Lia'), refsCom(d, 'lia'), refsCom(d, '')], [1, 0, 0]);
+});
+
+test('leitor e editor: a letra N do texto corrido cai no mesmo lugar, ida e volta', () => {
+  const lia = s.node('ref', { id: 'f1', nome: 'Lia' });
+  const d = doc(p('Abre.'), p(''), s.node('paragraph', null, [s.text('A '), lia, s.text(' veio.')]), ul(li(p('um')), li(p('dois'))));
+  const corrido = 'Abre.A Lia veio.umdois';
+  for (const alvo of ['Abre', 'A Lia', ' veio', 'um', 'dois']) {
+    const n = corrido.indexOf(alvo), pos = posDaLetra(d, n);
+    assert.equal(letrasAntes(d, pos), n, alvo);
+    if (alvo !== 'A Lia') assert.equal(d.textBetween(pos, pos + alvo.length), alvo);
+  }
+  // no meio do nome citado, vale o nome
+  assert.equal(posDaLetra(d, corrido.indexOf('ia')), posDaLetra(d, corrido.indexOf('Lia')));
+  assert.equal(posDaLetra(d, 999), 0);
+  assert.equal(posDaLetra(doc(p('')), 0), 0);
 });

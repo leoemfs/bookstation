@@ -11,6 +11,7 @@ import { Ajustes } from './telas/Ajustes.tsx';
 import { Biblioteca } from './telas/Biblioteca.tsx';
 import { ComoUsar } from './telas/ComoUsar.tsx';
 import { EmBreve } from './telas/EmBreve.tsx';
+import { Leitor } from './telas/Leitor.tsx';
 import { Lixeira } from './telas/Lixeira.tsx';
 import { NovoLivro } from './telas/NovoLivro.tsx';
 import { Painel } from './telas/Painel.tsx';
@@ -101,7 +102,7 @@ export function App() {
   }, [vidro, !dados]);
 
   // no texto, a cor da página pode ser o contrário do tema: o vidro fica mais fechado para dar para ler
-  const pagina = rota.tela === 'editor' || rota.tela === 'rascunho' ? dados?.livros.find((l) => l.id === rota.id)?.aparencia.pagina : undefined;
+  const pagina = rota.tela === 'editor' || rota.tela === 'rascunho' ? dados?.livros.find((l) => l.id === rota.id)?.aparencia.pagina : rota.tela === 'ler' ? dados?.ajustes.leitura.pagina : undefined;
   useEffect(() => { document.documentElement.dataset.pagina = !pagina ? '' : pagina === 'preta' ? 'escura' : 'clara'; }, [pagina]);
 
   if (!dados) return null;
@@ -155,6 +156,7 @@ export function App() {
       {rota.tela === 'capitulo' && <CapituloTela livroId={rota.id} capId={rota.cap} key={rota.cap} />}
       {rota.tela === 'cena' && <CenaTela livroId={rota.id} cenaId={rota.cena} key={rota.cena} />}
       {rota.tela === 'rascunho' && <Suspense fallback={null}><RascunhoTela livroId={rota.id} rascId={rota.rasc} key={rota.rasc} /></Suspense>}
+      {rota.tela === 'ler' && <Leitor livroId={rota.id} key={rota.id} />}
       {rota.tela === 'ia' && <CopiarIA livroId={rota.id} alvo={rota.alvo} key={rota.alvo} />}
       {rota.tela === 'editor' && <Suspense fallback={null}><Escrever livroId={rota.id} capId={rota.cap} key={rota.cap} /></Suspense>}
       {rota.tela === 'lixeira' && <Lixeira />}

@@ -1,5 +1,6 @@
 /** Backup em arquivo: exportar tudo (ou um livro) e importar de volta. */
 import { normalize, normalizeLivro, type Capitulo, type Cena, type Dados, type Ficha, type Ideia, type Ligacao, type Livro, type Rascunho, type Relacao } from './data.ts';
+import { trocarCaps } from './leitura.ts';
 import { mapaFichas, trocarIds, trocarLista } from './refsDoc.ts';
 import { copiarUniverso } from './relacoes.ts';
 
@@ -52,7 +53,7 @@ export function juntarLivro(dados: Dados, p: PacoteLivro, novoId: () => string):
   const estrutura = Object.fromEntries(Object.entries(p.livro.estrutura).map(([k, v]) => [k, v.map((c) => mapaCap.get(c)).filter((c): c is string => !!c)]));
   return {
     ...dados,
-    livros: [{ ...p.livro, id, estrutura, excluidoEm: null }, ...dados.livros],
+    livros: [{ ...p.livro, id, estrutura, lendo: trocarCaps(p.livro.lendo, capIds), excluidoEm: null }, ...dados.livros],
     cenas: [...dados.cenas, ...p.cenas.filter((c) => capIds.has(c.capituloId)).map((c) => ({ ...c, id: novoId(), livroId: id, capituloId: capIds.get(c.capituloId)!, fichas: trocarLista(c.fichas, novo.ids) }))],
     capitulos: [...dados.capitulos, ...p.capitulos.map((c) => ({ ...c, id: capIds.get(c.id)!, livroId: id, conteudo: trocarIds(c.conteudo, novo.ids, antigas), fichas: trocarLista(c.fichas, novo.ids) }))],
     ideias: [...dados.ideias, ...p.ideias.map((i) => ({ ...i, id: novoId(), livroId: id }))],

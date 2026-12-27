@@ -37,7 +37,7 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
     fatos.avisa(`abre:${menu}`);
     return () => fatos.avisa(`fecha:${menu}`);
   }, [menu]);
-  if (rota.tela === 'novo') return null;
+  if (rota.tela === 'novo' || rota.tela === 'ler') return null;
 
   const fechar = () => setAberto(null);
   const livroId = 'id' in rota ? rota.id : '';

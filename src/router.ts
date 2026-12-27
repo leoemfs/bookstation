@@ -1,4 +1,4 @@
-/** Rotas por hash: #/ (Biblioteca), #/novo, #/livro/<id>, #/livro/<id>/<area>, #/lixeira, #/ajustes, #/ideias, #/comunidade, #/ajuda (Como usar). */
+/** Rotas por hash: #/ (Biblioteca), #/novo, #/livro/<id>, #/livro/<id>/<area>, #/livro/<id>/ler, #/lixeira, #/ajustes, #/ideias, #/comunidade, #/ajuda (Como usar). */
 
 import { tipoDaArea, type AreaFicha } from './fichas.ts';
 
@@ -9,6 +9,7 @@ export type Rota =
   | { tela: 'area'; id: string; area: string }
   | { tela: 'editor'; id: string; cap: string }
   | { tela: 'rascunho'; id: string; rasc: string }
+  | { tela: 'ler'; id: string }
   | { tela: 'capitulo'; id: string; cap: string }
   | { tela: 'cena'; id: string; cap: string; cena: string }
   | { tela: 'ficha'; id: string; area: AreaFicha; ficha: string }
@@ -26,6 +27,7 @@ export function lerRota(hash: string): Rota {
   if (p[0] === 'livro' && p[1] && p[2] === 'rascunho' && p[3]) return { tela: 'rascunho', id: p[1], rasc: p[3] };
   if (p[0] === 'livro' && p[1] && p[2] === 'capitulo' && p[3] && p[4] === 'cena' && p[5]) return { tela: 'cena', id: p[1], cap: p[3], cena: p[5] };
   if (p[0] === 'livro' && p[1] && p[2] === 'capitulo' && p[3]) return { tela: 'capitulo', id: p[1], cap: p[3] };
+  if (p[0] === 'livro' && p[1] && p[2] === 'ler') return { tela: 'ler', id: p[1] };
   if (p[0] === 'livro' && p[1] && p[2] === 'ia') return { tela: 'ia', id: p[1], alvo: p[3] ?? '' };
   if (p[0] === 'livro' && p[1] && p[2] && p[3] && tipoDaArea(p[2])) return { tela: 'ficha', id: p[1], area: p[2] as AreaFicha, ficha: p[3] };
   if (p[0] === 'livro' && p[1]) return p[2] ? { tela: 'area', id: p[1], area: p[2] } : { tela: 'livro', id: p[1] };
@@ -43,6 +45,7 @@ export function hashDe(r: Rota): string {
     case 'cena': return `#/livro/${encodeURIComponent(r.id)}/capitulo/${encodeURIComponent(r.cap)}/cena/${encodeURIComponent(r.cena)}`;
     case 'rascunho': return `#/livro/${encodeURIComponent(r.id)}/rascunho/${encodeURIComponent(r.rasc)}`;
     case 'ficha': return `#/livro/${encodeURIComponent(r.id)}/${r.area}/${encodeURIComponent(r.ficha)}`;
+    case 'ler': return `#/livro/${encodeURIComponent(r.id)}/ler`;
     case 'ia': return `#/livro/${encodeURIComponent(r.id)}/ia${r.alvo ? '/' + encodeURIComponent(r.alvo) : ''}`;
     default: return `#/${r.tela}`;
   }
@@ -56,7 +59,7 @@ export function acima(r: Rota): Rota | null {
   if (r.tela === 'cena') return { tela: 'capitulo', id: r.id, cap: r.cap };
   if (r.tela === 'ficha') return { tela: 'area', id: r.id, area: r.area };
   if (r.tela === 'ia' && r.alvo.startsWith('cap.')) return { tela: 'editor', id: r.id, cap: r.alvo.slice(4) };
-  if (r.tela === 'area' || r.tela === 'ia') return { tela: 'livro', id: r.id };
+  if (r.tela === 'area' || r.tela === 'ia' || r.tela === 'ler') return { tela: 'livro', id: r.id };
   return { tela: 'biblioteca' };
 }
 
@@ -68,5 +71,4 @@ export const AREAS: Record<string, { nome: string; fase: string }> = {
   imagens: { nome: 'Imagens', fase: 'F7' },
   biblia: { nome: 'Bíblia do universo', fase: '' },
   editor: { nome: 'Editor', fase: 'F2' },
-  leitura: { nome: 'Leitura', fase: 'F8' },
 };

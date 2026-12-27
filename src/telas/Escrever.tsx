@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Aparencia, Dados } from '../data.ts';
 import { contar, numero, salvarTexto } from '../capitulos.ts';
-import { chaveBusca, EditorTexto } from '../Editor.tsx';
+import { chaveBusca, EditorTexto, letraAVista } from '../Editor.tsx';
 import { ativo } from '../editorAtivo.ts';
 import { novoId, quando } from '../livros.ts';
 import { ir as irPara, useApp } from '../store.tsx';
@@ -147,7 +147,7 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
     { ic: 'foco', t: 'Sem distrações', fn: () => setFoco(true) },
     { ic: 'copia', t: 'Copiar para IA', fn: () => irPara({ tela: 'ia', id: livroId, alvo: `cap.${cap.id}` }) },
     { ic: 'teclado', t: 'Atalhos do computador', fn: () => setFolha('atalhos') },
-    { ic: 'livro', t: 'Ler', breve: true, fn: () => avisar('A leitura chega na F8') },
+    { ic: 'livro', t: 'Ler', off: !conta.caracteres || !n, fn: () => { ativo.ler = { cap: cap.id, pos: ativo.editor ? letraAVista(ativo.editor) : 0 }; irPara({ tela: 'ler', id: livroId }); } },
   ];
   const resultado = trocados !== null ? `${trocados} ${trocados === 1 ? 'trocado' : 'trocados'}. Dá para desfazer.`
     : !termo.trim() ? '' : achados.n ? `${achados.atual + 1} de ${achados.n}` : por ? 'Nenhum igual ao digitado' : 'Nenhum encontrado';

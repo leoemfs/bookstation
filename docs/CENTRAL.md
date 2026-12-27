@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12, PR #12). **N2**: tutoriais de uso (v0.13.0, 24/12, no mesmo PR). **Aguardando o Leonardo:** mesclar o PR #12. Próximo da fila: **F8** (leitor).
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12). **Aguardando o Leonardo:** mesclar o PR do leitor. Próximo da fila: **F12x** (comunidade como experiência, baixa prioridade); antes dela, vale escolher algo da caixa de entrada.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -15,7 +15,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | F5 | Comandos `/` e conexões reversas | M | **feito** (v0.9.0; objeto e evento na v0.10.0) |
 | F6 | Guia do livro + preparar contexto para IA | M | **feito** (v0.11.0) |
 | F7 | Climas, imagens, cenas | M | anotado |
-| F8 | Leitor do livro (páginas, gestos; folhear depois) | G | anotado |
+| F8 | Leitor do livro (páginas, gestos, folhear) | G | **feito** (v0.14.0) |
 | F9 | Linha do tempo, mapa de relações, continuidade, quadro | G | anotado |
 | F10 | Sincronização com a conta Google (Drive da pessoa, igual ao CP Hub) | M | anotado (`futuro/SINCRONIZACAO-GOOGLE.md`) |
 | F11 | IA: chave da própria pessoa (depois do copiar e colar da F6) | M | anotado (`futuro/IA.md`) |
@@ -48,7 +48,7 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
    - ~~parte 3: `/` no editor (na linha da barra v2), “Aparece em”, fichas na cena e no capítulo~~ feito v0.9.0
    - ~~parte 4: fichas de objeto e evento, também no `/` (`previas/objeto-evento.html`)~~ feito v0.10.0
 6. ~~**F6** Guia do livro completo + contexto para IA (P2) · P~~ feito v0.11.0
-7. **F8** Leitor (P6) · M
+7. ~~**F8** Leitor (P6) · M~~ feito v0.14.0
 8. **F12x** Comunidade como **experiência dentro do app** (P1, P7) · M, **baixa prioridade**
 
 Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA com chave própria, F9 linha do tempo/mapa/quadro,
@@ -57,6 +57,8 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 ## Caixa de entrada
 - **Voltar do celular no passo 2 de Novo livro** sai da tela em vez de voltar ao passo 1 (desde a v0.12.0 o que foi digitado fica guardado).
 - **Testar no celular de verdade (v0.12.0 e v0.13.0):** puxar a barra para cima, puxar os menus para baixo, o vidro fosco ao rolar e o tutorial da barra inteiro.
+- **Testar no celular de verdade (v0.14.0):** virar páginas (tocar e deslizar), o folhear num capítulo longo e a tela com recorte da câmera.
+- **Botão “Ler” à vista no Painel:** hoje o leitor abre pelo ⋮. Um botão ao lado de “Continuar escrevendo” seria mais fácil de achar. Precisa de prévia.
 - **Testar no celular de verdade:** o toque no nome citado (v0.9.0) e o guia do livro com o teclado aberto (v0.11.0).
 - **Bíblia do universo:** estava como “F6” no app, mas não tem definição nem prévia. Agora diz “Ainda sem fase definida”. Decidir o que é.
 - **Criar o próprio modelo de estrutura:** a prévia P2 cita “criar o seu”; hoje há 4 modelos prontos. Precisa de prévia.
@@ -111,4 +113,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   Ao juntar com a F5 parte 4 e a F6: Objetos e Eventos na gaveta e no +; o **Reordenar** dos eventos foi para o ⋮, igual ao dos capítulos.
 - **N2, tutoriais de uso**, v0.13.0 (24/12/2026), pela P9: “Conheça a barra” (8 passos feitos de verdade, com balão e anel; “Próximo” faz pela pessoa; dá para pular e refazer), 8 guias curtos com cartão na primeira visita e a tela **Como usar** no ⋮ (Novo/Visto).
   Decisões (24/12): o convite aparece na Biblioteca e no Painel até fazer ou dispensar, e só depois do primeiro livro. Ao mudar uma tela, conferir o texto do guia dela (`src/tutoriais.ts`).
+- **F8, leitor do livro**, v0.14.0 (27/12/2026), pela P6: páginas de verdade, folhear/deslizar/sem animação, índice, marcadores, régua, % do livro, Aa próprio,
+  “Editar este trecho” e guia no Como usar. Decisões: abre onde parou; o lugar e os marcadores são posições no texto; capítulo sem texto é pulado; a aparência da leitura vale para todos os livros e não mexe na do editor.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).
