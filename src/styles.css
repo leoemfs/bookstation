@@ -118,6 +118,17 @@ button.card:hover, a.card:hover { border-color: var(--border-strong); }
 .hero { background: linear-gradient(160deg, var(--hero-a), var(--hero-b) 70%); border-color: var(--hero-line); }
 .hero .k { font-size: 13px; color: var(--accent-text); }
 .hero h3 { font-family: var(--f-book); margin: 6px 0 4px; font-size: 18px; }
+.capa-ler { position: relative; flex: none; padding: 0; border: 0; background: none; text-align: left; border-radius: 6px 10px 10px 6px; }
+.capa-ler .sinal { position: absolute; top: 7px; right: 7px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgb(0 0 0 / .55); color: #fff; }
+.capa-ler .sinal svg { width: 16px; height: 16px; }
+.lendo { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 14px; min-height: 60px; }
+.lendo .ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); }
+.lendo .ic svg { width: 19px; height: 19px; }
+.lendo .txt { flex: 1; min-width: 0; } .lendo b { display: block; font-size: 14.5px; font-weight: 600; }
+.lendo .meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lendo em { font-style: normal; font-size: 13px; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.lendo .fio { display: block; height: 3px; border-radius: 3px; margin-top: 7px; overflow: hidden; background: var(--border-strong); }
+.lendo .fio i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
 .barras { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--raised); margin: 10px 0 8px; }
 .tile { display: flex; flex-direction: column; gap: 8px; min-height: 92px; }
 .tile .ic, .dica .ic { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); }

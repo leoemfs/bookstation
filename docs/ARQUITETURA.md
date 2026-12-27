@@ -66,6 +66,8 @@ volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta
 - **O lugar é uma posição no texto** (letras antes dele), nunca o número da página, que muda com a letra e a tela. Fica em `livro.lendo`
   (onde parou e marcadores), com um pedaço do texto para achar o lugar se o capítulo mudar. Ler não muda a data de edição do livro.
 - O que não é texto do livro (⁂, ☐) é desenhado pelo CSS: assim as letras contadas aqui batem com as do editor (`posDaLetra`, `letrasAntes`).
+- `livro.lendo.onde` guarda também até onde a página à vista chegou (`ate`, de `de` letras). Com isso `andamentoLeitura` diz ao Painel se a pessoa
+  nunca leu, está no meio (com a mesma % do leitor, `porcento`) ou terminou. Texto novo de 200 letras ou mais reabre uma leitura terminada.
 - Aparência em `ajustes.leitura`, separada da do editor e igual para todos os livros.
 - Quem abre num ponto certo usa `ativo.ler` (`editorAtivo.ts`); “Editar este trecho” usa `ativo.alvo.letra`.
 

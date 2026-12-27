@@ -1,5 +1,6 @@
 /** Regras do leitor (F8, prévia P6), sem tela: o que entra na leitura, onde a pessoa parou, marcadores e quanto falta. */
-import type { Capitulo, Doc, Lendo, Ponto } from './data.ts';
+import type { Capitulo, Doc, Lendo, Parada, Ponto } from './data.ts';
+import { nomeDaRef, type MapaFichas } from './refsDoc.ts';
 
 /** Quanto do texto vai junto com a posição, para achar o lugar de novo se o capítulo mudar. */
 const TAMANHO_TRECHO = 40;
@@ -31,19 +32,37 @@ export function inicioDePalavra(texto: string, ini: number, fim: number): number
 export const marcasEm = (marcas: Ponto[], cap: string, texto: string, ini: number, fim: number) =>
   marcas.filter((m) => { if (m.cap !== cap) return false; const p = localizar(texto, m); return p >= ini && p < fim; });
 
-/** Quanto do livro já foi lido, em palavras. 100% só na última página. */
-export function porcento(caps: Pick<Capitulo, 'palavras'>[], i: number, pagina: number, total: number): number {
-  if (i === caps.length - 1 && pagina === total - 1) return 100;
+/** Quanto do livro já foi lido, em palavras. `parte` é quanto do capítulo `i` (0 a 1). 100% só no fim do último. */
+export function porcento(caps: Pick<Capitulo, 'palavras'>[], i: number, parte: number): number {
+  if (i === caps.length - 1 && parte >= 1) return 100;
   // capítulo só com pontuação também conta um pouco, para a conta nunca dividir por zero
   const peso = (c: Pick<Capitulo, 'palavras'>) => Math.max(1, c.palavras);
   const antes = caps.slice(0, i).reduce((s, c) => s + peso(c), 0);
   const tudo = caps.reduce((s, c) => s + peso(c), 0);
-  return Math.min(99, Math.round(((antes + (peso(caps[i]) * (pagina + 1)) / total) / tudo) * 100));
+  return Math.min(99, Math.round(((antes + peso(caps[i]) * parte) / tudo) * 100));
+}
+
+/** Letras de um texto como o leitor conta: só o que é texto do livro. */
+export const letrasDe = (n: Doc | null, fichas: MapaFichas): number =>
+  !n ? 0 : (n.type === 'ref' ? nomeDaRef(n, fichas).length : n.text?.length ?? 0) + (n.content ?? []).reduce((s, c) => s + letrasDe(c, fichas), 0);
+
+/** Um acerto pequeno não reabre uma leitura terminada; um parágrafo novo, sim. */
+const TEXTO_NOVO = 200;
+
+/** Como está a leitura do livro, para o Painel. `caps`: só os que têm texto. */
+export type Andamento = { estado: 'nunca' } | { estado: 'meio'; cap: Capitulo; pct: number } | { estado: 'fim' };
+export function andamentoLeitura(caps: Capitulo[], onde: Parada | null, fichas: MapaFichas): Andamento {
+  const i = caps.findIndex((c) => c.id === onde?.cap);
+  if (!onde || i < 0) return { estado: 'nunca' };
+  const agora = letrasDe(caps[i].conteudo, fichas), de = onde.de ?? agora;
+  const parte = Math.min(1, (onde.ate ?? onde.pos) / Math.max(1, agora - de < TEXTO_NOVO ? de : agora));
+  const pct = porcento(caps, i, parte);
+  return pct === 100 ? { estado: 'fim' } : { estado: 'meio', cap: caps[i], pct };
 }
 
 /** Ao copiar o livro com ids novos (importar): a leitura acompanha os capítulos que foram junto. */
 export function trocarCaps(l: Lendo, ids: ReadonlyMap<string, string>): Lendo {
-  const um = (p: Ponto): Ponto[] => { const cap = ids.get(p.cap); return cap ? [{ ...p, cap }] : []; };
+  const um = <T extends Ponto>(p: T): T[] => { const cap = ids.get(p.cap); return cap ? [{ ...p, cap }] : []; };
   return { onde: l.onde ? um(l.onde)[0] ?? null : null, marcas: l.marcas.flatMap(um) };
 }
 

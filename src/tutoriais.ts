@@ -67,7 +67,7 @@ export const GUIAS: Record<IdGuia, Guia> = {
     ['foco', 'Só você e o texto', '**⋮ › Sem distrações** esconde o resto da tela. O botão **Aa** muda a letra e a cor da página.'],
   ] },
   leitor: { n: 'Ler o livro', ic: 'livro', s: 'Virar páginas, marcar e ajustar a letra.', p: [
-    ['livro', 'Abrir a leitura', 'No Painel, **⋮ › Ler o livro** continua de onde você parou. No texto, **⋮ › Ler** abre no trecho que está na tela.'],
+    ['livro', 'Abrir a leitura', 'No Painel, toque na **capa** ou na linha logo abaixo de **Continuar escrevendo**: a leitura abre onde você parou. No texto, **⋮ › Ler** abre no trecho que está na tela.'],
     ['toque', 'Virar a página', 'Toque na **borda direita** para avançar e na **esquerda** para voltar, ou deslize o dedo. No computador, use as setas do teclado.'],
     ['ajustes', 'Ver os controles', 'Toque no **meio** da página: aparecem o índice, o marcador, a régua das páginas e o **Aa**, que muda letra, margens e cor.'],
     ['marcador', 'Marcar uma página', 'O marcador guarda o lugar, mesmo se você mudar o tamanho da letra. Os marcadores ficam no **índice**.'],

@@ -47,8 +47,10 @@ export interface Ponto {
   /** Começo do texto ali, para achar de novo se o capítulo mudar. */
   trecho: string;
 }
+/** Onde a leitura parou. `ate`: letras até o fim da página à vista; `de`: letras do capítulo naquela hora. */
+export interface Parada extends Ponto { ate?: number; de?: number }
 /** A leitura de um livro: onde parou e os marcadores. */
-export interface Lendo { onde: Ponto | null; marcas: Ponto[] }
+export interface Lendo { onde: Parada | null; marcas: Ponto[] }
 
 /** Como as páginas aparecem no leitor (vale para todos os livros). */
 export interface Leitura extends Aparencia {
@@ -307,7 +309,9 @@ function normalizeLendo(v: unknown): Lendo {
     const p = x && typeof x === 'object' ? (x as Record<string, unknown>) : {};
     return str(p.cap) ? [{ cap: str(p.cap), pos: Math.max(0, Math.floor(num(p.pos, 0))), trecho: str(p.trecho) }] : [];
   };
-  return { onde: ponto(l.onde)[0] ?? null, marcas: Array.isArray(l.marcas) ? l.marcas.flatMap(ponto) : [] };
+  const o = ponto(l.onde)[0], { ate, de } = (l.onde ?? {}) as Record<string, unknown>;
+  const conta = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0;
+  return { onde: o ? { ...o, ...(conta(ate) && conta(de) ? { ate, de } : {}) } : null, marcas: Array.isArray(l.marcas) ? l.marcas.flatMap(ponto) : [] };
 }
 
 export function normalizeLivro(raw: unknown, agora = Date.now()): Livro | null {

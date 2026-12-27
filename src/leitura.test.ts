@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { exportarLivro, importar, juntarLivro } from './backup.ts';
 import { novoCapitulo, salvarTexto } from './capitulos.ts';
 import { LEITURA_PADRAO, normalize, type Capitulo, type Doc } from './data.ts';
-import { blocosParaLer, capitular, comTexto, localizar, inicioDePalavra, marcasEm, papeis, ponto, porcento, trocarCaps } from './leitura.ts';
+import { andamentoLeitura, blocosParaLer, capitular, comTexto, localizar, inicioDePalavra, marcasEm, papeis, ponto, porcento, trocarCaps } from './leitura.ts';
 import { duplicar, novoLivro } from './livros.ts';
 import { acima, hashDe, lerRota } from './router.ts';
 
@@ -45,12 +45,38 @@ test('marcador começa numa palavra inteira, sem sair da página', () => {
 
 test('quanto do livro: em palavras, e 100% só na última página', () => {
   const caps = [{ palavras: 100 }, { palavras: 300 }];
-  assert.equal(porcento(caps, 0, 0, 2), 13);
-  assert.equal(porcento(caps, 0, 1, 2), 25);
-  assert.equal(porcento(caps, 1, 0, 1000), 25);
-  assert.equal(porcento(caps, 1, 998, 1000), 99);
-  assert.equal(porcento(caps, 1, 999, 1000), 100);
-  assert.equal(porcento([{ palavras: 0 }], 0, 0, 2), 50);
+  assert.equal(porcento(caps, 0, 0.5), 13);
+  assert.equal(porcento(caps, 0, 1), 25);
+  assert.equal(porcento(caps, 1, 0.001), 25);
+  assert.equal(porcento(caps, 1, 0.999), 99);
+  assert.equal(porcento(caps, 1, 1), 100);
+  assert.equal(porcento([{ palavras: 0 }], 0, 0.5), 50);
+});
+
+test('botão Ler do Painel: nunca leu, no meio, terminou', () => {
+  const c = (id: string, letras: number) => ({ id, palavras: letras / 5, caracteres: letras, conteudo: doc(p('a'.repeat(letras))) }) as unknown as Capitulo;
+  const caps = [c('a', 1000), c('b', 1000)], f = new Map();
+  const em = (cap: string, ate: number, de = 1000) => ({ cap, pos: Math.max(0, ate - 100), trecho: '', ate, de });
+  assert.deepEqual(andamentoLeitura(caps, null, f), { estado: 'nunca' });
+  // o capítulo em que parou foi apagado ou ficou sem texto: o leitor abre no começo
+  assert.deepEqual(andamentoLeitura(caps, em('x', 500), f), { estado: 'nunca' });
+  assert.deepEqual(andamentoLeitura(caps, em('a', 500), f), { estado: 'meio', cap: caps[0], pct: 25 });
+  assert.deepEqual(andamentoLeitura(caps, em('a', 1000), f), { estado: 'meio', cap: caps[0], pct: 50 });
+  assert.deepEqual(andamentoLeitura(caps, em('b', 1000), f), { estado: 'fim' });
+  // guardado pela v0.14.0, sem o fim da página: vale o começo dela
+  assert.deepEqual(andamentoLeitura(caps, { cap: 'b', pos: 500, trecho: '' }, f), { estado: 'meio', cap: caps[1], pct: 75 });
+  // corrigir uma palavra não reabre a leitura; escrever mais, sim (no mesmo capítulo ou num novo)
+  assert.equal(andamentoLeitura([caps[0], c('b', 1010)], em('b', 1000), f).estado, 'fim');
+  assert.deepEqual(andamentoLeitura([caps[0], c('b', 3000)], em('b', 1000), f), { estado: 'meio', cap: c('b', 3000), pct: 50 });
+  assert.equal(andamentoLeitura([...caps, c('c', 500)], em('b', 1000), f).estado, 'meio');
+});
+
+test('o fim da página guardado sobrevive ao recarregar; valor estranho é descartado', () => {
+  const ida = (onde: unknown) => normalize({ livros: [{ ...novoLivro({ titulo: 'L' }, 1, 'l1'), lendo: { onde, marcas: [] } }] }).livros[0].lendo.onde;
+  const base = { cap: 'c', pos: 5, trecho: 'x' };
+  assert.deepEqual(ida({ ...base, ate: 9, de: 20 }), { ...base, ate: 9, de: 20 });
+  assert.deepEqual(ida({ ...base, ate: '9', de: 20 }), base);
+  assert.deepEqual(ida(base), base);
 });
 
 test('blocos: sem vazios nas pontas; começo e depois do separador abrem sem recuo', () => {

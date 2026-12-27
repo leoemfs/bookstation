@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12). **Aguardando o Leonardo:** escolher na prévia P10 (botão Ler no Painel). Próximo da fila: **F12x** (comunidade como experiência, baixa prioridade); antes dela, vale escolher algo da caixa de entrada.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **Aguardando o Leonardo:** mesclar o PR do botão Ler. Próximo da fila: **F12x** (comunidade como experiência, baixa prioridade); antes dela, vale escolher algo da caixa de entrada.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -58,7 +58,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - **Voltar do celular no passo 2 de Novo livro** sai da tela em vez de voltar ao passo 1 (desde a v0.12.0 o que foi digitado fica guardado).
 - **Testar no celular de verdade (v0.12.0 e v0.13.0):** puxar a barra para cima, puxar os menus para baixo, o vidro fosco ao rolar e o tutorial da barra inteiro.
 - **Testar no celular de verdade (v0.14.0):** virar páginas (tocar e deslizar), o folhear num capítulo longo e a tela com recorte da câmera.
-- **Botão “Ler” à vista no Painel:** hoje o leitor abre pelo ⋮. Um botão ao lado de “Continuar escrevendo” seria mais fácil de achar. Prévia **P10** pronta (27/12), aguardando a escolha.
 - **Testar no celular de verdade:** o toque no nome citado (v0.9.0) e o guia do livro com o teclado aberto (v0.11.0).
 - **Bíblia do universo:** estava como “F6” no app, mas não tem definição nem prévia. Agora diz “Ainda sem fase definida”. Decidir o que é.
 - **Criar o próprio modelo de estrutura:** a prévia P2 cita “criar o seu”; hoje há 4 modelos prontos. Precisa de prévia.
@@ -115,4 +114,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   Decisões (24/12): o convite aparece na Biblioteca e no Painel até fazer ou dispensar, e só depois do primeiro livro. Ao mudar uma tela, conferir o texto do guia dela (`src/tutoriais.ts`).
 - **F8, leitor do livro**, v0.14.0 (27/12/2026), pela P6: páginas de verdade, folhear/deslizar/sem animação, índice, marcadores, régua, % do livro, Aa próprio,
   “Editar este trecho” e guia no Como usar. Decisões: abre onde parou; o lugar e os marcadores são posições no texto; capítulo sem texto é pulado; a aparência da leitura vale para todos os livros e não mexe na do editor.
+- **Botão Ler no Painel**, v0.15.0 (27/12/2026), pela P10: linha própria abaixo de “Continuar escrevendo” (Ler o livro, Continuar lendo com o capítulo e a %, Ler de novo) e a capa também abre a leitura.
+  Decisões: a % é a mesma do leitor; quem terminou recomeça do início; se um parágrafo novo for escrito depois do fim, volta a “Continuar lendo”; livro sem texto não mostra o Ler.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).
