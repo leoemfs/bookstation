@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **Aguardando o Leonardo:** mesclar o PR do botão Ler. Próximo da fila: **F12x** (comunidade como experiência, baixa prioridade); antes dela, vale escolher algo da caixa de entrada.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **Aguardando o Leonardo:** mesclar o PR do botão Ler e escolher na prévia P11 (imagens, F7). Próximo da fila: **F12x** (comunidade como experiência, baixa prioridade); antes dela, vale escolher algo da caixa de entrada.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -14,7 +14,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | F4 | Personagens e locais (fichas, relações, participações) | G | **feito** (F5 da fila, partes 1 a 3) |
 | F5 | Comandos `/` e conexões reversas | M | **feito** (v0.9.0; objeto e evento na v0.10.0) |
 | F6 | Guia do livro + preparar contexto para IA | M | **feito** (v0.11.0) |
-| F7 | Climas, imagens, cenas | M | anotado |
+| F7 | Imagens (climas e cenas já existem; a cena passa a usar os climas das fichas) | M | **prévia P11 pronta** (27/12), aguardando escolha |
 | F8 | Leitor do livro (páginas, gestos, folhear) | G | **feito** (v0.14.0) |
 | F9 | Linha do tempo, mapa de relações, continuidade, quadro | G | anotado |
 | F10 | Sincronização com a conta Google (Drive da pessoa, igual ao CP Hub) | M | anotado (`futuro/SINCRONIZACAO-GOOGLE.md`) |
@@ -65,6 +65,7 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - **Texto próprio na citação:** hoje o `/` mostra sempre o nome inteiro da ficha; poder escrever só “Iracema” (ou um apelido) ligado à mesma ficha.
 - **Ideias no “Aparece em”:** a prévia P5 cita ideias, mas nelas não há `/`. Ver se vale ligar ideia a ficha.
 - **Opções nas folhas que sobem de baixo:** as não escolhidas parecem texto solto (o fundo é igual ao da folha). Ver um contorno para todas, com prévia.
+- **Transferir rascunho “como nova cena”:** o app ainda diz que “chega com as cenas (F4)”, mas a cena é só planejamento, sem texto próprio. Decidir se entra, ou tirar a frase.
 - **Duplicar livro** não copia rascunhos nem ideias (já era assim antes da v0.9.0). Ver se deveria.
 - **Nota do autor (E7 do editor v2)**: bloco que não sai no leitor, na contagem nem no Copiar para IA. Ficou para depois (`futuro/SESSOES-E-EDITOR-V2.md`).
 - Gmail só para os apps (dono dos projetos Google Cloud, conta da IA e servidor). Um projeto Google por app.
