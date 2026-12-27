@@ -8,6 +8,7 @@ import { Capa, Icon, PillSituacao, Sheet } from '../ui.tsx';
 import { useImportar } from '../Importar.tsx';
 import { capsNaLixeira, totais } from '../capitulos.ts';
 import { fichasNaLixeira } from '../fichas.ts';
+import { imagensNaLixeira } from '../imagens.ts';
 
 const ORDENS: { v: Ordem; l: string }[] = [
   { v: 'edicao', l: 'Última edição' },
@@ -24,7 +25,7 @@ export function Biblioteca({ buscando, setBuscando }: { buscando: boolean; setBu
   const importar = useImportar();
   useEffect(() => { if (!buscando) setQ(''); }, [buscando]);
   const c = contagens(dados.livros);
-  const lixo = naLixeira(dados.livros).length + capsNaLixeira(dados.capitulos).length + fichasNaLixeira(dados.fichas).length;
+  const lixo = naLixeira(dados.livros).length + capsNaLixeira(dados.capitulos).length + fichasNaLixeira(dados.fichas).length + imagensNaLixeira(dados.imagens).length;
   const temLivros = dados.livros.some((l) => l.excluidoEm === null);
   const lista = ordenar(filtrar(dados.livros, filtro, q), ordem);
   const agora = Date.now();

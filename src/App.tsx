@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { normalize, type Dados } from './data.ts';
 import { dbGet, dbSet, gravarEmergencia, lerEmergencia, pedirPersistencia } from './db.ts';
+import { apagarArquivos, limparArquivos } from './arquivos.ts';
+import { arquivosSoltos, arquivosUsados, arrumarImagens, limparImagensLixeira } from './imagens.ts';
 import { limparLixeira } from './livros.ts';
 import { Barra } from './Barra.tsx';
 import { lerRota, type Rota } from './router.ts';
@@ -27,6 +29,8 @@ import { Estrutura } from './telas/Estrutura.tsx';
 import { Guia } from './telas/Guia.tsx';
 import { Fichas } from './telas/Fichas.tsx';
 import { Relacoes } from './telas/Relacoes.tsx';
+import { Imagens } from './telas/Imagens.tsx';
+import { ImagemTela } from './telas/ImagemTela.tsx';
 import { FichaTela } from './telas/FichaTela.tsx';
 import { limparFichasLixeira, tipoDaArea } from './fichas.ts';
 import { semVinculosSoltos } from './relacoes.ts';
@@ -52,7 +56,9 @@ export function App() {
       const e = emerg ? normalize(emerg) : null;
       const d = e && e.salvoEm > banco.salvoEm ? e : banco;
       if (d === e) dbSet(CHAVE, e);
-      const ok = semVinculosSoltos({ ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()) }, d.fichas);
+      const ok = arrumarImagens(semVinculosSoltos({ ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()), imagens: limparImagensLixeira(d.imagens, Date.now()) }, d.fichas));
+      // só com uma galeria lida de verdade: se a leitura falhou, nenhum arquivo é apagado
+      if (ok.imagens.length) limparArquivos(arquivosUsados(ok.imagens)).catch(() => undefined);
       atual.current = ok;
       setDados(ok);
     }, () => {
@@ -125,9 +131,13 @@ export function App() {
       if (n.cenas.some((c) => !cs.has(c.capituloId))) n = { ...n, cenas: n.cenas.filter((c) => cs.has(c.capituloId)) };
       if (n.rascunhos.some((r) => r.capituloId && !cs.has(r.capituloId))) n = { ...n, rascunhos: n.rascunhos.map((r) => (r.capituloId && !cs.has(r.capituloId) ? { ...r, capituloId: null } : r)) };
     }
+    // o mesmo com fotos, referências e ligações de imagens
+    if (n.imagens !== d.imagens || n.livros !== d.livros || n.fichas !== d.fichas || n.capitulos !== d.capitulos || n.cenas !== d.cenas) n = arrumarImagens(n);
+    const soltos = arquivosSoltos(d.imagens, n.imagens);
     atual.current = n;
     setDados(n);
     dbSet(CHAVE, n).then((r) => {
+      if (soltos.length) apagarArquivos(soltos);
       if (r === 'reserva' && !avisouReserva.current) { avisouReserva.current = true; avisar('Salvo no modo reserva do navegador. Faça um backup.'); }
     }, () => avisar('Não deu para salvar. Faça um backup agora.'));
     pedirPersistencia();
@@ -149,9 +159,11 @@ export function App() {
       {rota.tela === 'area' && rota.area === 'capitulos' && <Capitulos livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'estrutura' && <Estrutura livroId={rota.id} />}
       {rota.tela === 'area' && rota.area === 'guia' && <Guia livroId={rota.id} key={rota.id} />}
-      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'guia', 'fichas', 'relacoes'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
+      {rota.tela === 'area' && !['ideias', 'rascunhos', 'capitulos', 'estrutura', 'guia', 'fichas', 'relacoes', 'imagens'].includes(rota.area) && !tipoDaArea(rota.area) && <EmBreve area={rota.area} livroId={rota.id} />}
       {rota.tela === 'area' && (rota.area === 'fichas' || tipoDaArea(rota.area)) && <Fichas livroId={rota.id} area={rota.area} key={rota.area} />}
       {rota.tela === 'area' && rota.area === 'relacoes' && <Relacoes livroId={rota.id} />}
+      {rota.tela === 'area' && rota.area === 'imagens' && <Imagens livroId={rota.id} />}
+      {rota.tela === 'imagem' && <ImagemTela livroId={rota.id} imagemId={rota.img} key={rota.img} />}
       {rota.tela === 'ficha' && <FichaTela livroId={rota.id} fichaId={rota.ficha} key={rota.ficha} />}
       {rota.tela === 'capitulo' && <CapituloTela livroId={rota.id} capId={rota.cap} key={rota.cap} />}
       {rota.tela === 'cena' && <CenaTela livroId={rota.id} cenaId={rota.cena} key={rota.cena} />}

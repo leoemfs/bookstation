@@ -5,7 +5,7 @@ Ambiente para organizar, planejar, escrever e acompanhar livros, do primeiro rab
 Cada livro é um **pequeno universo independente**: capítulos, cenas, rascunhos, ideias, personagens,
 locais, climas, imagens e referências pertencem a uma obra e se ligam entre si, sem misturar com outras.
 
-**Situação:** versão 0.15.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra, N2 tutoriais, F8 leitor). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
+**Situação:** versão 0.16.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra, N2 tutoriais, F8 leitor, F7 imagens parte 1). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
 
 ## O que já funciona (F1)
 - **Biblioteca:** livros em cartões com capa, gênero, descrição, última edição e situação; filtros por situação e
@@ -24,8 +24,11 @@ locais, climas, imagens e referências pertencem a uma obra e se ligam entre si,
   o voltar do celular fecha as folhas (puxar para baixo também), sobe pelas telas e, na Biblioteca, sai do app.
 - **Leitor (F8):** o livro em páginas de verdade, com virada (folhear, deslizar ou sem animação), índice, marcadores, letra e cor da página
   próprias, e “Editar este trecho”. Abre no Painel (tocando na **capa** ou na linha **Ler o livro / Continuar lendo**, com a porcentagem), **⋮ › Ler** (texto) e **⋮ › Ler este capítulo**.
+- **Imagens (F7, parte 1):** galeria em **Fichas › Imagens** (grade, filtro por categoria, busca), com título, descrição, etiquetas e “Ligada a”
+  (fichas, capítulos, cenas). Foto na ficha no lugar da letra, linha “Imagens” nas fichas e nas cenas, e **imagem de referência** no cantinho
+  enquanto se escreve (toque amplia, a seta recolhe, sai da frente da linha do cursor). Cada imagem é diminuída ao guardar e vai no backup.
 - **Tutoriais (N2):** “Conheça a barra” ensina a barra em 8 passos feitos de verdade; cada área tem um guia curto, com um cartão
-  na primeira visita (Capítulos, Fichas, Ideias, Guia do livro, Copiar para IA). Tudo em **⋮ › Como usar**.
+  na primeira visita (Capítulos, Fichas, Imagens, Ideias, Guia do livro, Copiar para IA). Tudo em **⋮ › Como usar**.
 - **PWA:** instala no celular e no computador e abre sem internet depois da primeira visita.
 - Dados **só no aparelho** (IndexedDB, com reserva no localStorage). Cada mudança é gravada na hora; ao fechar o app,
   uma cópia de emergência vai para o localStorage e, ao abrir, o app usa a cópia mais nova.

@@ -14,18 +14,24 @@ exportado/importado sozinho.
 ## Modelo de dados (rascunho)
 | Tabela | Campos principais |
 |---|---|
-| livros | id, titulo, generos[], descricao, capa, situacao, roteiro, estrutura{marco → capítulos}, guia{campo → texto} (campos em `src/guia.ts`; título e gênero não se repetem lá), criadoEm, editadoEm, excluidoEm |
+| livros | id, titulo, generos[], descricao, capa, situacao, roteiro, estrutura{marco → capítulos}, guia{campo → texto} (campos em `src/guia.ts`; título e gênero não se repetem lá), referencia? (id da imagem), criadoEm, editadoEm, excluidoEm |
 | capitulos | id, livroId, ordem, titulo, conteudo(JSON), resumo, objetivo, situacao, fichas[] (ids ligados à mão; as citadas no texto não precisam estar aqui) |
 | cenas | id, livroId, capituloId, ordem, titulo, texto, local, momento, clima, objetivo, conflito, resultado, fichas[] (quem participa) |
 | rascunhos | id, livroId, titulo, conteudo, tags, situacao, capituloId? |
 | ideias | id, livroId, texto, criadoEm, destino? |
-| fichas | id, livroId, tipo (personagem/local/clima/objeto/evento), nome, categoria, ficticio, dentroDe? (local que contém), fase (antes/durante/depois) e ordem (só valem no evento; a data é texto livre em campos.quando), resumo, campos{…}, cor, arquivada, excluidoEm (seções e campos em `src/fichas.ts`; imagemId? na F7) |
+| fichas | id, livroId, tipo (personagem/local/clima/objeto/evento), nome, categoria, ficticio, dentroDe? (local que contém), fase (antes/durante/depois) e ordem (só valem no evento; a data é texto livre em campos.quando), resumo, campos{…}, cor, arquivada, excluidoEm (seções e campos em `src/fichas.ts`), foto? (id da imagem) |
 | relacoes | id, livroId, deId, paraId, tipo, descricao, criadoEm, editadoEm (uma só para as duas fichas; regras em `src/relacoes.ts`) |
 | ligacoes | id, livroId, aId, bId (“Ligado a”, sem lado certo) |
-| imagens | id, livroId, arquivo(blob), titulo, categoria, tags, ligações |
+| imagens | id, livroId, arquivo (id do arquivo), titulo, categoria, descricao, tags, largura, altura, bytes, fichas[], capitulos[], cenas[], excluidoEm, criadoEm, editadoEm (regras em `src/imagens.ts`) |
 | historico | id, livroId, alvoId, conteudo, data |
 
 `excluidoEm` em tudo = lixeira (recuperar em vez de apagar de vez).
+
+## Arquivos das imagens (`src/arquivos.ts`)
+Ficam **fora** dos dados, no mesmo banco, em duas chaves: `img:<id>` (inteira, até 1600 px, JPEG) e `mini:<id>` (para a grade). Um arquivo
+nunca é alterado: trocar cria outro. Livro duplicado usa os mesmos arquivos; o arquivo só sai do aparelho quando nenhuma imagem usa mais
+(as da lixeira contam). `livro.referencia` e `ficha.foto` guardam o id da imagem; `arrumarImagens()` tira o que aponta para nada.
+No backup, os arquivos vão em `arquivos` (`{id: {cheia, mini}}`, em texto); ao restaurar, eles entram antes dos dados: se não couberem, nada muda.
 
 ## Referências `/`
 Viram um nó `ref` do editor com `{id, tipo, nome}` (não texto). O que vale é o `id`; o `nome` é só reserva, e

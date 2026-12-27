@@ -1,6 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FASES, type Fase, type Ficha, type TipoFicha } from '../data.ts';
 import { atualizarFicha, buscarFichas, categoria, CATEGORIAS, CORES_FICHA, fichasArquivadas, fichasDoLivro, GRUPOS, moverEvento, novaFicha, tipoDaArea, tipoInfo, TIPOS } from '../fichas.ts';
+import { Figura } from '../Figura.tsx';
+import { fotoDe } from '../imagens.ts';
 import { novoId } from '../livros.ts';
 import { contarLugares } from '../referencias.ts';
 import { ir, useApp } from '../store.tsx';
@@ -35,7 +37,10 @@ export function AbasFichas({ livroId, atual }: { livroId: string; atual: string 
   );
 }
 
+/** Quadrinho da ficha: a foto ou, sem ela, a inicial do nome. */
 export function Inicial({ ficha }: { ficha: Ficha }) {
+  const foto = fotoDe(useApp().dados, ficha);
+  if (foto) return <span className="av foto" aria-hidden="true"><Figura imagem={foto} enfeite /></span>;
   return <span className="av" aria-hidden="true" style={{ background: CORES_FICHA[ficha.cor % CORES_FICHA.length] }}>{[...ficha.nome.trim()][0]?.toUpperCase() ?? '?'}</span>;
 }
 

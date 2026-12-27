@@ -15,7 +15,7 @@ export function aceso(r: Rota): Aceso {
     case 'biblioteca': return 'casa';
     case 'ideias': return 'ideias';
     case 'livro': case 'ler': return 'painel';
-    case 'ficha': return 'fichas';
+    case 'ficha': case 'imagem': return 'fichas';
     case 'editor': case 'capitulo': case 'cena': case 'rascunho': return 'capitulos';
     case 'ia': return r.alvo.startsWith('ficha.') ? 'fichas' : r.alvo ? 'capitulos' : 'painel';
     case 'area': return ABAS_FICHAS.includes(r.area) ? 'fichas' : ['capitulos', 'rascunhos', 'estrutura'].includes(r.area) ? 'capitulos' : 'painel';
@@ -28,6 +28,7 @@ export function areaAberta(r: Rota): string {
   if (r.tela === 'editor' || r.tela === 'capitulo' || r.tela === 'cena') return 'capitulos';
   if (r.tela === 'rascunho') return 'rascunhos';
   if (r.tela === 'ficha') return r.area;
+  if (r.tela === 'imagem') return 'imagens';
   if (r.tela === 'area') return r.area === 'fichas' ? 'personagens' : r.area;
   return '';
 }

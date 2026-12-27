@@ -6,6 +6,7 @@ import { chaveBusca, EditorTexto, letraAVista } from '../Editor.tsx';
 import { ativo } from '../editorAtivo.ts';
 import { novoId, quando } from '../livros.ts';
 import { ir as irPara, useApp } from '../store.tsx';
+import { ReferenciaCanto } from '../ReferenciaCanto.tsx';
 import { conferirRefs, mapaFichas } from '../refsDoc.ts';
 import { refsCom, trocarTodos } from '../textoEditor.ts';
 import { Topo } from '../Topo.tsx';
@@ -202,6 +203,8 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
         </div>
         <div className="ed-rodape"><span>{conta.palavras.toLocaleString('pt-BR')} palavras · {conta.caracteres.toLocaleString('pt-BR')} caracteres</span><span>Salva sozinho</span></div>
       </main>
+
+      <ReferenciaCanto livroId={livroId} />
 
       {foco && (
         <>

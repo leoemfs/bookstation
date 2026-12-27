@@ -44,14 +44,14 @@ export const depoisDe = (passo: number, s: Sinal | null) => (s && PASSOS[passo]?
 
 /* ---------- guia de cada área ---------- */
 
-export type IdGuia = 'biblioteca' | 'capitulos' | 'editor' | 'leitor' | 'fichas' | 'guia' | 'ideias' | 'ia' | 'backup';
+export type IdGuia = 'biblioteca' | 'capitulos' | 'editor' | 'leitor' | 'fichas' | 'imagens' | 'guia' | 'ideias' | 'ia' | 'backup';
 export interface Guia { n: string; ic: IconName; s: string; p: [IconName, string, string][] }
 
 export const GUIAS: Record<IdGuia, Guia> = {
   biblioteca: { n: 'Biblioteca', ic: 'livro', s: 'Criar, achar e recuperar livros.', p: [
     ['mais', 'Criar um livro', 'Toque no **+** e em **Novo livro**. Só o título é necessário; o resto você muda depois.'],
     ['busca', 'Achar um livro', '**Buscar**, na barra, procura no título, no gênero e na descrição. As etiquetas do alto filtram pela situação, e a ordem se muda no **⋮**.'],
-    ['lixo', 'Recuperar o que excluiu', 'Livros, capítulos e fichas excluídos ficam **30 dias** na Lixeira, que está no **⋮**.'],
+    ['lixo', 'Recuperar o que excluiu', 'Livros, capítulos, fichas e imagens excluídos ficam **30 dias** na Lixeira, que está no **⋮**.'],
   ] },
   capitulos: { n: 'Capítulos', ic: 'lista', s: 'Criar, acompanhar e mudar a ordem.', p: [
     ['mais', 'Começar um capítulo', '**+ › Capítulo** já abre o texto. Não precisa salvar: o app guarda sozinho.'],
@@ -62,7 +62,7 @@ export const GUIAS: Record<IdGuia, Guia> = {
   editor: { n: 'Escrever', ic: 'caneta', s: 'Formatar, citar fichas e voltar atrás.', p: [
     ['caneta', 'Formatar o texto', 'Toque no texto e a faixa de botões aparece em cima do teclado (no computador, no alto da página). Arraste-a para o lado para ver todos.'],
     ['pessoa', 'Citar uma ficha', 'Digite **/** e escolha a ficha: pessoa, local, clima, objeto ou evento. Depois, tocar no nome mostra o resumo.'],
-    ['mais', 'Inserir sem sair daqui', 'O **+** põe um separador, traz um rascunho para o texto ou guarda uma ideia rápida.'],
+    ['mais', 'Inserir sem sair daqui', 'O **+** põe um separador, traz um rascunho para o texto ou guarda uma ideia rápida. **Imagem de referência** deixa uma imagem à vista.'],
     ['relogio', 'Voltar a uma versão', '**⋮ › Histórico de versões** tem cópias automáticas. Antes de uma mudança grande, guarde uma com nome.'],
     ['foco', 'Só você e o texto', '**⋮ › Sem distrações** esconde o resto da tela. O botão **Aa** muda a letra e a cor da página.'],
   ] },
@@ -79,6 +79,13 @@ export const GUIAS: Record<IdGuia, Guia> = {
     ['bussola', 'Saber onde aparece', '**Aparece em**, na ficha, mostra os trechos em que ela foi citada com **/** e leva até eles.'],
     ['arquivo', 'Tirar da lista sem apagar', 'Na ficha, **⋮ › Arquivar**. Para ver de novo, na lista: **⋮ › Ver arquivadas**.'],
     ['ordem', 'Pôr os eventos em ordem', 'Na aba **Eventos**, **⋮ › Reordenar**. A lista já vem separada em antes, durante e depois da história.'],
+  ] },
+  imagens: { n: 'Imagens', ic: 'imagem', s: 'A galeria do livro: rostos, lugares e referências.', p: [
+    ['mais', 'Trazer do celular', '**+ › Imagem**, dê um nome e guarde. Para trazer muitas de uma vez: **⋮ › Escolher várias imagens**.'],
+    ['pessoa', 'Dar um rosto à ficha', 'Na ficha, toque no **quadrinho com a letra** e escolha a foto. Ela aparece também na lista.'],
+    ['ligar', 'Ligar ao que ela mostra', 'Na página da imagem, **+ ligar** junta fichas, capítulos e cenas. Nas fichas e nas cenas, use **+ imagem**.'],
+    ['marcador', 'Ver enquanto escreve', '**Usar como referência ao escrever** deixa a imagem no cantinho do texto. Toque nela para ampliar, na seta para recolher.'],
+    ['baixar', 'Cuidar do espaço', 'O app diminui cada imagem ao guardar, e o total aparece no fim da galeria. O **backup** leva as imagens junto.'],
   ] },
   guia: { n: 'Guia do livro', ic: 'bussola', s: 'A referência do livro, tudo opcional.', p: [
     ['bussola', 'Preencher aos poucos', 'São 16 campos em três abas: **Identidade**, **Direção** e **Planejamento**. Nada é obrigatório, e o app guarda sozinho.'],
@@ -110,9 +117,11 @@ export function guiaDaTela(r: Rota): IdGuia | null {
     case 'editor': return 'editor';
     case 'ler': return 'leitor';
     case 'ficha': return 'fichas';
+    case 'imagem': return 'imagens';
     case 'rascunho': case 'ideias': return 'ideias';
     case 'ia': return 'ia';
     case 'area':
+      if (r.area === 'imagens') return 'imagens';
       if (ABAS_FICHAS.includes(r.area)) return 'fichas';
       if (r.area === 'capitulos' || r.area === 'estrutura') return 'capitulos';
       if (r.area === 'ideias' || r.area === 'rascunhos') return 'ideias';

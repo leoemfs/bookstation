@@ -29,6 +29,14 @@ O dono, Leonardo, **não é desenvolvedor**. Responda sempre em **português sim
 ## Fluxo
 anotar → especificar → prévia → aprovar → construir → testar. A cada mudança, atualizar a Central.
 
+**Uma sessão por implementação** (combinado em 27/12/2026, igual ao CP Hub): cada item é construído numa sessão nova, um de cada vez.
+Ao terminar, **sempre** fechar a resposta com:
+1. **"Mescle agora:"** + link do PR;
+2. **"Depois de mesclar, abra uma sessão nova"** + a mensagem pronta do próximo item (formato do `/nova-sessao`);
+3. se esta sessão já pode ser excluída.
+
+Prévia, dúvida ou ajuste do que acabou de ser entregue pode continuar na mesma sessão.
+
 ## Comandos de sessão (`.claude/commands/`, só deste projeto)
 `/iniciar-sessao` (onde paramos) · `/nova-sessao [assunto]` (mensagem pronta) · `/encerrar-sessao` (só confere) ·
 `/excluir-sessao` (sem nada pendente, arquiva a sessão atual).

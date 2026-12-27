@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { Ajustes as A, Tema } from '../data.ts';
+import { comImagens } from '../arquivos.ts';
 import { exportar, nomeArquivo } from '../backup.ts';
 import { espacoUsado } from '../db.ts';
 import { naLixeira } from '../livros.ts';
 import { capsNaLixeira } from '../capitulos.ts';
 import { fichasNaLixeira } from '../fichas.ts';
+import { espacoDasImagens, imagensNaLixeira, tamanhoEmTexto } from '../imagens.ts';
 import { Importar } from '../Importar.tsx';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
@@ -17,7 +19,15 @@ export function Ajustes() {
   const [politica, setPolitica] = useState(false);
   useEffect(() => { espacoUsado().then(setEspaco); }, [dados]);
   const set = (p: Partial<A>) => mudar((d) => ({ ...d, ajustes: { ...d.ajustes, ...p } }));
-  const lixo = naLixeira(dados.livros).length + capsNaLixeira(dados.capitulos).length + fichasNaLixeira(dados.fichas).length;
+  const lixo = naLixeira(dados.livros).length + capsNaLixeira(dados.capitulos).length + fichasNaLixeira(dados.fichas).length + imagensNaLixeira(dados.imagens).length;
+  const nImg = dados.imagens.length;
+  const backup = async () => {
+    const agora = Date.now();
+    if (nImg) avisar('Preparando o backup com as imagens…');
+    const { partes, faltam } = await comImagens(exportar(dados, agora), dados.imagens);
+    baixarArquivo(nomeArquivo('backup', agora), partes);
+    avisar(faltam ? `Backup baixado, mas ${faltam === 1 ? '1 imagem não foi junto' : `${faltam} imagens não foram junto`}.` : 'Backup baixado. Guarde o arquivo num lugar seguro.');
+  };
   const breve = <span className="pill t-azul">Em breve</span>;
   return (
     <>
@@ -38,8 +48,8 @@ export function Ajustes() {
         </div>
         <div className="lbl">Armazenamento</div>
         <div className="set">
-          <div className="srow"><span>Espaço usado neste aparelho</span><span className="sv">{espaco === null ? '—' : `${(espaco / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`}</span></div>
-          <button className="srow" onClick={() => { baixarArquivo(nomeArquivo('backup', Date.now()), exportar(dados, Date.now())); avisar('Backup baixado. Guarde o arquivo num lugar seguro.'); }}><span>Fazer backup em arquivo</span><span className="sv">›</span></button>
+          <div className="srow"><span>Espaço usado neste aparelho{nImg > 0 && <small>{tamanhoEmTexto(espacoDasImagens(dados.imagens))} {nImg === 1 ? 'é da imagem' : 'são das imagens'}</small>}</span><span className="sv">{espaco === null ? '—' : `${(espaco / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`}</span></div>
+          <button className="srow" onClick={backup}><span>Fazer backup em arquivo{nImg > 0 && <small>Vai com {nImg === 1 ? 'a imagem' : `as ${nImg} imagens`}, por isso o arquivo fica maior.</small>}</span><span className="sv">›</span></button>
           <Importar className="srow"><span>Restaurar backup</span><span className="sv">›</span></Importar>
           <button className="srow" onClick={() => ir({ tela: 'lixeira' })}><span>Lixeira</span><span className="sv">{lixo} {lixo === 1 ? 'item' : 'itens'} ›</span></button>
         </div>
@@ -51,8 +61,9 @@ export function Ajustes() {
       {politica && (
         <Sheet titulo="Política de privacidade" onClose={() => setPolitica(false)}>
           <div style={{ fontSize: 14, lineHeight: 1.6 }}>
-            <p style={{ marginTop: 0 }}>O BookStation guarda seus livros <b>somente neste aparelho</b>, no armazenamento do navegador.</p>
+            <p style={{ marginTop: 0 }}>O BookStation guarda seus livros e imagens <b>somente neste aparelho</b>, no armazenamento do navegador.</p>
             <p>Nada é enviado para servidores, e não há contas, anúncios ou rastreamento.</p>
+            <p>Ao guardar uma foto, o app tira dela os dados escondidos, como o lugar onde foi feita.</p>
             <p>O backup é um arquivo que você baixa e guarda onde quiser.</p>
             <p style={{ marginBottom: 0 }} className="meta">Quando houver sincronização com o Google ou comunidade, esta política será atualizada antes, e você poderá escolher se quer usar.</p>
           </div>

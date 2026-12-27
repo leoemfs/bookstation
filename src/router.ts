@@ -13,6 +13,7 @@ export type Rota =
   | { tela: 'capitulo'; id: string; cap: string }
   | { tela: 'cena'; id: string; cap: string; cena: string }
   | { tela: 'ficha'; id: string; area: AreaFicha; ficha: string }
+  | { tela: 'imagem'; id: string; img: string }
   | { tela: 'ia'; id: string; alvo: string }
   | { tela: 'lixeira' }
   | { tela: 'ajustes' }
@@ -30,6 +31,7 @@ export function lerRota(hash: string): Rota {
   if (p[0] === 'livro' && p[1] && p[2] === 'ler') return { tela: 'ler', id: p[1] };
   if (p[0] === 'livro' && p[1] && p[2] === 'ia') return { tela: 'ia', id: p[1], alvo: p[3] ?? '' };
   if (p[0] === 'livro' && p[1] && p[2] && p[3] && tipoDaArea(p[2])) return { tela: 'ficha', id: p[1], area: p[2] as AreaFicha, ficha: p[3] };
+  if (p[0] === 'livro' && p[1] && p[2] === 'imagens' && p[3]) return { tela: 'imagem', id: p[1], img: p[3] };
   if (p[0] === 'livro' && p[1]) return p[2] ? { tela: 'area', id: p[1], area: p[2] } : { tela: 'livro', id: p[1] };
   if (p[0] === 'lixeira' || p[0] === 'ajustes' || p[0] === 'ideias' || p[0] === 'comunidade' || p[0] === 'ajuda') return { tela: p[0] };
   return { tela: 'biblioteca' };
@@ -45,6 +47,7 @@ export function hashDe(r: Rota): string {
     case 'cena': return `#/livro/${encodeURIComponent(r.id)}/capitulo/${encodeURIComponent(r.cap)}/cena/${encodeURIComponent(r.cena)}`;
     case 'rascunho': return `#/livro/${encodeURIComponent(r.id)}/rascunho/${encodeURIComponent(r.rasc)}`;
     case 'ficha': return `#/livro/${encodeURIComponent(r.id)}/${r.area}/${encodeURIComponent(r.ficha)}`;
+    case 'imagem': return `#/livro/${encodeURIComponent(r.id)}/imagens/${encodeURIComponent(r.img)}`;
     case 'ler': return `#/livro/${encodeURIComponent(r.id)}/ler`;
     case 'ia': return `#/livro/${encodeURIComponent(r.id)}/ia${r.alvo ? '/' + encodeURIComponent(r.alvo) : ''}`;
     default: return `#/${r.tela}`;
@@ -58,6 +61,7 @@ export function acima(r: Rota): Rota | null {
   if (r.tela === 'editor' || r.tela === 'capitulo') return { tela: 'area', id: r.id, area: 'capitulos' };
   if (r.tela === 'cena') return { tela: 'capitulo', id: r.id, cap: r.cap };
   if (r.tela === 'ficha') return { tela: 'area', id: r.id, area: r.area };
+  if (r.tela === 'imagem') return { tela: 'area', id: r.id, area: 'imagens' };
   if (r.tela === 'ia' && r.alvo.startsWith('cap.')) return { tela: 'editor', id: r.id, cap: r.alvo.slice(4) };
   if (r.tela === 'area' || r.tela === 'ia' || r.tela === 'ler') return { tela: 'livro', id: r.id };
   return { tela: 'biblioteca' };
@@ -68,7 +72,6 @@ export const AREAS: Record<string, { nome: string; fase: string }> = {
   capitulos: { nome: 'Capítulos', fase: 'F4' },
   rascunhos: { nome: 'Rascunhos', fase: 'F3' },
   ideias: { nome: 'Ideias', fase: 'F3' },
-  imagens: { nome: 'Imagens', fase: 'F7' },
   biblia: { nome: 'Bíblia do universo', fase: '' },
   editor: { nome: 'Editor', fase: 'F2' },
 };
