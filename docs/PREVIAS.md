@@ -13,6 +13,7 @@
 | 24/12/2026 | F5 parte 4: fichas de objeto e de evento, no `/` e no texto | https://claude.ai/artifact/973AtxDtb3LFugPM66sUQH | `docs/previas/objeto-evento.html` | v1, **aprovada (24/12)**, construída na v0.10.0 |
 | 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | **aprovada** (24/12): três peças com gaveta, + compacto, dourado, vidro fosco ligado |
 | 24/12/2026 | P9: tutoriais de uso (tutorial da barra, “Como usar o app”, guia de cada área) | https://claude.ai/artifact/RApYaX54iXVGunYdwKXJJ7 | `docs/previas/tutoriais.html` | **aprovada** (24/12), com as opções recomendadas; construída na v0.13.0 |
+| 27/12/2026 | P10: botão Ler no Painel (3 lugares, tocar na capa) | https://claude.ai/artifact/5Y8hBAxCF6mRA61bcbpAGQ | `docs/previas/painel-ler.html` | v1, **aguardando a escolha do Leonardo** |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -150,3 +151,10 @@ Mesmo jeito do CP Hub (tutorial da barra e guia por módulo), com os textos escr
 - **Como usar:** item novo no ⋮ de todas as telas. Abre o guia da tela, ou a lista com todos (Novo/Visto).
 - O balão nunca cobre o menu ou a gaveta de que está falando.
 - Guia de área que ainda não existe (imagens) entra junto com a área. O do leitor entrou na v0.14.0.
+
+## P10: botão Ler no Painel (v1, 27/12, aguardando escolha)
+- **Lugar:** linha própria abaixo de “Continuar escrevendo” (recomendado), ao lado da situação, ou dois cartões (Escrever e Ler).
+- **Tocar na capa:** abre a leitura (recomendado) ou não faz nada, como hoje.
+- **O que ele diz:** “Ler o livro” (nunca leu), “Continuar lendo” com o capítulo e a porcentagem (no meio), “Ler de novo” (terminou, recomeça do início).
+  Livro sem texto não mostra o Ler.
+- “Ler o livro” continua no ⋮.
