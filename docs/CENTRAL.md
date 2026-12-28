@@ -64,6 +64,8 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - **Testar no celular de verdade (v0.16.0):** escolher foto da galeria do celular, a referência no cantinho com o teclado aberto e o backup com imagens (o arquivo é grande).
 - **Testar no celular de verdade (v0.17.0):** pôr uma imagem no texto, escrever a legenda com o teclado aberto, apagar com o cursor logo abaixo da imagem e virar uma página com imagem.
 - **Imagem no texto nos rascunhos:** o + dos rascunhos não tem “Imagem no texto” (a P11 só desenhou o capítulo). Copiar e colar uma imagem de um capítulo já funciona. Ver se vale pôr no +.
+- **Mover a imagem do texto no celular:** hoje é tirar e pôr de novo, ou mover os parágrafos em volta (no computador, ↑↓ da faixa já move). Ver botões de subir e descer, com prévia.
+- **Página da imagem mostrar em que capítulos ela está no texto**, igual ao “Aparece em” das fichas.
 - **No computador, escrevendo no fim (ou voltando ao começo) do texto,** a linha do cursor pode ficar atrás da barra de baixo (ou da de cima). Visto em 27/12, não vem das imagens. No celular isso não acontece.
 - **Testar no celular de verdade:** o toque no nome citado (v0.9.0) e o guia do livro com o teclado aberto (v0.11.0).
 - **Bíblia do universo:** estava como “F6” no app, mas não tem definição nem prévia. Agora diz “Ainda sem fase definida”. Decidir o que é.
@@ -134,5 +136,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   Decisões: a imagem entra **entre dois parágrafos** e nunca corta uma frase; a legenda começa com o título da imagem; trocar o arquivo na galeria troca também no texto;
   imagem na lixeira deixa um aviso no lugar dela (Recuperar ou Tirar) e não aparece na leitura; excluída de vez, sai dos capítulos, rascunhos e histórico;
   imagem não conta palavras e não vai no Copiar para IA; colar em outro livro deixa a imagem de fora; capítulo só com imagem também dá para ler.
+  Correção junto: “Editar este trecho” podia destacar o parágrafo anterior ao que estava no alto da página.
 - **Uma sessão por implementação** (27/12/2026), igual ao CP Hub: ver “Fluxo” no `CLAUDE.md`.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).

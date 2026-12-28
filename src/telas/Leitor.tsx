@@ -205,6 +205,11 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
     mudar((d) => ({ ...d, livros: d.livros.map((l) => (l.id === livro.id ? { ...l, lendo: { ...l.lendo, marcas: aqui.length ? l.lendo.marcas.filter((m) => !aqui.includes(m)) : [...l.lendo.marcas, nova] } } : l)) }));
     avisar(aqui.length ? 'Marcador removido' : 'Marcador adicionado');
   }
+  function editar() {
+    // a página pode começar no espaço que sobrou do parágrafo anterior: vale a primeira letra que se vê
+    ativo.alvo = { chave: cap.id, letra: v.ini + Math.max(0, texto.slice(v.ini, v.fim).search(/\S/)) };
+    ir({ tela: 'editor', id: livro.id, cap: cap.id });
+  }
   const irPara = (id: string, o: Onde) => { terminar.current(); abrir(id, o); setFolha(null); setControles(false); };
   const setAp = (p: Partial<Leitura>) => mudar((d) => ({ ...d, ajustes: { ...d.ajustes, leitura: { ...d.ajustes.leitura, ...p } } }));
 
@@ -250,7 +255,7 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
             <div className="linha"><span>Página {v.pagina + 1} de {v.total} do capítulo</span><b>{porcento(caps, i, Math.min(1, v.fim / Math.max(1, texto.length)))}% do livro</b></div>
             <input type="range" min={0} max={v.total - 1} value={v.pagina} disabled={v.total < 2} aria-label="Página do capítulo" aria-valuetext={`Página ${v.pagina + 1} de ${v.total}`} onChange={(e) => mostrar(medidas.current!, Number(e.target.value))} />
             <div className="row2">
-              <button className="btn ghost" onClick={() => { ativo.alvo = { chave: cap.id, letra: v.ini }; ir({ tela: 'editor', id: livro.id, cap: cap.id }); }}>Editar este trecho</button>
+              <button className="btn ghost" onClick={editar}>Editar este trecho</button>
               <button className="btn ghost" onClick={() => ir({ tela: 'ia', id: livro.id, alvo: `cap.${cap.id}` })}>Copiar p/ IA</button>
             </div>
           </div>
