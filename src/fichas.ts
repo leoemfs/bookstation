@@ -66,7 +66,7 @@ const categoriaPadrao: Record<TipoFicha, string> = { personagem: 'secundario', l
 export const categoria = (f: Pick<Ficha, 'tipo' | 'categoria'>) =>
   CATEGORIAS[f.tipo].find((c) => c.v === f.categoria) ?? CATEGORIAS[f.tipo].find((c) => c.v === categoriaPadrao[f.tipo])!;
 
-/** Cores do quadrinho com a inicial (até as imagens chegarem, na F7). */
+/** Cores do quadrinho com a inicial (para a ficha sem foto). */
 export const CORES_FICHA = ['#8a5a1e', '#1f6b5b', '#5d2f6b', '#2d5566', '#6b4a2a', '#3d4f7a', '#6b2e3f', '#4b5d33'];
 
 /** Campo de texto livre: [chave gravada, nome na tela, ícone (perguntas sensoriais do local; causa e consequência do evento)]. A chave nunca muda. */
@@ -140,7 +140,7 @@ export function novaFicha(fichas: Ficha[], livroId: string, tipo: TipoFicha, ago
   const doLivro = fichas.filter((f) => f.livroId === livroId), n = doLivro.length;
   // evento novo entra no fim da fase dele
   const ordem = tipo === 'evento' ? Math.max(0, ...doLivro.filter((f) => f.tipo === 'evento').map((f) => f.ordem)) + 1 : 0;
-  return { id, livroId, tipo, nome: (e.nome ?? '').trim(), categoria: e.categoria ?? categoriaPadrao[tipo], ficticio: false, dentroDe: null, fase: e.fase ?? 'durante', ordem, resumo: '', campos: {}, cor: n % CORES_FICHA.length, arquivada: false, excluidoEm: null, criadoEm: agora, editadoEm: agora };
+  return { id, livroId, tipo, nome: (e.nome ?? '').trim(), categoria: e.categoria ?? categoriaPadrao[tipo], ficticio: false, dentroDe: null, fase: e.fase ?? 'durante', ordem, resumo: '', campos: {}, cor: n % CORES_FICHA.length, foto: null, arquivada: false, excluidoEm: null, criadoEm: agora, editadoEm: agora };
 }
 
 export const porNome = (a: Ficha, b: Ficha) => a.nome.localeCompare(b.nome, 'pt-BR') || a.criadoEm - b.criadoEm;

@@ -8,17 +8,20 @@ import { tipoDaArea, tipoInfo, TIPOS } from './fichas.ts';
 import { useImportar } from './Importar.tsx';
 import { novoId } from './livros.ts';
 import { ABAS_FICHAS, aceso, areaAberta, continuar, livrosRecentes } from './navegacao.ts';
+import { mostrarReferencia } from './ReferenciaCanto.tsx';
 import { conferirRefs, mapaFichas } from './refsDoc.ts';
 import { hashDe, type Rota } from './router.ts';
+import { categoriaDaFicha, porReferencia, type Alvo } from './imagens.ts';
 import { fatos, ordens } from './sinais.ts';
 import { ir, useApp } from './store.tsx';
 import { ICONE_FICHA, NovaFicha } from './telas/Fichas.tsx';
+import { FolhaImagens, useNovaImagem } from './telas/EscolherImagem.tsx';
 import { CapturaIdeia } from './telas/Ideias.tsx';
 import { criarRascunho } from './telas/Rascunhos.tsx';
 import { FolhaRelacao } from './telas/Relacoes.tsx';
 import { avisar, Capa, Icon, MenuLista, Sheet, Vidro, type IconName, type ItemMenu } from './ui.tsx';
 
-type Aberto = null | 'mais' | 'gaveta' | 'ideia' | 'trazer' | 'relacao' | TipoFicha;
+type Aberto = null | 'mais' | 'gaveta' | 'ideia' | 'trazer' | 'relacao' | 'referencia' | TipoFicha;
 
 export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: boolean; onBuscar: () => void }) {
   const { dados, mudar } = useApp();
@@ -37,14 +40,22 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
     fatos.avisa(`abre:${menu}`);
     return () => fatos.avisa(`fecha:${menu}`);
   }, [menu]);
+  const livroId = 'id' in rota ? rota.id : '';
+  const livro = dados.livros.find((l) => l.id === livroId);
+  // numa ficha, cena ou capítulo, a imagem nova já fica ligada a ele
+  const aqui: [Alvo, string] | null = rota.tela === 'ficha' ? ['fichas', rota.ficha] : rota.tela === 'cena' ? ['cenas', rota.cena] : rota.tela === 'capitulo' ? ['capitulos', rota.cap] : null;
+  const imagem = useNovaImagem({
+    livroId,
+    categoria: rota.tela === 'ficha' ? categoriaDaFicha(tipoDaArea(rota.area)!) : undefined,
+    ligar: aqui ? { [aqui[0]]: [aqui[1]] } : undefined,
+    aoGuardar: () => { avisar(aqui ? 'Imagem guardada e ligada aqui' : 'Imagem guardada'); if (!aqui) ir({ tela: 'area', id: livroId, area: 'imagens' }); },
+  });
   if (rota.tela === 'novo' || rota.tela === 'ler') return null;
 
   const fechar = () => setAberto(null);
-  const livroId = 'id' in rota ? rota.id : '';
-  const livro = dados.livros.find((l) => l.id === livroId);
   const on = aceso(rota);
   const irArea = (area: string) => ir({ tela: 'area', id: livroId, area });
-  const abaFichas = (rota.tela === 'area' && ABAS_FICHAS.includes(rota.area)) || rota.tela === 'ficha' ? rota.area : null;
+  const abaFichas = (rota.tela === 'area' && ABAS_FICHAS.includes(rota.area)) || rota.tela === 'ficha' ? rota.area : rota.tela === 'imagem' ? 'imagens' : null;
 
   const atalho = (ic: IconName, nome: string, fn: () => void, ligado: boolean, meio = false) => (
     <button key={nome} className={`tb${ligado ? ' on' : ''}${meio ? ' meio' : ''}`} aria-current={ligado ? 'page' : undefined} onClick={fn}><i><Icon n={ic} /></i>{nome}</button>
@@ -59,31 +70,36 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
   const ideia: ItemMenu = { ic: 'ideia', t: livroId ? 'Ideia rápida' : 'Ideia solta', fn: () => setAberto('ideia') };
   const ficha = (v: TipoFicha): ItemMenu => ({ ic: ICONE_FICHA[v], t: tipoInfo(v).l, fn: () => setAberto(v) });
   const relacao: ItemMenu = { ic: 'ligar', t: 'Relação', fn: () => setAberto('relacao') };
+  const novaImagem: ItemMenu = { ic: 'imagem', t: 'Imagem', fn: imagem.escolher };
   const breve = (ic: IconName, t: string, quando: string): ItemMenu => ({ ic, t, breve: true, fn: () => avisar(quando) });
   // em Fichas, o tipo da aba vem primeiro
-  const criarNaAba: readonly TipoFicha[] = abaFichas === 'imagens' ? TIPOS_FICHA : [...new Set<TipoFicha>([tipoDaArea(abaFichas ?? '') ?? 'personagem', 'personagem', 'objeto', 'evento'])];
+  const criarNaAba: readonly TipoFicha[] = [...new Set<TipoFicha>([tipoDaArea(abaFichas ?? '') ?? 'personagem', 'personagem', 'objeto', 'evento'])];
   // no editor, espera o menu sair para o texto receber o cursor de volta
   const noTexto = (fn: () => void) => () => void setTimeout(fn, 0);
   const criar: ItemMenu[][] = rota.tela === 'editor'
     ? [[
         ...TIPOS.map((t): ItemMenu => ({ ic: ICONE_FICHA[t.v], t: `Citar ${t.l.toLowerCase()}`, fn: noTexto(() => edAtivo.citar?.(t.v)) })),
+        { ic: 'marcador', t: 'Imagem de referência', fn: () => setAberto('referencia') },
         { ic: 'separador', t: 'Separador', fn: noTexto(() => edAtivo.editor?.chain().focus().setHorizontalRule().run()) },
         { ic: 'rascunho', t: 'Trazer rascunho', fn: () => setAberto('trazer') },
         ideia,
         { ic: 'lista', t: 'Novo capítulo', fn: novoCap },
       ]]
     : abaFichas
-    ? [
-        abaFichas === 'relacoes' ? [relacao, ...criarNaAba.map(ficha)] : [...criarNaAba.map(ficha), relacao],
-        [breve('imagem', 'Imagem', 'Chega na fase F7')],
-      ]
+    ? [[
+        ...(abaFichas === 'imagens' ? [novaImagem] : []),
+        ...(abaFichas === 'relacoes' ? [relacao, ...criarNaAba.map(ficha)] : [...criarNaAba.map(ficha), relacao]),
+        ...(abaFichas === 'imagens' ? [] : [novaImagem]),
+      ]]
     : livroId
     ? [
         [
+          ...(aqui ? [novaImagem] : []),
           { ic: 'lista', t: 'Capítulo', fn: novoCap },
           ideia,
           { ic: 'rascunho', t: 'Rascunho', fn: () => ir({ tela: 'rascunho', id: livroId, rasc: criarRascunho(mudar, livroId) }) },
           ...TIPOS.map((t) => ficha(t.v)),
+          ...(aqui ? [] : [novaImagem]),
         ],
         [breve('estrela', 'Categorias', 'Ainda sem fase definida')],
       ]
@@ -121,8 +137,8 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
         <Sheet vidro titulo={livro?.titulo ?? 'Menu'} onClose={fechar}>
           <div className="acts">
             {livroId ? AREAS_LIVRO.map(([ic, nome, area]) => {
-              const aqui = areaAberta(rota) === area;
-              return <button key={area} className={`act${aqui ? ' on' : ''}`} aria-current={aqui ? 'page' : undefined} onClick={() => { fechar(); irArea(area); }}><Icon n={ic} />{nome}</button>;
+              const nesta = areaAberta(rota) === area;
+              return <button key={area} className={`act${nesta ? ' on' : ''}`} aria-current={nesta ? 'page' : undefined} onClick={() => { fechar(); irArea(area); }}><Icon n={ic} />{nome}</button>;
             }) : (
               <>
                 <button className="act" onClick={() => { fechar(); ir(continuar(dados)); }}><Icon n="caneta" />Continuar</button>
@@ -148,6 +164,10 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
       )}
       {novaFicha && <NovaFicha livroId={livroId} tipo={novaFicha} onClose={fechar} key={novaFicha} />}
       {aberto === 'relacao' && <FolhaRelacao livroId={livroId} de={rota.tela === 'ficha' && dados.fichas.some((f) => f.id === rota.ficha && f.tipo === 'personagem' && f.excluidoEm === null) ? rota.ficha : undefined} onClose={fechar} />}
+      {aberto === 'referencia' && livro && (
+        <FolhaImagens livroId={livroId} titulo="Imagem de referência" marcadas={livro.referencia ? [livro.referencia] : []} onClose={fechar}
+          aoEscolher={(img) => { mudar((d) => porReferencia(d, livroId, img)); mostrarReferencia(); }} />
+      )}
       {aberto === 'trazer' && (
         <Sheet titulo="Trazer rascunho para o capítulo" onClose={fechar}>
           <div className="menu">
@@ -161,6 +181,7 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
         </Sheet>
       )}
       {importar.janela}
+      {imagem.janela}
     </>
   );
 }

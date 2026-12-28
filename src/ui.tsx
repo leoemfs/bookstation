@@ -16,6 +16,7 @@ const P = {
   local: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   caneta: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
   rascunho: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   imagem: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
   clima: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
   objeto: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
@@ -37,6 +38,8 @@ const P = {
   barra: '<rect x="2.5" y="9" width="19" height="9" rx="4.5"/><path d="M10 5h4M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01"/>',
   toque: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2 2 0 0 1 1.5 2.2l-.6 4.1A3 3 0 0 1 15 21h-3a4 4 0 0 1-3.2-1.6L5.5 15a1.4 1.4 0 0 1 2-2z"/><path d="M6 7.5a4.6 4.6 0 0 1 9 0"/>',
   voltar: '<path d="M15 5l-7 7 7 7"/>',
+  avancar: '<path d="M9 5l7 7-7 7"/>',
+  menor: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
   fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
   copia: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   ligar: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -64,8 +67,10 @@ export function Toasts() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     pushToast = (t) => {
-      setMsg({ t, k: Date.now() });
       clearTimeout(timer);
+      // vazio: tira o aviso que estava na tela
+      if (!t) return setMsg(null);
+      setMsg({ t, k: Date.now() });
       timer = setTimeout(() => setMsg(null), 2200);
     };
     return () => clearTimeout(timer);
@@ -247,6 +252,26 @@ export function MenuLista({ grupos, rotulo, lado, onClose }: { grupos: ItemMenu[
   );
 }
 
+/* ---------- imagem em tela cheia: fecha no toque, no voltar do celular e ao puxar para baixo ---------- */
+export function TelaCheia({ titulo, onClose, children }: { titulo: string; onClose: () => void; children: ReactNode }) {
+  const janela = useJanela(onClose);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
+    addEventListener('keydown', esc, true);
+    return () => removeEventListener('keydown', esc, true);
+  });
+  return (
+    <>
+      <div className="shade cheia-fundo" />
+      <div className="cheia" ref={janela} role="dialog" aria-modal="true" aria-label={titulo || 'Imagem'} onClick={onClose}>
+        {children}
+        {titulo && <span>{titulo}</span>}
+        <button type="button" aria-label="Fechar" autoFocus><Icon n="fechar" /></button>
+      </div>
+    </>
+  );
+}
+
 /* ---------- capa do livro ---------- */
 export function Capa({ livro, w, h, fonte = 12 }: { livro: Pick<Livro, 'titulo' | 'capa' | 'capaImg'>; w: number; h: number; fonte?: number }) {
   if (livro.capaImg) return <div className="capa img" style={{ width: w, height: h, backgroundImage: `url(${livro.capaImg})` }} role="img" aria-label={`Capa de ${livro.titulo}`} />;
@@ -289,13 +314,14 @@ export function comprimirImagem(arquivo: File, max = 600): Promise<string> {
   });
 }
 
-/** Baixa um texto como arquivo. */
-export function baixarArquivo(nome: string, texto: string) {
+/** Baixa um arquivo: backup (texto, em pedaços) ou imagem. */
+export function baixarArquivo(nome: string, conteudo: string[] | Blob) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+  a.href = URL.createObjectURL(conteudo instanceof Blob ? conteudo : new Blob(conteudo, { type: 'application/json' }));
   a.download = nome;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  // arquivo grande demora a começar a baixar no celular
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
 }

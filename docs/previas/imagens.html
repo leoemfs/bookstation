@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imagens do livro</title>
+<meta name="claude:search" content="Prévia navegável das imagens no BookStation, um app de escrever livros. Um celular desenhado funciona com o toque: galeria do livro, foto na ficha, imagem de referência ao escrever, imagem no texto e na leitura, com opções para comparar. Visual escuro com dourado e desenhos de exemplo. Também chamada de protótipo de galeria ou moodboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap">
+<style>
+/* Página: celular de um lado, escolhas do outro. O celular usa as medidas do app (src/styles.css). */
+:root{color-scheme:dark;--f-ui:Roboto,"Inter",system-ui,sans-serif;--f-book:"Literata",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#17130c;color:#f5f2ea;font:16px/1.5 var(--f-ui);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid #e0a84a;outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pag{max-width:1080px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:18px;justify-items:center}
+.pag>*{width:100%;max-width:440px}
+h1{font:600 32px/1.08 var(--f-book);margin:0}
+.pag h2{font:600 21px/1.2 var(--f-book);margin:0}
+.cab p{margin:6px 0 0;color:#c9c1af}
+.escolha{display:grid;gap:8px}
+.tri{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:5px;border-radius:16px;background:#2a2317}
+.tri button{min-height:44px;border:0;border-radius:12px;background:none;color:#c9c1af;font-size:14px;font-weight:600;line-height:1.2;padding:6px}
+.tri button.on{background:#e0a84a;color:#1a1204}
+.dizer{font-size:14.5px;color:#c9c1af;margin:0}
+.copiar{min-height:48px;border:0;border-radius:14px;background:#e0a84a;color:#1a1204;font-weight:700;padding:8px 18px;width:100%}
+.lado{display:grid;gap:26px}
+.telas{display:grid;border-radius:16px;overflow:hidden;background:#2a2317}
+.telas button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:0;border-top:1px solid #3a3122;background:none;text-align:left;font-size:15px;line-height:1.35}
+.telas button:first-child{border-top:0}.telas button:hover{background:#342b1c}.telas svg{color:#e0a84a}.telas b{display:block;font-weight:600}.telas small{color:#c9c1af;font-size:13.5px}.telas .on{background:#3d301a}
+/* ---------- celular ---------- */
+.fone{--bg:#000;--surface:#0f0f10;--raised:#1c1c1e;--border:#2a2a2e;--forte:#3a3a40;--text:#f5f5f7;--muted:#a1a1aa;--faint:#7c7c86;--accent:#e0a84a;--acc-t:#e8b45c;--on:#1a1204;--soft:rgb(224 168 74/.15);--red:#f87171;
+  --glass:rgb(22 22 26/.6);--painel:rgb(20 20 24/.86);--desf:blur(18px) saturate(140%);background:var(--bg);color:var(--text);font:15px/1.45 var(--f-ui)}
+.fone.claro{--bg:#f4f5f7;--surface:#fff;--raised:#eceef1;--border:#d3d7dd;--forte:#bfc5cd;--text:#111316;--muted:#5b6270;--faint:#6b7280;--acc-t:#8a5608;--soft:rgb(224 168 74/.2);--red:#b91c1c;--glass:rgb(255 255 255/.6);--painel:rgb(255 255 255/.88);color-scheme:light}
+.tela{position:relative;height:min(800px,calc(100vh - 150px));min-height:580px;border-radius:34px;overflow:hidden;border:1px solid #4a3f2b;box-shadow:0 24px 60px rgb(0 0 0/.45);user-select:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:70px 14px 118px;scrollbar-width:none;overscroll-behavior:contain}
+.scroll::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
+.topo{position:absolute;inset:0 0 auto;z-index:5;height:56px;display:flex;align-items:center;gap:4px;padding:0 8px;background:var(--glass);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);border-bottom:1px solid var(--border);font-size:17px}
+.topo div{flex:1;display:flex;gap:6px;white-space:nowrap}.topo div span,.topo div b{overflow:hidden;text-overflow:ellipsis}.topo div span{color:var(--muted);font-weight:500}.topo div b{flex:none;max-width:68%}
+.ib{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:12px;flex:none}.ib.back{color:var(--acc-t)}
+.barra{--p:68px;position:absolute;z-index:6;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px}
+.peca,.casa{background:var(--glass);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);box-shadow:0 8px 24px rgb(0 0 0/.4)}
+.casa,.maisb{flex:none;width:var(--p);height:var(--p);border-radius:50%;display:grid;place-items:center;padding:0}
+.casa{border:2px solid var(--accent);color:var(--acc-t)}.maisb{border:0;background:var(--accent);color:var(--on);box-shadow:0 8px 24px rgb(0 0 0/.4)}.casa svg,.maisb svg{width:26px;height:26px}.maisb.on svg{transform:rotate(45deg)}
+.peca{flex:1;height:var(--p);border-radius:34px;border:1px solid var(--border);display:flex;padding:0 6px}
+.peca button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;padding:0;color:var(--muted);font-size:10.5px;font-weight:500}
+.peca i{width:52px;max-width:100%;height:34px;border-radius:14px;display:grid;place-items:center}.peca .on,.peca .meio{color:var(--acc-t)}.peca .on i{background:var(--soft)}.peca .meio i{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc-t) 45%,transparent)}
+.fone.papelclaro:not(.claro){--glass:rgb(22 22 26/.86)}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:0 14px}
+.chip{flex:none;min-height:36px;padding:7px 13px;border-radius:99px;background:var(--raised);color:var(--muted);font-size:13px;border:1px solid transparent}
+.chip.on{background:var(--soft);color:var(--acc-t);border-color:var(--accent)}
+.r{font-size:13px;color:var(--faint);margin:20px 4px 8px}.meta{color:var(--muted);font-size:12.5px;line-height:1.45}
+.cd{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px;width:100%;text-align:left;display:block;color:var(--text)}
+.bt{width:100%;min-height:48px;border:0;border-radius:14px;padding:10px 14px;background:var(--accent);color:var(--on);font-weight:600}.bt.g{background:var(--raised);color:var(--text)}.pilha{display:grid;gap:8px;margin-top:16px}
+/* imagens */
+.fig{display:block;width:100%;height:100%;object-fit:cover;background:#333}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:16px;overflow:hidden}
+.gal button,.mos button{position:relative;border:0;padding:0;background:var(--raised);display:block;overflow:hidden}
+.gal button{aspect-ratio:1}
+.mos{columns:2;column-gap:8px}.mos button{width:100%;margin-bottom:8px;border-radius:14px;break-inside:avoid}
+.gal span,.mos span{position:absolute;inset:auto 0 0;padding:20px 8px 6px;background:linear-gradient(transparent,rgb(0 0 0/.75));color:#fff;font-size:12px;line-height:1.25;text-align:left}
+.pin{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center}.pin svg{width:15px;height:15px}
+.grande{position:relative;display:block;width:100%;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--raised);max-height:330px}
+.grande u{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:rgb(0 0 0/.55);color:#fff;display:grid;place-items:center}.grande u svg{width:18px;height:18px}
+.nome{font:600 24px/1.2 var(--f-book);margin:14px 2px 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tags span{font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--raised);color:var(--muted)}.tags .c{background:var(--soft);color:var(--acc-t)}
+.gf small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:3px}
+.peo{display:flex;flex-wrap:wrap;gap:8px}.peo>*{display:flex;align-items:center;gap:8px;min-height:40px;padding:5px 13px 5px 6px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:13.5px;color:var(--text)}.peo .add{padding-left:13px;border-style:dashed;color:var(--acc-t);background:none}
+.av{flex:none;width:46px;height:46px;border-radius:15px;overflow:hidden;display:grid;place-items:center;font:600 19px var(--f-book);color:#fff;background:#1f6b5b}.peo .av{width:28px;height:28px;border-radius:50%;font-size:13px}.av svg.i{width:16px;height:16px}
+.fh{display:flex;gap:14px;align-items:center;margin-bottom:14px}.fh h3,.alto h3{font:600 24px/1.2 var(--f-book);margin:0 0 3px}.refs{color:var(--acc-t);font-size:12.5px}
+.foto{position:relative;flex:none;padding:0;border:0;background:none}.foto .av{width:92px;height:92px;border-radius:22px;font-size:34px}
+.foto u{position:absolute;right:-5px;bottom:-5px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on);border:3px solid var(--bg);display:grid;place-items:center}.foto u svg{width:15px;height:15px}
+.alto{margin:-70px -14px 14px}.alto .foto{display:block;width:100%;height:330px}.alto .foto .av{width:100%;height:100%;border-radius:0;font-size:90px}.alto .foto::after{content:"";position:absolute;inset:auto 0 0;height:110px;background:linear-gradient(transparent,var(--bg))}.alto .foto u{right:16px;bottom:26px;z-index:1}.alto>div{padding:0 16px;margin-top:-20px;position:relative}
+.tira{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.tira button{position:relative;flex:none;width:98px;height:98px;border-radius:14px;overflow:hidden;border:0;padding:0;background:none}.tira .add{border:1px dashed var(--forte);color:var(--acc-t);font-size:13px;display:grid;place-content:center;justify-items:center;gap:4px}
+.lin{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--border);font-size:14px}.lin:first-of-type{border-top:0}.lin span{flex:none;width:112px;color:var(--muted)}
+.lf{display:flex;align-items:center;gap:12px;margin-bottom:10px}.lf div{flex:1}.lf b{display:block;font-size:15px}
+.campo{margin-bottom:14px}.campo label,.campo .l{display:block;font-size:13px;color:var(--muted);margin:0 2px 6px}.inp{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:10px 12px;font-size:16px;user-select:text}
+.quebra{display:flex;flex-wrap:wrap;gap:8px}.quebra .chip{display:flex;align-items:center;gap:7px}.quebra svg{width:16px;height:16px}
+/* escrever e ler */
+.papel{background:#efe3c4;color:#3a2f1c;border-radius:16px;padding:22px 20px 30px;font:17px/1.7 var(--f-book)}
+.papel h3{margin:0 0 14px;text-align:center;font:600 22px/1.3 var(--f-book)}.papel .cn{font:600 11px/1 var(--f-ui);letter-spacing:.16em;opacity:.7;text-align:center;margin-bottom:8px}
+.papel p{margin:0 0 .7em}
+.notexto{margin:14px auto;padding:0;border:0;display:block;background:none;color:inherit;text-align:center;border-radius:8px}.notexto .cx{display:block;border-radius:8px;overflow:hidden}.notexto em{display:block;font-size:14px;line-height:1.4;margin-top:7px;opacity:.8}.notexto.on .cx{outline:3px solid #a86b12;outline-offset:2px}
+.t-pequena{width:52%}.t-media{width:78%}.t-inteira{width:100%}
+.opimg{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:-4px 0 14px;font:600 13px var(--f-ui)}.opimg button{min-height:40px;padding:0 11px;border-radius:11px;border:1px solid #c9b88c;background:#f8efd8;color:#4a3a1e}.opimg .on{background:#a86b12;border-color:#a86b12;color:#fff}
+.canto{position:absolute;z-index:5;right:12px;bottom:92px;width:104px;border-radius:16px;overflow:hidden;border:2px solid var(--accent);box-shadow:0 10px 28px rgb(0 0 0/.5);background:var(--surface)}
+.canto .ver{display:block;width:100%;height:92px;border:0;padding:0;background:none}.canto.aberto{width:calc(100% - 24px)}.canto.aberto .ver{height:220px}
+.canto div,.faixa div{display:flex;align-items:center}.canto div{border-top:1px solid var(--border)}.canto div button{flex:1;height:40px;border:0;background:none;color:var(--text);display:grid;place-items:center}.canto svg.i,.faixa svg.i{width:18px;height:18px}
+.aba{position:absolute;z-index:5;right:0;bottom:100px;width:44px;height:52px;border-radius:14px 0 0 14px;border:2px solid var(--accent);border-right:0;background:var(--surface);color:var(--acc-t);display:grid;place-items:center;padding:0}
+.faixa{position:sticky;top:-6px;z-index:4;margin:-6px 0 10px;border-radius:16px;overflow:hidden;border:1px solid var(--accent);background:var(--surface);box-shadow:0 8px 20px rgb(0 0 0/.35)}.faixa .ver{display:block;width:100%;height:120px;border:0;padding:0;background:none}.faixa.aberto .ver{height:220px}.faixa b{flex:1;padding-left:12px;font-size:13px;font-weight:500}
+.ler{position:absolute;inset:0;z-index:12;background:#efe3c4;color:#3a2f1c;padding:52px 26px 48px;font:17px/1.65 var(--f-book);text-align:justify;hyphens:auto;overflow:hidden}
+.ler p{margin:0;text-indent:1.4em}.ler>small{position:absolute;left:0;right:0;text-align:center;font-size:12px;opacity:.7}.ler>small:first-child{top:14px;font-style:italic}.ler>small:last-of-type{bottom:14px;font-family:var(--f-ui)}
+.ler .sai{position:absolute;inset:0;width:100%;border:0;background:none;color:transparent;font-size:1px}.ler .notexto{position:relative;z-index:1}
+/* menus */
+.fundo{position:absolute;inset:0;z-index:7;background:rgb(0 0 0/.4);border:0;width:100%}
+.pop{position:absolute;z-index:8;min-width:244px;max-width:290px;border:1px solid var(--border);border-radius:16px;background:var(--painel);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);box-shadow:0 14px 34px rgb(0 0 0/.5);overflow-y:auto}
+.pop.cima{top:54px;right:8px}.pop.baixo{right:12px;bottom:92px;max-height:calc(100% - 160px)}
+.pop button{width:100%;min-height:46px;display:flex;align-items:center;gap:13px;padding:0 15px;background:none;border:0;border-top:1px solid var(--border);text-align:left;font-size:15px}.pop button:first-child{border-top:0}.pop svg{width:19px;height:19px;color:var(--muted)}.pop .ruim,.pop .ruim svg{color:var(--red)}.pop em{margin-left:auto;font-style:normal;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--acc-t)}
+.folha{position:absolute;inset:auto 0 0;z-index:8;border-radius:26px 26px 0 0;border-top:1px solid var(--forte);background:var(--raised);padding:10px 14px 20px;max-height:86%;overflow-y:auto;scrollbar-width:none}
+.folha::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--forte);margin:0 auto 12px}.folha h5{margin:0 4px 12px;font-size:15px;font-weight:600}.folha .bt.g,.folha .chip{background:var(--surface);border:1px solid var(--border)}.folha .chip.on{background:var(--soft);border-color:var(--accent)}
+.previa{height:170px;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.cheia{position:absolute;inset:0;z-index:13;background:#000;border:0;padding:0;display:grid;place-items:center;width:100%}.cheia .fig{height:auto;max-height:100%;object-fit:contain}.cheia span{position:absolute;inset:auto 0 22px;text-align:center;color:#d8d8dc;font-size:14px;padding:0 20px}
+.aviso{position:absolute;z-index:14;left:50%;transform:translateX(-50%);bottom:98px;background:var(--text);color:var(--bg);border-radius:12px;padding:10px 15px;font-size:14px;width:max-content;max-width:calc(100% - 40px);text-align:center}
+@media(min-width:860px){
+  .pag{grid-template-columns:420px minmax(0,1fr);gap:24px 56px;padding-top:32px;align-items:start}
+  .pag>*{max-width:none}.cab{grid-column:2;grid-row:1}.um{grid-column:2;grid-row:2}.fone.tela{grid-column:1;grid-row:1/span 3;position:sticky;top:20px;height:min(840px,calc(100vh - 40px))}.lado{grid-column:2;grid-row:3}
+  h1{font-size:42px}
+}
+@media(max-height:760px){.ler p:last-of-type{display:none}}
+@media(max-width:390px){.barra{--p:60px;gap:7px;left:8px;right:8px}}
+</style>
+</head>
+<body>
+<main class="pag">
+  <div class="cab">
+    <h1>Imagens do livro</h1>
+    <p>Toque no celular da prévia: ele funciona. No +, dá para testar com uma imagem sua, que não sai desta página. Livro e desenhos são de exemplo.</p>
+  </div>
+  <section class="escolha um"><h2>Veja cada tela</h2><div class="telas" id="telas"></div></section>
+  <div class="fone tela" id="fone"></div>
+  <div class="lado">
+    <section class="escolha"><h2>Galeria</h2><div class="tri" id="op-gal"></div><p class="dizer" id="diz-gal"></p></section>
+    <section class="escolha"><h2>Foto do personagem</h2><div class="tri" id="op-foto"></div><p class="dizer" id="diz-foto"></p></section>
+    <section class="escolha"><h2>Referência enquanto escreve</h2><div class="tri" id="op-ref"></div><p class="dizer" id="diz-ref"></p></section>
+    <button class="copiar" id="copiar">Copiar minha escolha</button>
+    <section class="escolha"><h2>Tema</h2><div class="tri" id="op-tema"></div></section>
+  </div>
+</main>
+<input type="file" id="arquivo" accept="image/*" hidden>
+<script>
+{
+const P={"voltar": "<path d=\"M15 5l-7 7 7 7\"/>", "opcoes": "<circle cx=\"12\" cy=\"5\" r=\"1.3\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\"/><circle cx=\"12\" cy=\"19\" r=\"1.3\"/>", "livro": "<path d=\"M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z\"/><path d=\"M12 6v14\"/>", "lista": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01\"/>", "pessoa": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>", "casa": "<path d=\"M3 11.5L12 4l9 7.5\"/><path d=\"M5.5 10v10h13V10\"/>", "mais": "<path d=\"M12 5v14M5 12h14\"/>", "caneta": "<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M14 6l4 4\"/>", "rascunho": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h5\"/>", "ideia": "<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "local": "<path d=\"M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z\"/><circle cx=\"12\" cy=\"9\" r=\"2.5\"/>", "clima": "<path d=\"M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z\"/>", "objeto": "<path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9\"/>", "evento": "<path d=\"M6 21V4M6 5h12l-3 4 3 4H6\"/>", "imagem": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"2\"/><path d=\"M21 16l-5-5-8 8\"/>", "ligar": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>", "fechar": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "baixar": "<path d=\"M12 4v12M7 11l5 5 5-5M5 20h14\"/>", "lixo": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", "separador": "<path d=\"M12 5v14M6 8.5l12 7M18 8.5l-12 7\"/>", "foco": "<path d=\"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5\"/>", "copia": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3\"/>", "marcador": "<path d=\"M6 4h12v17l-6-4-6 4z\"/>"};
+const IMG=[{"id": "iracema", "t": "Iracema", "c": "Personagens", "g": ["64 anos"], "d": "O olhar de quem já esperou muito. Cabelo sempre solto.", "l": ["iracema"], "w": 80, "h": 100, "s": "<path fill=\"#6f858c\" d=\"M0 0h80v100H0z\"/><path fill=\"#8399a0\" d=\"M0 62q20-10 40-4t40-6v48H0z\"/><path fill=\"#7a3b2a\" d=\"M4 100q4-25 28-29h18q23 4 27 29z\"/><path fill=\"#612c1f\" d=\"M50 71q23 4 27 29H56z\"/><path fill=\"#a06a47\" d=\"M33 56h16v14q-8 8-16 0z\"/><path fill=\"#e9dcc0\" d=\"m30 70 11 11 11-11 4 4-15 14-15-14z\"/><ellipse cx=\"41\" cy=\"42\" rx=\"15.500\" ry=\"19\" fill=\"#b98058\"/><path fill=\"#a56f4a\" d=\"M44 23.300q12.500 3 12.500 18.700T44 60.700q7-9 7-19t-7-18.400z\"/><path fill=\"#d9d4c9\" d=\"M24 48q-5-34 17-35 23 1 17 36-1-14-9-20-12 5-21 3-4 6-4 16z\"/><path fill=\"#c2bcaf\" d=\"M56 44q6 14 3 30-1 8-6 8 3-18 0-32z\"/><path stroke=\"#5b3a27\" stroke-width=\"1.400\" fill=\"none\" stroke-linecap=\"round\" d=\"M31 38q3-2 6 0M44 38q3-2 6 0M40 43l-1.500 7h3M35 55q6 3 12 0\"/><circle cx=\"34.500\" cy=\"42.500\" r=\"1.600\" fill=\"#26170f\"/><circle cx=\"47.500\" cy=\"42.500\" r=\"1.600\" fill=\"#26170f\"/>"}, {"id": "farol", "t": "Farol ao entardecer", "c": "Locais", "g": ["fim de tarde"], "d": "Usar para o tom de cor dos capítulos do farol.", "l": ["farol", "cap2"], "w": 120, "h": 80, "s": "<path fill=\"#33506e\" d=\"M0 0h120v80H0z\"/><path fill=\"#7d5d7c\" d=\"M0 26h120v54H0z\"/><path fill=\"#d98358\" d=\"M0 42h120v38H0z\"/><circle cx=\"28\" cy=\"52\" r=\"8\" fill=\"#ffdca3\"/><path fill=\"#ffe9b0\" opacity=\".38\" d=\"M92 18 20 2v22z\"/><path fill=\"#23455c\" d=\"M0 56h120v24H0z\"/><path stroke=\"#f0b27c\" stroke-width=\"1.2\" d=\"M18 60h22M22 64h15M14 69h26\"/><path fill=\"#1a2230\" d=\"M60 80q8-20 24-22l36-7v29z\"/><path fill=\"#f3ead8\" d=\"m87 58 3-36h10l3 36z\"/><path fill=\"#cdbb9c\" d=\"M96 22h4l3 36h-6z\"/><path fill=\"#b5432f\" d=\"m89.300 30h11.400l.5 7H88.700zM88 45h14l.6 7H87.500z\"/><path fill=\"#ffe08a\" d=\"M91 15h8v7h-8z\"/><path fill=\"#7a2b20\" d=\"m88 15 7-7 7 7z\"/><path fill=\"#2c2226\" d=\"M87 21h16v2H87z\"/>"}, {"id": "mar", "t": "O mar recuado", "c": "Paisagens", "g": ["capítulo 2"], "d": "As linhas na areia e o remo cravado.", "l": ["cais", "cap2"], "w": 120, "h": 76, "s": "<path fill=\"#cfd9d3\" d=\"M0 0h120v76H0z\"/><path fill=\"#e6dfc6\" d=\"M0 14h120v14H0z\"/><path fill=\"#4f7c86\" d=\"M0 25h120v7H0z\"/><path fill=\"#c9ad7d\" d=\"M0 31h120v45H0z\"/><g fill=\"none\" stroke=\"#a48757\" stroke-width=\"1.700\"><path d=\"M2 76Q30 50 66 32M18 76Q44 52 74 32M36 76Q58 54 82 32M56 76Q72 55 90 32M78 76Q88 56 99 32M100 76q3-22 8-44\"/></g><path stroke=\"#5f3a1d\" stroke-width=\"3\" stroke-linecap=\"round\" d=\"m66 66 10-31\"/><path fill=\"#6f4524\" d=\"M74 38q-1-10 5-16 5 8-1 17z\"/><path fill=\"#8d7146\" d=\"M58 66q8-4 17 0-8 4-17 0z\"/>"}, {"id": "lia", "t": "Lia", "c": "Personagens", "g": ["menina"], "d": "Neta da Iracema.", "l": ["lia"], "w": 80, "h": 100, "s": "<path fill=\"#2f6b63\" d=\"M0 0h80v100H0z\"/><path fill=\"#e2b04f\" d=\"M10 100q4-22 24-26h14q20 4 23 26z\"/><path fill=\"#c4933a\" d=\"M48 74q20 4 23 26H54z\"/><path fill=\"#7f5032\" d=\"M34 58h14v16q-7 6-14 0z\"/><path fill=\"#2a1a12\" d=\"M22 46q-2-28 19-29 22 1 19 29l3 34q-7 3-9-1l-2-31H30l-2 31q-3 4-9 1z\"/><ellipse cx=\"41\" cy=\"43\" rx=\"14\" ry=\"17\" fill=\"#94603e\"/><path fill=\"#2a1a12\" d=\"M27 40q2-17 14-17t14 17q-7-9-14-9t-14 9z\"/><path stroke=\"#4a2b18\" stroke-width=\"1.400\" fill=\"none\" stroke-linecap=\"round\" d=\"m41 44-1.200 5h2.600M35 54q6 5 12 0\"/><circle cx=\"35\" cy=\"43\" r=\"1.700\" fill=\"#1d110a\"/><circle cx=\"47\" cy=\"43\" r=\"1.700\" fill=\"#1d110a\"/><path fill=\"#e2594a\" d=\"M18 74h9v4h-9zM55 74h9v4h-9z\"/>"}, {"id": "cais", "t": "Cais com neblina", "c": "Paisagens", "g": ["neblina"], "d": "O cais quando a maré baixa.", "l": ["cais"], "w": 120, "h": 80, "s": "<path fill=\"#b4bfc1\" d=\"M0 0h120v80H0z\"/><path fill=\"#9facaf\" d=\"M0 34q30-10 60-3t60-5v54H0z\"/><path fill=\"#8a9a9e\" d=\"M0 46h120v34H0z\"/><path fill=\"#5d5347\" d=\"M40 80l14-36h8l22 36z\"/><path stroke=\"#463e35\" stroke-width=\"1.200\" d=\"M52 50h13M50 55h18M48 61h24M45 68h31M42 76h39\"/><path fill=\"#3c352d\" d=\"M50 38h3v14h-3zM62 38h3v14h-3zM43 48h4v24h-4zM76 48h4v24h-4z\"/><path fill=\"#4d6a70\" d=\"M90 52h24l-4 7H94z\"/><path stroke=\"#4a4339\" stroke-width=\"1.200\" d=\"M102 52V36\"/><path fill=\"#dfe6e6\" opacity=\".55\" d=\"M0 38q24-9 50-2t70-4v9q-38 7-68 3T0 47z\"/><path fill=\"#e9eeee\" opacity=\".4\" d=\"M0 58q30-6 58 0t62-3v8q-34 5-62 1T0 67z\"/>"}, {"id": "casaco", "t": "Casaco de Iracema", "c": "Vestimentas", "g": ["inverno"], "d": "Ela usa em quase todas as cenas de chuva.", "l": ["iracema"], "w": 80, "h": 100, "s": "<path fill=\"#d8c7a2\" d=\"M0 0h80v100H0z\"/><path fill=\"none\" stroke=\"#6b5636\" stroke-width=\"2\" d=\"M40 17v-5q5 0 4-4t-7-2M26 24l14-7 14 7\"/><path fill=\"#7a3b2a\" d=\"M27 22l13 6 13-6 17 12-6 22-7-4 3 38H20l3-38-7 4-6-22z\"/><path fill=\"#632d1f\" d=\"m40 28 13-6 17 12-6 22-7-4 3 38H40z\"/><path fill=\"#94503b\" d=\"m27 22 13 6-6 20-10-20zM53 22l-13 6 6 20 10-20z\"/><path stroke=\"#4a2016\" stroke-width=\"1.200\" d=\"M40 48v42M25 66h10M46 66h10\"/><g fill=\"#e5c678\"><circle cx=\"37\" cy=\"54\" r=\"1.800\"/><circle cx=\"37\" cy=\"64\" r=\"1.800\"/><circle cx=\"37\" cy=\"74\" r=\"1.800\"/></g>"}, {"id": "caderno", "t": "O caderno", "c": "Objetos", "g": ["pista"], "d": "Onde o pai anotava as marés.", "l": ["iracema"], "w": 110, "h": 80, "s": "<path fill=\"#3e5a52\" d=\"M0 0h110v80H0z\"/><path fill=\"#2e453f\" d=\"m24 72 62-9 8 7-62 8z\"/><g transform=\"rotate(-8 55 40)\"><path fill=\"#f0e4c6\" d=\"M24 14h62v52H24z\"/><path fill=\"#7c4a26\" d=\"M21 11h60a3 3 0 0 1 3 3v48a3 3 0 0 1-3 3H21z\"/><path fill=\"#5f3719\" d=\"M21 11h7v54h-7z\"/><path fill=\"#ecdcb8\" d=\"M38 24h26v13H38z\"/><path stroke=\"#8c7850\" stroke-width=\"1.200\" d=\"M42 29h18M42 33h12\"/><path fill=\"#3e2411\" d=\"M72 11h4v54h-4z\"/></g><path fill=\"#e0a84a\" d=\"m74 70 22-30 4 3-22 30z\"/><path fill=\"#2a1a0e\" d=\"m74 70 .7 5.500L78 73z\"/>"}, {"id": "vila", "t": "Vila do Sal", "c": "Locais", "g": ["manhã"], "d": "As casas vistas do mar.", "l": ["cais"], "w": 120, "h": 80, "s": "<path fill=\"#f1cf9b\" d=\"M0 0h120v80H0z\"/><path fill=\"#7d9470\" d=\"M0 40q30-20 62-12t58-8v60H0z\"/><path fill=\"#5f7857\" d=\"M0 58q40-12 120-6v28H0z\"/><g><path fill=\"#f4ead6\" d=\"M14 40h18v16H14zM68 34h16v18H68z\"/><path fill=\"#d99a6c\" d=\"M36 44h16v14H36z\"/><path fill=\"#cfdcd8\" d=\"M90 42h18v14H90z\"/><path fill=\"#a4452f\" d=\"m11 41 12-10 12 10zM65 35l11-10 11 10zM33 45l11-8 11 8z\"/><path fill=\"#7b3a2b\" d=\"m87 43 12-9 12 9z\"/><path fill=\"#4c3626\" d=\"M21 47h5v9h-5zM74 43h5v9h-5zM42 50h4v8h-4zM97 48h5v8h-5z\"/></g><path fill=\"#4f7c86\" d=\"M0 68q40-6 120 0v12H0z\"/><path stroke=\"#a9c8c6\" stroke-width=\"1.200\" d=\"M10 73h20M50 75h26M90 73h18\"/>"}, {"id": "cores", "t": "Cores do livro", "c": "Referências", "g": ["paleta"], "d": "Para manter o mesmo clima nas cenas.", "l": [], "w": 110, "h": 70, "s": "<path fill=\"#2d5566\" d=\"M0 0h22v70H0z\"/><path fill=\"#b4bfc1\" d=\"M22 0h22v70H22z\"/><path fill=\"#efe3c4\" d=\"M44 0h22v70H44z\"/><path fill=\"#d98358\" d=\"M66 0h22v70H66z\"/><path fill=\"#7a3b2a\" d=\"M88 0h22v70H88z\"/>"}];
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const OP={
+ gal:[['grade','Grade','Recomendo. Quadradinhos iguais: cabem mais imagens na tela e fica fácil achar. As beiradas são cortadas só na lista.'],['mosaico','Mosaico','Cada imagem inteira, no formato dela. Mais bonito, mas cabem menos e a lista fica mais comprida.']],
+ foto:[['lado','Ao lado do nome','Recomendo. No lugar da letra de hoje. O resto da ficha continua perto. Nos locais, a imagem entra na faixa larga que já existe no alto.'],['alto','Grande no alto','A foto ocupa a largura toda. Mostra bem o rosto, mas empurra as informações para baixo.']],
+ ref:[['canto','No cantinho','Recomendo. Uma miniatura sobre a página. Toque para ampliar, recolha para a beirada ou tire.'],['faixa','Faixa no alto','A imagem fica presa em cima do texto. Não cobre as palavras, mas sobra menos espaço, ainda mais com o teclado aberto.']],
+ tema:[['escuro','Escuro'],['claro','Claro']]};
+const TELAS=[['galeria','imagem','Galeria','Aba Imagens, dentro de Fichas'],['imagem','foco','Uma imagem','Descrição, etiquetas e ligações'],['ficha','pessoa','Ficha com foto','E as imagens ligadas a ela'],['editor','caneta','Escrevendo','Referência à vista e imagem no texto'],['ler','livro','Lendo','A imagem na página do livro'],['cena','clima','Cena','Escolher o clima das fichas']];
+const CATS=['Personagens','Locais','Paisagens','Vestimentas','Objetos','Referências'];
+const LIG={iracema:['Iracema','iracema','#8a5a1e'],lia:['Lia','lia','#1f6b5b'],farol:['Farol de Ilhéu Torto','farol','#2d5566'],cais:['Cais Velho','cais','#4b4b35'],cap2:['Cap. 2',null,'#33333a','2']};
+const CLIMAS=['Neblina de maré baixa','Vento sul de agosto','Noite sem lua'];
+const E={gal:'grade',foto:'lado',ref:'canto',tema:'escuro',tela:'galeria',img:'farol',cat:'Todas',menu:null,folha:null,pin:'farol',refGrande:false,refAba:false,retrato:'iracema',texto:'mar',tam:'media',sel:false,cheia:false,clima:CLIMAS[0],nova:null,cenaImgs:['cais']};
+const $=s=>document.querySelector(s),fone=$('#fone');
+const im=id=>IMG.find(m=>m.id===id);
+const fig=(m,inteira,cabe)=>m.src?`<img class="fig" alt="${esc(m.t)}" src="${m.src}"${inteira?' style="height:auto"':cabe?' style="object-fit:contain"':''}>`:`<svg class="fig" role="img" aria-label="${esc(m.t)}" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="xMidYMid ${cabe?'meet':'slice'}"${inteira?` style="height:auto;aspect-ratio:${m.w}/${m.h}"`:''}>${m.s}</svg>`;
+const av=k=>{const l=LIG[k],m=k==='iracema'?im(E.retrato):l[1]&&im(l[1]);return `<span class="av" style="background:${l[2]}">${m?fig(m):l[3]||l[0][0]}</span>`};
+const topo=(a,b,v)=>`<div class="topo"><button class="ib back" aria-label="Voltar" data-ir="${v||''}">${I('voltar')}</button><div><span>${a}</span>/<b>${esc(b)}</b></div><button class="ib" aria-label="Mais opções" data-menu="pontos">${I('opcoes')}</button></div>`;
+const barra=on=>`<div class="barra"><button class="casa" aria-label="Biblioteca" data-aviso="Voltaria para a Biblioteca">${I('casa')}</button><div class="peca">${[['lista','Capítulos','cap'],['livro','Painel','meio'],['pessoa','Fichas','fic']].map(a=>`<button class="${a[2]===on?'on':''} ${a[2]}" ${a[2]==='fic'?'data-ir="galeria"':a[2]==='cap'?'data-ir="editor"':'data-aviso="Abriria o Painel"'}><i>${I(a[0])}</i>${a[1]}</button>`).join('')}</div><button class="maisb ${E.menu==='mais'?'on':''}" aria-label="Criar" data-menu="mais">${I('mais')}</button></div>`;
+const tira=ids=>`<div class="tira">${ids.map(id=>`<button data-img="${id}" aria-label="${esc(im(id).t)}">${fig(im(id))}</button>`).join('')}<button class="add" data-folha="escolher">${I('mais')}imagem</button></div>`;
+const T={
+ galeria(){const v=IMG.filter(m=>E.cat==='Todas'||m.c===E.cat);
+  return topo('Mais um dia de outono','Fichas')+`<div class="scroll"><div class="row" id="abas">${['Personagens','Locais','Climas','Objetos','Eventos','Imagens','Relações'].map(a=>`<button class="chip ${a==='Imagens'?'on':''}" ${a==='Personagens'?'data-ir="lista"':a==='Imagens'?'':'data-aviso="Continua como é hoje"'}>${a}</button>`).join('')}</div>
+  <div class="row">${['Todas',...CATS.filter(c=>IMG.some(m=>m.c===c))].map(c=>`<button class="chip ${E.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div>
+  <div class="${E.gal==='grade'?'gal':'mos'}">${v.map(m=>`<button data-img="${m.id}">${fig(m,E.gal!=='grade')}<span>${esc(m.t)}</span>${E.pin===m.id?`<i class="pin" title="Referência ao escrever">${I('marcador')}</i>`:''}</button>`).join('')}</div>
+  <p class="meta" style="margin:12px 4px">${v.length} ${v.length===1?'imagem':'imagens'}. O app diminui cada uma ao guardar e mostra quanto espaço elas ocupam. O marcador dourado é a referência ao escrever.</p></div>`+barra('fic')},
+ lista(){return topo('Mais um dia de outono','Fichas')+`<div class="scroll"><div class="row"><button class="chip on">Personagens</button>${['Locais','Climas','Objetos','Eventos'].map(a=>`<button class="chip" data-aviso="Continua como é hoje">${a}</button>`).join('')}<button class="chip" data-ir="galeria">Imagens</button></div><div class="r" style="margin-top:4px">Principais</div>${[['iracema','Principal · faroleira','Aparece em 9 lugares'],['lia','Principal · neta da Iracema','Aparece em 5 lugares']].map(p=>`<button class="cd lf" style="display:flex" ${p[0]==='iracema'?'data-ir="ficha"':'data-aviso="Abriria a ficha da Lia"'}>${av(p[0])}<div><b>${LIG[p[0]][0]}</b><span class="meta">${p[1]}</span><div class="refs">${p[2]}</div></div></button>`).join('')}</div>`+barra('fic')},
+ imagem(){const m=im(E.img),fixa=E.pin===m.id;
+  return topo('Imagens',m.t,'galeria')+`<div class="scroll"><button class="grande" data-cheia aria-label="Ver em tela cheia">${fig(m,true)}<u>${I('foco')}</u></button><div class="nome">${esc(m.t)}</div>
+  <div class="tags"><span class="c">${m.c}</span>${m.g.map(g=>`<span>${g}</span>`).join('')}<span>+ etiqueta</span></div>
+  <div class="cd gf"><small>Descrição</small>${m.d||'Toque para descrever'}</div>
+  <div class="r">Ligada a</div><div class="peo">${m.l.map(k=>`<button ${k==='iracema'?'data-ir="ficha"':k==='cap2'?'data-ir="editor"':'data-aviso="Abriria a ficha"'}>${av(k)}${LIG[k][0]}</button>`).join('')}<button class="add" data-aviso="Abriria a lista de fichas, capítulos e cenas">+ ligar</button></div>
+  <div class="pilha"><button class="bt ${fixa?'g':''}" data-pin="${m.id}">${fixa?'Tirar da referência':'Usar como referência ao escrever'}</button><button class="bt g" data-usar="${m.id}">Pôr no texto</button></div></div>`+barra('fic')},
+ ficha(){const m=im(E.retrato),f=`<button class="foto" data-folha="foto" aria-label="Trocar a foto"><span class="av" style="background:#8a5a1e">${m?fig(m):'I'}</span><u>${I('caneta')}</u></button>`;
+  const n=`<div><h3>Iracema</h3><div class="meta">Principal · faroleira</div><div class="refs">Aparece em 9 lugares</div></div>`;
+  return topo('Personagens','Iracema','lista')+`<div class="scroll">${E.foto==='lado'?`<div class="fh">${f}${n}</div>`:`<div class="alto">${f}${n}</div>`}
+  <div class="r" style="margin-top:4px">Imagens</div>${tira(IMG.filter(x=>x.l.includes('iracema')).map(x=>x.id))}
+  <div class="r">Informações básicas</div><div class="cd" style="padding:4px 14px">${[['Em uma frase','Cuida do farol e guarda um segredo'],['Nome completo','Iracema Duarte'],['Idade','64 anos'],['Ocupação','Faroleira']].map(l=>`<div class="lin"><span>${l[0]}</span>${l[1]}</div>`).join('')}</div><p class="meta" style="margin:12px 4px">O resto da ficha continua como é hoje.</p></div>`+barra('fic')},
+ editor(){const r=E.pin&&im(E.pin),x=E.texto&&im(E.texto);
+  const bot=`<button aria-label="${E.ref==='canto'?'Recolher':'Diminuir'}" data-aba>${I(E.ref==='canto'?'voltar':'foco')}</button><button aria-label="Tirar a referência" data-pin="${E.pin}">${I('fechar')}</button>`;
+  return topo('Capítulos','Cap. 2')+`<div class="scroll">${r&&E.ref==='faixa'?`<div class="faixa ${E.refGrande?'aberto':''}"><button class="ver" data-amplia aria-label="Ampliar a referência">${fig(r,false,E.refGrande)}</button><div><b>${esc(r.t)}</b><button class="ib" data-amplia aria-label="${E.refGrande?'Diminuir':'Ampliar'}">${I('foco')}</button><button class="ib" data-pin="${E.pin}" aria-label="Tirar a referência">${I('fechar')}</button></div></div>`:''}
+  <div class="papel"><div class="cn">CAPÍTULO 2</div><h3>Chuva na serra</h3><p>Desceu do cais e caminhou pela areia, os pés afundando a cada passo, até o ponto onde as marcas começavam.</p>
+  ${x?`<button class="notexto t-${E.tam} ${E.sel?'on':''}" data-sel><span class="cx">${fig(x,true)}</span><em>${E.texto==='mar'?'As linhas na areia':esc(x.t)}</em></button>${E.sel?`<div class="opimg">${[['pequena','Pequena'],['media','Média'],['inteira','Inteira']].map(o=>`<button class="${E.tam===o[0]?'on':''}" data-tam="${o[0]}">${o[1]}</button>`).join('')}<button data-aviso="Abriria a linha da legenda para escrever">Legenda</button><button data-tira>Tirar</button></div>`:''}`:''}
+  <p>Eram linhas. Longas, paralelas, como se alguém tivesse passado um ancinho enorme no fundo do mar durante a noite. E no fim das linhas, cravado na areia, estava o remo.</p><p>O mesmo remo. A mesma marca de faca no cabo, a mesma lasca que o pai tinha prometido consertar e nunca consertou.</p><p>Atrás dela, os primeiros moradores começavam a descer para a praia.</p></div></div>
+  ${r&&E.ref==='canto'?(E.refAba||E.sel?`<button class="aba" data-aba aria-label="Mostrar a referência">${I('imagem')}</button>`:`<div class="canto ${E.refGrande?'aberto':''}"><button class="ver" data-amplia aria-label="Ampliar a referência">${fig(r,false,E.refGrande)}</button><div>${bot}</div></div>`):''}`+barra('cap')},
+ ler(){const x=im(E.texto||'mar');return `<div class="ler" lang="pt-BR"><small>Cap. 2 · Chuva na serra</small><button class="sai" data-ir="editor">Voltar ao texto</button><p style="text-indent:0">Desceu do cais e caminhou pela areia, os pés afundando a cada passo, até o ponto onde as marcas começavam.</p><button class="notexto t-${E.tam}" data-cheia="${x.id}"><span class="cx">${fig(x,true)}</span><em>${x.id==='mar'?'As linhas na areia':esc(x.t)}</em></button><p>Eram linhas. Longas, paralelas, como se alguém tivesse passado um ancinho enorme no fundo do mar durante a noite. E no fim das linhas, cravado na areia, estava o remo.</p><p>O mesmo remo. A mesma marca de faca no cabo.</p><small>4 de 9</small></div>`},
+ cena(){return topo('Cap. 2','Cena')+`<div class="scroll"><div class="nome" style="margin-top:4px">O cais vazio</div><div class="campo"><label for="mom">Momento</label><input class="inp" id="mom" value="Dia 2, manhã"></div>
+  <div class="campo"><div class="l">Clima</div><div class="quebra">${CLIMAS.map(c=>`<button class="chip ${E.clima===c?'on':''}" data-clima="${c}">${I('clima')}${c}</button>`).join('')}<button class="chip" data-aviso="Abriria “Novo clima” sem sair da cena">+ novo clima</button></div></div>
+  <div class="r">Quem e o que está nesta cena</div><div class="peo">${['iracema','cais'].map(k=>`<button ${k==='iracema'?'data-ir="ficha"':'data-aviso="Abriria a ficha"'}>${av(k)}${LIG[k][0]}</button>`).join('')}<button class="add" data-aviso="Como é hoje">+ ligar</button></div>
+  <div class="r">Imagens</div>${tira(E.cenaImgs)}<p class="meta" style="margin:16px 4px">Hoje o clima da cena é um texto solto. Escolhendo da lista, a cena aparece sozinha em “Usado em”, na ficha do clima. O que já foi escrito continua lá.</p></div>`+barra('cap')}};
+const MENUS={
+ mais:()=>E.tela==='editor'?[['imagem','Imagem no texto','data-folha="escolher"',1],['marcador','Imagem de referência','data-folha="fixar"',1],['pessoa','Citar personagem'],['local','Citar local'],['clima','Citar clima'],['objeto','Citar objeto'],['evento','Citar evento'],['separador','Separador'],['rascunho','Trazer rascunho'],['ideia','Ideia rápida'],['lista','Novo capítulo']]
+  :E.tela==='cena'?[['imagem','Imagem','data-arquivo',1],['lista','Capítulo'],['ideia','Ideia rápida'],['rascunho','Rascunho']]:[['imagem','Imagem','data-arquivo',1],['pessoa','Personagem'],['objeto','Objeto'],['evento','Evento'],['ligar','Relação']],
+ pontos:()=>E.tela==='imagem'?[['imagem','Trocar o arquivo'],['pessoa','Usar como foto de uma ficha',`data-retrato="${E.img}"`],['baixar','Baixar a imagem'],['lixo','Excluir','data-aviso="Iria para a Lixeira, por 30 dias"',0,'ruim']]
+  :E.tela==='editor'?[['livro','Ler','data-ir="ler"'],['foco','Sem distrações']]:E.tela==='ficha'?[['imagem','Trocar a foto','data-folha="foto"',1],['copia','Duplicar'],['lixo','Excluir','data-aviso="Como é hoje"',0,'ruim']]:[['imagem','Escolher várias imagens','data-aviso="Escolheria várias de uma vez no celular"',1],['lista','Como usar']]};
+const grade=(attr)=>`<div class="gal">${IMG.map(m=>`<button ${attr}="${m.id}">${fig(m)}<span>${esc(m.t)}</span></button>`).join('')}</div>`;
+const FOLHAS={
+ foto:()=>`<h5>Foto da Iracema</h5>${grade('data-retrato')}<div class="pilha"><button class="bt g" data-arquivo>Escolher do celular</button>${E.retrato?'<button class="bt g" data-retrato="">Tirar a foto (volta a letra)</button>':''}</div>`,
+ escolher:()=>`<h5>${E.tela==='editor'?'Pôr uma imagem no texto':E.tela==='cena'?'Ligar uma imagem à cena':'Ligar uma imagem à Iracema'}</h5>${grade(E.tela==='editor'?'data-usar':'data-liga')}<div class="pilha"><button class="bt g" data-arquivo>Escolher do celular</button></div>`,
+ fixar:()=>`<h5>Imagem de referência</h5>${grade('data-fixa')}`,
+ nova:()=>`<h5>Nova imagem</h5><div class="previa">${fig(E.nova)}</div><div class="campo"><label for="nt">Título</label><input class="inp" id="nt" value="${esc(E.nova.t)}"></div><div class="campo"><div class="l">Categoria</div><div class="quebra">${CATS.map(c=>`<button class="chip ${E.nova.c===c?'on':''}" data-ncat="${c}">${c}</button>`).join('')}</div></div><button class="bt" data-guardar>Guardar</button>`};
+function desenha(topoDaTela){
+ const y=topoDaTela?0:fone.querySelector('.scroll')?.scrollTop??0,xs=topoDaTela?[]:[...fone.querySelectorAll('.row')].map(r=>r.scrollLeft);
+ fone.className=`fone tela ${E.tema} ${E.tela==='editor'?'papelclaro':''}`;
+ fone.innerHTML=T[E.tela]()
+  +(E.menu?`<button class="fundo" aria-label="Fechar" data-fecha style="background:none"></button><div class="pop ${E.menu==='mais'?'baixo':'cima'}">${MENUS[E.menu]().map(m=>`<button class="${m[4]||''}" ${m[2]||'data-aviso="Como é hoje"'}>${I(m[0])}${m[1]}${m[3]?'<em>novo</em>':''}</button>`).join('')}</div>`:'')
+  +(E.folha?`<button class="fundo" aria-label="Fechar" data-fecha></button><div class="folha">${FOLHAS[E.folha]()}</div>`:'')
+  +(E.cheia?`<button class="cheia" data-cheia="" aria-label="Fechar">${fig(im(E.cheia),true)}<span>${esc(im(E.cheia).t)}</span></button>`:'');
+ const s=fone.querySelector('.scroll');if(s)s.scrollTop=y;
+ fone.querySelectorAll('.row').forEach((r,i)=>{if(xs[i]!==undefined)r.scrollLeft=xs[i]});
+ if(E.tela==='galeria'&&topoDaTela){const a=$('#abas'),o=a.querySelector('.on');a.scrollLeft=o.offsetLeft-(a.clientWidth-o.offsetWidth)/2}
+ for(const k in OP){$(`#op-${k}`).innerHTML=OP[k].map(o=>`<button data-k="${k}" data-v="${o[0]}" class="${E[k]===o[0]?'on':''}" aria-pressed="${E[k]===o[0]}">${o[1]}</button>`).join('');const d=$(`#diz-${k}`);if(d)d.textContent=OP[k].find(o=>o[0]===E[k])[2]}
+ $('#telas').innerHTML=TELAS.map(t=>`<button data-ir="${t[0]}" data-lado class="${E.tela===t[0]?'on':''}">${I(t[1])}<span><b>${t[2]}</b><small>${t[3]}</small></span></button>`).join('');
+}
+let tempo;
+function avisa(t){fone.querySelector('.aviso')?.remove();fone.insertAdjacentHTML('beforeend',`<div class="aviso" role="status">${esc(t)}</div>`);clearTimeout(tempo);tempo=setTimeout(()=>fone.querySelector('.aviso')?.remove(),2400)}
+const vai=t=>{E.tela=t;E.sel=false;desenha(true)};
+const liga=id=>{if(E.tela==='cena'){if(!E.cenaImgs.includes(id))E.cenaImgs.push(id)}else if(!im(id).l.includes('iracema'))im(id).l.push('iracema')};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.k){E[d.k]=d.v;E.menu=E.folha=null;const leva={gal:'galeria',foto:'ficha',ref:'editor'}[d.k];if(d.k==='ref'){E.pin=E.pin||'farol';E.refAba=E.refGrande=E.sel=false}if(leva&&E.tela!==leva)vai(leva);else desenha();$(`[data-k="${d.k}"][data-v="${d.v}"]`).focus({preventScroll:true});return}
+ if(!b.closest('#fone')&&d.ir){E.menu=E.folha=null;E.cheia=false;vai(d.ir);if(innerWidth<860)fone.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+ if(!b.closest('#fone'))return;
+ const doMenu=E.menu||E.folha;
+ if(d.fecha!==undefined){E.menu=E.folha=null;return desenha()}
+ if(d.menu){E.menu=E.menu===d.menu?null:d.menu;return desenha()}
+ if(d.folha){E.menu=null;E.folha=d.folha;return desenha()}
+ if(d.arquivo!==undefined){E.menu=E.folha=null;desenha();return $('#arquivo').click()}
+ if(d.aviso){if(doMenu){E.menu=E.folha=null;desenha()}return avisa(d.aviso)}
+ if(d.ncat){E.nova.t=$('#nt').value;E.nova.c=d.ncat;return desenha()}
+ if(d.guardar!==undefined){const n={...E.nova,t:$('#nt').value.trim()||'Sem título'};IMG.unshift(n);E.nova=E.folha=null;if(['ficha','cena'].includes(E.tela)){liga(n.id);desenha()}else if(E.tela==='editor'){E.texto=n.id;desenha()}else{E.cat='Todas';vai('galeria')}return avisa('Imagem guardada (só nesta prévia)')}
+ E.menu=E.folha=null;
+ if(d.cat){E.cat=d.cat;return desenha()}
+ if(d.img){E.img=d.img;return vai('imagem')}
+ if(d.cheia!==undefined){E.cheia=E.cheia?false:d.cheia||E.img;return desenha()}
+ if(d.pin){const tira=E.pin===d.pin;E.pin=tira?null:d.pin;E.refAba=E.refGrande=false;desenha();return avisa(tira?'Referência tirada':'Fica à vista quando você escrever')}
+ if(d.fixa){E.pin=d.fixa;E.refAba=E.refGrande=false;return desenha()}
+ if(d.amplia!==undefined){E.refGrande=!E.refGrande;return desenha()}
+ if(d.aba!==undefined){if(E.sel)E.sel=E.refAba=false;else if(E.refGrande)E.refGrande=false;else E.refAba=!E.refAba;return desenha()}
+ if(d.usar){E.texto=d.usar;if(E.tela==='editor'){E.sel=true;desenha()}else{vai('editor');avisa('Entraria onde estava o cursor')}return}
+ if(d.liga){liga(d.liga);desenha();return avisa('Imagem ligada')}
+ if(d.retrato!==undefined){E.retrato=d.retrato||null;if(E.tela!=='ficha')vai('ficha');else desenha();return avisa(d.retrato?'Foto da Iracema trocada':'A ficha volta a mostrar a letra')}
+ if(d.sel!==undefined){E.sel=!E.sel;return desenha()}
+ if(d.tam){E.tam=d.tam;return desenha()}
+ if(d.tira!==undefined){E.texto=null;E.sel=false;desenha();return avisa('Saiu do texto. Continua na galeria.')}
+ if(d.clima){E.clima=E.clima===d.clima?null:d.clima;return desenha()}
+ if(d.ir)return vai(d.ir);
+ if(d.ir==='')return avisa('Voltaria uma tela');
+ if(doMenu)desenha();
+});
+$('#arquivo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
+ i.onload=()=>{E.nova={id:'n'+Date.now(),t:f.name.replace(/\.[^.]+$/,'').slice(0,40),c:E.tela==='ficha'?'Personagens':'Referências',g:[],d:'',l:[],w:i.width,h:i.height,src:u};E.folha='nova';desenha()};
+ i.onerror=()=>avisa('Não deu para abrir esta imagem');i.src=u};
+$('#copiar').onclick=async()=>{const n=k=>OP[k].find(o=>o[0]===E[k])[1];const t=`Escolhi as imagens: galeria "${n('gal')}", foto do personagem "${n('foto')}", referência "${n('ref')}".`;const b=$('#copiar');try{await navigator.clipboard.writeText(t);b.textContent='Copiado. Cole na conversa.'}catch{b.textContent=t}setTimeout(()=>b.textContent='Copiar minha escolha',4000)};
+desenha(true);
+}
+</script>
+</body>
+</html>

@@ -29,6 +29,7 @@ export function novoLivro(
     estrutura: {},
     guia: {},
     lendo: { onde: null, marcas: [] },
+    referencia: null,
     arquivado: false,
     excluidoEm: null,
     criadoEm: agora,

@@ -33,15 +33,27 @@ function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
 }
 
 export async function dbGet<T>(key: string): Promise<T | undefined> {
+  // a reserva só existe se a última gravação no banco falhou: quando está lá, é a mais nova
   try {
-    const v = (await run('readonly', (s) => s.get(key))) as T | undefined;
-    if (v !== undefined) return v;
+    const raw = localStorage.getItem(RESERVA + key);
+    if (raw) return JSON.parse(raw) as T;
   } catch {
-    /* usa a reserva */
+    /* reserva estragada: vale a do banco */
   }
-  const raw = localStorage.getItem(RESERVA + key);
-  return raw ? (JSON.parse(raw) as T) : undefined;
+  try {
+    return (await run('readonly', (s) => s.get(key))) as T | undefined;
+  } catch {
+    return undefined;
+  }
 }
+
+/* Chaves soltas (arquivos das imagens): só no banco. A reserva é pequena e fica para o texto. Aqui o erro chega a quem chamou. */
+export const dbLer = <T>(key: string) => run('readonly', (s) => s.get(key)) as Promise<T | undefined>;
+/** Grava tudo ou nada. */
+export const dbPor = (pares: [chave: string, valor: unknown][]) => (pares.length ? run('readwrite', (s) => pares.map(([k, v]) => s.put(v, k))[pares.length - 1]) : Promise.resolve(undefined));
+export const dbApagar = (chaves: string[]) => (chaves.length ? run('readwrite', (s) => chaves.map((k) => s.delete(k))[chaves.length - 1]) : Promise.resolve(undefined));
+/** Chaves que começam com `prefixo`. */
+export const dbChaves = async (prefixo: string) => (await run('readonly', (s) => s.getAllKeys(IDBKeyRange.bound(prefixo, `${prefixo}\uffff`)))).map(String);
 
 /** Grava no banco principal; se falhar, na reserva (e devolve 'reserva' para avisar). */
 export async function dbSet(key: string, value: unknown): Promise<'ok' | 'reserva'> {

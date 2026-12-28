@@ -1,4 +1,5 @@
 import type { Versao } from './versoes.ts';
+import { arrumarImagens } from './imagens.ts';
 import { conferirRefs, type MapaFichas } from './refsDoc.ts';
 /**
  * Modelo de dados do BookStation e normalize(): todo dado antigo ou backup passa por aqui.
@@ -47,8 +48,10 @@ export interface Ponto {
   /** Começo do texto ali, para achar de novo se o capítulo mudar. */
   trecho: string;
 }
+/** Onde a leitura parou. `ate`: letras até o fim da página à vista; `de`: letras do capítulo naquela hora. */
+export interface Parada extends Ponto { ate?: number; de?: number }
 /** A leitura de um livro: onde parou e os marcadores. */
-export interface Lendo { onde: Ponto | null; marcas: Ponto[] }
+export interface Lendo { onde: Parada | null; marcas: Ponto[] }
 
 /** Como as páginas aparecem no leitor (vale para todos os livros). */
 export interface Leitura extends Aparencia {
@@ -77,6 +80,8 @@ export interface Livro {
   /** Guia do livro: campo → texto (campos em guia.ts; título e gênero são os de cima). */
   guia: Record<string, string>;
   lendo: Lendo;
+  /** Imagem à vista enquanto se escreve (id em Dados.imagens) ou null. */
+  referencia: string | null;
   arquivado: boolean;
   /** Quando foi para a lixeira (ms) ou null. */
   excluidoEm: number | null;
@@ -195,6 +200,8 @@ export interface Ficha {
   campos: Record<string, string>;
   /** Cor do quadrinho com a inicial (índice em CORES_FICHA). */
   cor: number;
+  /** Imagem no lugar da inicial (id em Dados.imagens) ou null. */
+  foto: string | null;
   arquivada: boolean;
   /** Na lixeira desde (ms) ou null. */
   excluidoEm: number | null;
@@ -232,6 +239,41 @@ export interface Ligacao {
   bId: string;
 }
 
+export type CategoriaImagem = 'personagem' | 'local' | 'paisagem' | 'construcao' | 'vestimenta' | 'objeto' | 'referencia' | 'outra';
+export const CATEGORIAS_IMAGEM: { v: CategoriaImagem; l: string }[] = [
+  { v: 'personagem', l: 'Personagens' },
+  { v: 'local', l: 'Locais' },
+  { v: 'paisagem', l: 'Paisagens' },
+  { v: 'construcao', l: 'Construções' },
+  { v: 'vestimenta', l: 'Vestimentas' },
+  { v: 'objeto', l: 'Objetos' },
+  { v: 'referencia', l: 'Referências' },
+  { v: 'outra', l: 'Outras' },
+];
+/** Imagem da galeria do livro. Aqui ficam só as informações: o arquivo mora à parte (arquivos.ts), para salvar o texto continuar leve. */
+export interface Imagem {
+  id: string;
+  livroId: string;
+  /** Id do arquivo guardado. O arquivo nunca muda: trocar a imagem cria outro, e um livro duplicado usa o mesmo sem ocupar mais espaço. */
+  arquivo: string;
+  titulo: string;
+  categoria: CategoriaImagem;
+  descricao: string;
+  tags: string[];
+  largura: number;
+  altura: number;
+  /** Tamanho do arquivo guardado. */
+  bytes: number;
+  /** "Ligada a". */
+  fichas: string[];
+  capitulos: string[];
+  cenas: string[];
+  /** Na lixeira desde (ms) ou null. */
+  excluidoEm: number | null;
+  criadoEm: number;
+  editadoEm: number;
+}
+
 export const TAGS_PADRAO = ['Cocriação IA', 'Diálogo', 'Cena', 'Reviravolta', 'Personagem', 'Lugar', 'Frase'];
 
 export interface Ajustes {
@@ -258,6 +300,7 @@ export interface Dados {
   fichas: Ficha[];
   relacoes: Relacao[];
   ligacoes: Ligacao[];
+  imagens: Imagem[];
   ajustes: Ajustes;
 }
 
@@ -307,7 +350,9 @@ function normalizeLendo(v: unknown): Lendo {
     const p = x && typeof x === 'object' ? (x as Record<string, unknown>) : {};
     return str(p.cap) ? [{ cap: str(p.cap), pos: Math.max(0, Math.floor(num(p.pos, 0))), trecho: str(p.trecho) }] : [];
   };
-  return { onde: ponto(l.onde)[0] ?? null, marcas: Array.isArray(l.marcas) ? l.marcas.flatMap(ponto) : [] };
+  const o = ponto(l.onde)[0], { ate, de } = (l.onde ?? {}) as Record<string, unknown>;
+  const conta = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0;
+  return { onde: o ? { ...o, ...(conta(ate) && conta(de) ? { ate, de } : {}) } : null, marcas: Array.isArray(l.marcas) ? l.marcas.flatMap(ponto) : [] };
 }
 
 export function normalizeLivro(raw: unknown, agora = Date.now()): Livro | null {
@@ -329,6 +374,7 @@ export function normalizeLivro(raw: unknown, agora = Date.now()): Livro | null {
     estrutura: normalizeEstrutura(r.estrutura),
     guia: normalizeCampos(r.guia),
     lendo: normalizeLendo(r.lendo),
+    referencia: str(r.referencia) || null,
     arquivado: r.arquivado === true,
     excluidoEm: typeof r.excluidoEm === 'number' ? r.excluidoEm : null,
     criadoEm,
@@ -413,7 +459,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     if (!i || !tipo || !str(i.id) || !ids.has(str(i.livroId)) || vistosFicha.has(str(i.id))) return [];
     vistosFicha.add(str(i.id));
     const criadoEm = num(i.criadoEm, agora);
-    return [{ id: str(i.id), livroId: str(i.livroId), tipo, nome: str(i.nome), categoria: str(i.categoria), ficticio: i.ficticio === true, dentroDe: typeof i.dentroDe === 'string' ? i.dentroDe : null, fase: oneOf(i.fase, FASES.map((x) => x.v), 'durante'), ordem: num(i.ordem, 0), resumo: str(i.resumo), campos: normalizeCampos(i.campos), cor: Math.max(0, Math.floor(num(i.cor, 0))), arquivada: i.arquivada === true, excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+    return [{ id: str(i.id), livroId: str(i.livroId), tipo, nome: str(i.nome), categoria: str(i.categoria), ficticio: i.ficticio === true, dentroDe: typeof i.dentroDe === 'string' ? i.dentroDe : null, fase: oneOf(i.fase, FASES.map((x) => x.v), 'durante'), ordem: num(i.ordem, 0), resumo: str(i.resumo), campos: normalizeCampos(i.campos), cor: Math.max(0, Math.floor(num(i.cor, 0))), foto: str(i.foto) || null, arquivada: i.arquivada === true, excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
   });
   // "fica dentro de" só vale para um local do mesmo livro
   const fichas = lidas.map((f) => (f.dentroDe && !(f.tipo === 'local' && lidas.some((p) => p.id === f.dentroDe && p.id !== f.id && p.tipo === 'local' && p.livroId === f.livroId)) ? { ...f, dentroDe: null } : f));
@@ -442,12 +488,20 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     vistosLig.add(chave);
     return [{ id: str(i.id), livroId: p[0].livroId, aId: p[0].id, bId: p[1].id }];
   });
+  const vistosImg = new Set<string>();
+  const imagens: Imagem[] = (Array.isArray(r.imagens) ? r.imagens : []).flatMap((x) => {
+    const i = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
+    if (!i || !str(i.id) || !str(i.arquivo) || !ids.has(str(i.livroId)) || vistosImg.has(str(i.id))) return [];
+    vistosImg.add(str(i.id));
+    const criadoEm = num(i.criadoEm, agora), tamanho = (v: unknown) => Math.max(0, Math.floor(num(v, 0)));
+    return [{ id: str(i.id), livroId: str(i.livroId), arquivo: str(i.arquivo), titulo: str(i.titulo), categoria: oneOf(i.categoria, CATEGORIAS_IMAGEM.map((c) => c.v), 'outra'), descricao: str(i.descricao), tags: tags(i.tags), largura: tamanho(i.largura), altura: tamanho(i.altura), bytes: tamanho(i.bytes), fichas: lista(i.fichas), capitulos: lista(i.capitulos), cenas: lista(i.cenas), excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+  });
   // fichas citadas no texto ou ligadas a capítulos e cenas: só as do mesmo livro (as da lixeira contam); a que não existe vira texto comum
   const porLivro = new Map<string, Map<string, Ficha>>(livros.map((l) => [l.id, new Map()]));
   for (const f of fichas) porLivro.get(f.livroId)!.set(f.id, f);
   const de = (livroId: string): MapaFichas => porLivro.get(livroId)!;
   const livroDoCap = new Map(capitulos.map((c) => [c.id, c.livroId]));
-  return {
+  return arrumarImagens({
     versao: 1,
     salvoEm: num(r.salvoEm, 0),
     livros,
@@ -459,6 +513,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     fichas,
     relacoes,
     ligacoes,
+    imagens,
     ajustes: {
       barraRecolhe: typeof a.barraRecolhe === 'boolean' ? a.barraRecolhe : AJUSTES_PADRAO.barraRecolhe,
       tema: oneOf(a.tema, ['escuro', 'claro', 'sistema'] as const, AJUSTES_PADRAO.tema),
@@ -467,5 +522,5 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
       tutoriaisVistos: lista(a.tutoriaisVistos),
       tutoriaisDispensados: lista(a.tutoriaisDispensados),
     },
-  };
+  });
 }

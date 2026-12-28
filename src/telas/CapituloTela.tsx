@@ -8,7 +8,9 @@ import { mapaFichas } from '../refsDoc.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { Icon } from '../ui.tsx';
+import { imagensLigadas } from '../imagens.ts';
 import { FichasLigadas } from './Aparece.tsx';
+import { TiraImagens } from './EscolherImagem.tsx';
 
 /** Página do capítulo (prévia P4): situação, resumo, objetivo, cenas e rascunhos ligados. */
 export function CapituloTela({ livroId, capId }: { livroId: string; capId: string }) {
@@ -36,6 +38,7 @@ export function CapituloTela({ livroId, capId }: { livroId: string; capId: strin
         <div className="lbl">Quem e onde</div>
         <FichasLigadas livroId={livroId} titulo="Ligar ao capítulo" fixas={quem.doTexto} ligadas={quem.ligadas} aviso="Quem é citado no texto com / já está no capítulo." alternar={(f) => set({ fichas: alternarFicha(c.fichas, f.id) })} />
         <div className="meta" style={{ margin: '8px 2px 0' }}>Preenchido sozinho pelas referências do texto (/). Dá para ligar outras.</div>
+        {imagensLigadas(dados.imagens, 'capitulos', c.id).length > 0 && <TiraImagens livroId={livroId} alvo="capitulos" id={c.id} titulo="Imagens do capítulo" />}
         <div className="lbl"><span>Cenas · {cenas.length}</span><button className="link-btn" onClick={novaC}>+ cena</button></div>
         <div className="stack" style={{ gap: 8 }}>
           {cenas.map((s, j) => <button key={s.id} className="cena grande" onClick={() => ir({ tela: 'cena', id: livroId, cap: c.id, cena: s.id })}><span className="meta">{j + 1}</span>{s.titulo || 'Cena sem título'}<small>{s.momento}</small></button>)}

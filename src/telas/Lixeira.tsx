@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { diasRestantes, excluirDeVez, naLixeira, restaurar } from '../livros.ts';
 import { capRestaurar, capsNaLixeira } from '../capitulos.ts';
 import { fichaRestaurar, fichasNaLixeira, tipoInfo } from '../fichas.ts';
+import { Figura, nomeImagem } from '../Figura.tsx';
+import { imagemRestaurar, imagensNaLixeira } from '../imagens.ts';
 import { useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Capa, Icon, Sheet } from '../ui.tsx';
@@ -12,6 +14,9 @@ export function Lixeira() {
   const lista = naLixeira(dados.livros);
   const caps = capsNaLixeira(dados.capitulos).filter((c) => dados.livros.some((l) => l.id === c.livroId && l.excluidoEm === null));
   const fichas = fichasNaLixeira(dados.fichas).filter((f) => dados.livros.some((l) => l.id === f.livroId && l.excluidoEm === null));
+  const imagens = imagensNaLixeira(dados.imagens).filter((i) => dados.livros.some((l) => l.id === i.livroId && l.excluidoEm === null));
+  const outros = caps.length + fichas.length + imagens.length;
+  const [apagarImagem, setApagarImagem] = useState<string | null>(null);
   const [apagarCap, setApagarCap] = useState<string | null>(null);
   const [apagarFicha, setApagarFicha] = useState<string | null>(null);
   const agora = Date.now();
@@ -20,7 +25,7 @@ export function Lixeira() {
     <>
       <Topo cima="Biblioteca" tela="Lixeira" />
       <main className="scroll">
-        <div className="sub" style={{ marginTop: 0 }}>Livros, capítulos e fichas excluídos ficam aqui por 30 dias. Depois saem de vez.</div>
+        <div className="sub" style={{ marginTop: 0 }}>Livros, capítulos, fichas e imagens excluídos ficam aqui por 30 dias. Depois saem de vez.</div>
         {caps.length > 0 && (
           <>
             <div className="lbl">Capítulos</div>
@@ -55,9 +60,29 @@ export function Lixeira() {
             </div>
           </>
         )}
-        {caps.length + fichas.length > 0 && <div className="lbl">Livros</div>}
+        {imagens.length > 0 && (
+          <>
+            <div className="lbl">Imagens</div>
+            <div className="stack" style={{ marginBottom: 18 }}>
+              {imagens.map((i) => (
+                <div key={i.id} className="card com-img">
+                  <span className="av foto"><Figura imagem={i} enfeite /></span>
+                  <div>
+                    <b style={{ fontSize: 15 }}>{nomeImagem(i)}</b>
+                    <div className="meta">de “{dados.livros.find((l) => l.id === i.livroId)?.titulo}” · sai de vez em {Math.max(0, Math.ceil((i.excluidoEm! + 30 * 86_400_000 - agora) / 86_400_000))} dias</div>
+                    <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                      <button className="chip on" onClick={() => { mudar((d) => ({ ...d, imagens: imagemRestaurar(d.imagens, i.id) })); avisar('Imagem recuperada'); }}>Recuperar</button>
+                      <button className="chip" onClick={() => setApagarImagem(i.id)}>Excluir de vez</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {outros > 0 && <div className="lbl">Livros</div>}
         {lista.length === 0 ? (
-          caps.length + fichas.length ? <div className="meta">Nenhum livro na lixeira.</div> : <div className="vazio"><div className="ic"><Icon n="lixo" /></div><b>A lixeira está vazia</b></div>
+          outros ? <div className="meta">Nenhum livro na lixeira.</div> : <div className="vazio"><div className="ic"><Icon n="lixo" /></div><b>A lixeira está vazia</b></div>
         ) : (
           <div className="stack">
             {lista.map((l) => (
@@ -97,6 +122,18 @@ export function Lixeira() {
             <div className="row2">
               <button className="btn ghost" onClick={() => setApagarFicha(null)}>Cancelar</button>
               <button className="btn danger" onClick={() => { const id = apagarFicha; mudar((d) => ({ ...d, fichas: d.fichas.filter((x) => x.id !== id) })); setApagarFicha(null); avisar('Excluída de vez'); }}>Excluir</button>
+            </div>
+          </div>
+        </Sheet>
+      )}
+      {apagarImagem && (
+        <Sheet onClose={() => setApagarImagem(null)}>
+          <div className="confirm">
+            <h4>Excluir a imagem de vez?</h4>
+            <p>O arquivo sai do aparelho, e as fichas que a usavam voltam a mostrar a letra. Isso não pode ser desfeito.</p>
+            <div className="row2">
+              <button className="btn ghost" onClick={() => setApagarImagem(null)}>Cancelar</button>
+              <button className="btn danger" onClick={() => { const id = apagarImagem; mudar((d) => ({ ...d, imagens: d.imagens.filter((x) => x.id !== id) })); setApagarImagem(null); avisar('Excluída de vez'); }}>Excluir</button>
             </div>
           </div>
         </Sheet>

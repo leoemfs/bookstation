@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { contar, doLivro, numero, salvarTexto } from '../capitulos.ts';
 import { EditorTexto } from '../Editor.tsx';
 import { juntarDocs, tagsEmUso, textoDoc } from '../ideias.ts';
+import { ReferenciaCanto } from '../ReferenciaCanto.tsx';
 import { mapaFichas } from '../refsDoc.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
@@ -77,6 +78,7 @@ export function RascunhoTela({ livroId, rascId }: { livroId: string; rascId: str
           </div>
         </div>
       </main>
+      <ReferenciaCanto livroId={livroId} />
 
       {folha === 'vinculo' && (
         <Sheet titulo="Ligar a um capítulo" onClose={() => setFolha(null)}>

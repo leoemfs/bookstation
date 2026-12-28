@@ -94,14 +94,14 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
   guardar.current = () => {
     const m = medidas.current, o = onde.current;
     if (!m || o === 'fim') return;
-    const p = ponto(cap.id, m.texto, o.pos), a = livro.lendo.onde;
-    if (a && a.cap === p.cap && a.pos === p.pos && a.trecho === p.trecho) return;
+    const de = m.texto.length, p = { ...ponto(cap.id, m.texto, o.pos), ate: Math.min(v.fim, de), de }, a = livro.lendo.onde;
+    if (a && a.cap === p.cap && a.pos === p.pos && a.trecho === p.trecho && a.ate === p.ate && a.de === p.de) return;
     mudar((d) => ({ ...d, livros: d.livros.map((l) => (l.id === livro.id ? { ...l, lendo: { ...l.lendo, onde: p } } : l)) }));
   };
   useEffect(() => {
     const t = setTimeout(() => guardar.current(), 500);
     return () => clearTimeout(t);
-  }, [cap.id, v.ini]);
+  }, [cap.id, v.ini, v.fim]);
   useEffect(() => {
     const f = () => guardar.current();
     document.addEventListener('visibilitychange', f);
@@ -234,7 +234,7 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
           />
           <div className="leitor-base">
             <Vidro />
-            <div className="linha"><span>Página {v.pagina + 1} de {v.total} do capítulo</span><b>{porcento(caps, i, v.pagina, v.total)}% do livro</b></div>
+            <div className="linha"><span>Página {v.pagina + 1} de {v.total} do capítulo</span><b>{porcento(caps, i, Math.min(1, v.fim / Math.max(1, texto.length)))}% do livro</b></div>
             <input type="range" min={0} max={v.total - 1} value={v.pagina} disabled={v.total < 2} aria-label="Página do capítulo" aria-valuetext={`Página ${v.pagina + 1} de ${v.total}`} onChange={(e) => mostrar(medidas.current!, Number(e.target.value))} />
             <div className="row2">
               <button className="btn ghost" onClick={() => { ativo.alvo = { chave: cap.id, letra: v.ini }; ir({ tela: 'editor', id: livro.id, cap: cap.id }); }}>Editar este trecho</button>
