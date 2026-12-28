@@ -1,5 +1,6 @@
 import type { Versao } from './versoes.ts';
 import { arrumarImagens } from './imagens.ts';
+import { conferirImagens } from './imagensDoc.ts';
 import { conferirRefs, type MapaFichas } from './refsDoc.ts';
 /**
  * Modelo de dados do BookStation e normalize(): todo dado antigo ou backup passa por aqui.
@@ -501,15 +502,18 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
   for (const f of fichas) porLivro.get(f.livroId)!.set(f.id, f);
   const de = (livroId: string): MapaFichas => porLivro.get(livroId)!;
   const livroDoCap = new Map(capitulos.map((c) => [c.id, c.livroId]));
+  // o mesmo com as imagens postas no texto; a que não existe sai dele
+  const livroDaImagem = new Map(imagens.map((i) => [i.id, i.livroId]));
+  const texto = <T extends Doc | null>(doc: T, livroId: string): T => conferirImagens(conferirRefs(doc, de(livroId)), (id) => livroDaImagem.get(id) === livroId);
   return arrumarImagens({
     versao: 1,
     salvoEm: num(r.salvoEm, 0),
     livros,
-    capitulos: capitulos.map((c) => ({ ...c, conteudo: conferirRefs(c.conteudo, de(c.livroId)), fichas: c.fichas.filter((id) => de(c.livroId).has(id)) })),
+    capitulos: capitulos.map((c) => ({ ...c, conteudo: texto(c.conteudo, c.livroId), fichas: c.fichas.filter((id) => de(c.livroId).has(id)) })),
     cenas: cenas.map((s) => ({ ...s, fichas: s.fichas.filter((id) => de(s.livroId).has(id)) })),
-    versoes: versoes.map((v) => ({ ...v, conteudo: conferirRefs(v.conteudo, de(livroDoCap.get(v.capId)!)) })),
+    versoes: versoes.map((v) => ({ ...v, conteudo: texto(v.conteudo, livroDoCap.get(v.capId)!) })),
     ideias,
-    rascunhos: rascunhos.map((x) => ({ ...x, conteudo: conferirRefs(x.conteudo, de(x.livroId)) })),
+    rascunhos: rascunhos.map((x) => ({ ...x, conteudo: texto(x.conteudo, x.livroId) })),
     fichas,
     relacoes,
     ligacoes,

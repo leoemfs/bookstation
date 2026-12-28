@@ -3,6 +3,7 @@ import { arquivoInteiro, guardarArquivo, type Preparado } from '../arquivos.ts';
 import { doLivro } from '../capitulos.ts';
 import { doCapitulo } from '../cenas.ts';
 import { CATEGORIAS_IMAGEM, TIPOS_FICHA, type Ficha, type Imagem } from '../data.ts';
+import { ativo } from '../editorAtivo.ts';
 import { Figura, nomeImagem } from '../Figura.tsx';
 import { fichasDoLivro, porTipoENome, tipoInfo } from '../fichas.ts';
 import { alternarLigada, atualizarImagem, etiquetasDeImagens, imagemParaLixeira, porFoto, porReferencia, tamanhoEmTexto, type Alvo } from '../imagens.ts';
@@ -16,7 +17,7 @@ import { PreviaArquivo, useArquivoDoCelular } from './EscolherImagem.tsx';
 import { Inicial } from './Fichas.tsx';
 import { EscolherTags } from './Ideias.tsx';
 
-type Folha = null | 'cheia' | 'categoria' | 'etiquetas' | 'ligar' | 'foto' | 'excluir';
+type Folha = null | 'cheia' | 'capitulo' | 'categoria' | 'etiquetas' | 'ligar' | 'foto' | 'excluir';
 
 /** Página da imagem (prévia P11): ver inteira, descrever, ligar e usar como referência ao escrever. */
 export function ImagemTela({ livroId, imagemId }: { livroId: string; imagemId: string }) {
@@ -57,6 +58,7 @@ export function ImagemTela({ livroId, imagemId }: { livroId: string; imagemId: s
     }
     setTroca(null);
   };
+  const porNoTexto = (cap: string) => { ativo.alvo = { chave: cap, imagem: m }; ir({ tela: 'editor', id: livroId, cap }); };
   const usarNaFicha = (f: Ficha) => {
     const tira = f.foto === m.id;
     mudar((d) => porFoto(d, f.id, tira ? null : m.id, Date.now()));
@@ -92,11 +94,17 @@ export function ImagemTela({ livroId, imagemId }: { livroId: string; imagemId: s
           <button className="add" onClick={() => setFolha('ligar')}>+ ligar</button>
         </div>
         <button className={`btn full${fixa ? ' ghost' : ''}`} style={{ marginTop: 20 }} onClick={() => { mudar((d) => porReferencia(d, livroId, fixa ? null : m.id)); avisar(fixa ? 'Referência tirada' : 'Fica à vista quando você escrever'); }}><Icon n="marcador" /> {fixa ? 'Tirar da referência' : 'Usar como referência ao escrever'}</button>
+        {caps.length > 0 && <button className="btn ghost full" style={{ marginTop: 8 }} onClick={() => (caps.length === 1 ? porNoTexto(caps[0].id) : setFolha('capitulo'))}><Icon n="caneta" /> Pôr no texto</button>}
         <div className="meta" style={{ margin: '14px 4px 0' }}>{[m.largura && m.altura && `${m.largura} × ${m.altura}`, tamanhoEmTexto(m.bytes), `guardada ${quando(m.criadoEm, Date.now())}`].filter(Boolean).join(' · ')}</div>
       </main>
       {doCelular.campo}
 
       {folha === 'cheia' && <TelaCheia titulo={m.titulo.trim()} onClose={fechar}><Figura imagem={m} inteira /></TelaCheia>}
+      {folha === 'capitulo' && (
+        <Sheet titulo="Pôr em qual capítulo?" onClose={fechar}>
+          <div className="menu">{caps.map((c, i) => <button key={c.id} onClick={() => porNoTexto(c.id)}>{nomeCap(i + 1, c.titulo)}<span className="meta" style={{ marginLeft: 'auto' }}>{ativo.cursor?.chave === c.id ? 'onde você parou' : 'no fim'}</span></button>)}</div>
+        </Sheet>
+      )}
       {folha === 'categoria' && (
         <Sheet titulo="Categoria" onClose={fechar}>
           <div className="menu">{CATEGORIAS_IMAGEM.map((c) => <button key={c.v} className={m.categoria === c.v ? 'on' : ''} onClick={() => { set({ categoria: c.v }); fechar(); }}>{c.l}</button>)}</div>
@@ -141,7 +149,7 @@ export function ImagemTela({ livroId, imagemId }: { livroId: string; imagemId: s
         <Sheet onClose={fechar}>
           <div className="confirm">
             <h4>Mover imagem para a lixeira?</h4>
-            <p>Ela some da galeria, das fichas e das cenas. Se você recuperar (até 30 dias), tudo volta como estava.</p>
+            <p>Ela some da galeria, das fichas, das cenas e do texto. Se você recuperar (até 30 dias), tudo volta como estava.</p>
             <div className="row2">
               <button className="btn ghost" onClick={fechar}>Cancelar</button>
               <button className="btn danger" onClick={() => { mudar((d) => ({ ...d, imagens: imagemParaLixeira(d.imagens, m.id, Date.now()) })); avisar('Imagem na lixeira'); ir({ tela: 'area', id: livroId, area: 'imagens' }, true); }}>Excluir</button>

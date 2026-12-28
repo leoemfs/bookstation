@@ -1,6 +1,7 @@
 /** Imagens do livro: galeria, ligações, foto das fichas, referência ao escrever, lixeira e cópia para outro livro. Sem tela, sem banco.
  * Imagem na lixeira só some da tela: a foto, a referência e as ligações ficam guardadas e voltam com ela. */
-import type { CategoriaImagem, Dados, Ficha, Imagem, Livro, TipoFicha } from './data.ts';
+import type { CategoriaImagem, Dados, Doc, Ficha, Imagem, Livro, TipoFicha } from './data.ts';
+import { conferirImagens, imagensDoDoc } from './imagensDoc.ts';
 import { DIAS_LIXEIRA, semAcento } from './livros.ts';
 
 /** A que uma imagem pode ser ligada. */
@@ -76,8 +77,20 @@ export const tamanhoEmTexto = (bytes: number) => (bytes < 1_048_576 ? `${Math.ma
 type Lista = { id: string; livroId: string };
 const doLivro = (xs: Lista[]) => { const m = new Map(xs.map((x) => [x.id, x.livroId])); return (id: string, livroId: string) => m.get(id) === livroId; };
 
-/** Tira o que aponta para o que saiu de vez: imagem de livro apagado, ligação, foto ou referência sem dono. Devolve o mesmo objeto se não há nada a tirar. */
+/** Tira o que aponta para o que saiu de vez: imagem de livro apagado, ligação, foto, referência ou imagem no texto sem dono. Devolve o mesmo objeto se não há nada a tirar. */
 export function arrumarImagens(d: Dados): Dados {
+  return arrumarTextos(arrumarLigacoes(d));
+}
+function arrumarTextos(d: Dados): Dados {
+  const existe = doLivro(d.imagens), livroDoCap = new Map(d.capitulos.map((c) => [c.id, c.livroId]));
+  const limpa = <T extends { conteudo: Doc | null }>(xs: T[], livroDe: (x: T) => string): T[] => {
+    const solto = (x: T) => { const ids = imagensDoDoc(x.conteudo); return ids.size > 0 && [...ids].some((id) => !existe(id, livroDe(x))); };
+    return xs.some(solto) ? xs.map((x) => (solto(x) ? { ...x, conteudo: conferirImagens(x.conteudo, (id) => existe(id, livroDe(x))) } : x)) : xs;
+  };
+  const capitulos = limpa(d.capitulos, (c) => c.livroId), rascunhos = limpa(d.rascunhos, (r) => r.livroId), versoes = limpa(d.versoes, (v) => livroDoCap.get(v.capId) ?? '');
+  return capitulos === d.capitulos && rascunhos === d.rascunhos && versoes === d.versoes ? d : { ...d, capitulos, rascunhos, versoes };
+}
+function arrumarLigacoes(d: Dados): Dados {
   if (!d.imagens.length && !d.fichas.some((f) => f.foto) && !d.livros.some((l) => l.referencia)) return d;
   const livros = new Set(d.livros.map((l) => l.id)), da = { fichas: doLivro(d.fichas), capitulos: doLivro(d.capitulos), cenas: doLivro(d.cenas) };
   let mudou = false;

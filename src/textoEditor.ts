@@ -1,7 +1,8 @@
-/** Regras do editor que mexem no documento, sem tela: busca, trocar todos, mover o parágrafo e o "/". */
+/** Regras do editor que mexem no documento, sem tela: busca, trocar todos, mover o parágrafo, o "/" e a imagem no texto. */
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { Selection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
+import { NodeSelection, Selection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { encontrar } from './busca.ts';
+import type { NoImagem } from './imagensDoc.ts';
 import type { Ref } from './refsDoc.ts';
 
 export interface Achado { from: number; to: number }
@@ -129,12 +130,64 @@ export function colarPontuacao(state: EditorState, from: number, to: number, tex
   return state.tr.insertText(texto, from - 1, to);
 }
 
-/** O leitor conta letras do texto corrido (com o nome das fichas citadas). Posição no editor da letra `n`. */
+/* ---------- imagem no texto ---------- */
+
+/** Posição da imagem marcada, ou null. */
+export const imagemMarcada = (state: EditorState): number | null => (state.selection instanceof NodeSelection && state.selection.node.type.name === 'imagem' ? state.selection.from : null);
+
+/** Desmarca a imagem: o cursor vai para o texto logo depois dela (ou o de antes, se não houver). */
+export function soltarImagem(state: EditorState): Transaction {
+  const $p = state.doc.resolve(state.selection.to);
+  return state.tr.setSelection(Selection.findFrom($p, 1, true) ?? Selection.findFrom($p, -1, true) ?? Selection.near($p));
+}
+
+/**
+ * Põe a imagem entre dois parágrafos, sem cortar frase nenhuma, e deixa ela marcada: no lugar do parágrafo vazio do cursor,
+ * antes do bloco (se o cursor está no começo dele) ou depois. Sempre sobra um parágrafo para continuar escrevendo.
+ */
+export function porImagem(state: EditorState, imagem: NoImagem): Transaction {
+  const { $from, $to, empty } = state.selection, { imagem: tipo, paragraph } = state.schema.nodes, tr = state.tr;
+  let de = $to.pos, ate = de;
+  // com outra imagem marcada, o cursor não está em bloco nenhum: entra depois dela
+  if ($to.depth) {
+    const bloco = $to.node(1), ini = $to.before(1);
+    de = ate = $to.after(1);
+    if (bloco.type === paragraph && !bloco.content.size) de = ini;
+    else if (empty && $from.pos - ini === $from.depth) de = ate = ini;
+  }
+  const ultima = ate === state.doc.content.size;
+  tr.replaceWith(de, ate, ultima ? [tipo.create(imagem), paragraph.create()] : tipo.create(imagem));
+  return tr.setSelection(NodeSelection.create(tr.doc, de));
+}
+
+/** Digitar ou colar com a imagem marcada escreve depois dela, num parágrafo só para isso (o editor trocaria a imagem pelo texto). Null se não for o caso. */
+export function digitarDepois(state: EditorState, texto = ''): Transaction | null {
+  if (imagemMarcada(state) === null) return null;
+  const { to } = state.selection, viz = state.doc.nodeAt(to), { paragraph } = state.schema.nodes, tr = state.tr;
+  if (viz?.type !== paragraph || viz.content.size) tr.insert(to, paragraph.create());
+  if (texto) tr.insertText(texto, to + 1);
+  return tr.setSelection(TextSelection.create(tr.doc, to + 1 + texto.length));
+}
+
+/** Apagar com o cursor encostado na imagem (`dir`: antes ou depois dele) só marca ela; apagar de novo é que tira. Null se não for o caso. */
+export function marcarVizinha(state: EditorState, dir: -1 | 1): Transaction | null {
+  const { $from, empty } = state.selection;
+  if (!empty || $from.depth !== 1 || !$from.parent.content.size || $from.parentOffset !== (dir < 0 ? 0 : $from.parent.content.size)) return null;
+  const pos = dir < 0 ? $from.before() : $from.after(), viz = dir < 0 ? state.doc.resolve(pos).nodeBefore : state.doc.resolve(pos).nodeAfter;
+  return viz?.type.name === 'imagem' ? state.tr.setSelection(NodeSelection.create(state.doc, dir < 0 ? pos - viz.nodeSize : pos)) : null;
+}
+
+/* ---------- lugar no texto ---------- */
+
+/** Quantas letras um pedaço vale no texto corrido do leitor: o nome da ficha citada conta inteiro, e uma imagem conta 1. */
+const letras = (no: PMNode) => (no.isText ? no.text!.length : no.type.name === 'ref' ? String(no.attrs.nome).length : no.type.name === 'imagem' ? 1 : 0);
+
+/** O leitor conta letras do texto corrido. Posição no editor da letra `n`. */
 export function posDaLetra(doc: PMNode, n: number): number {
   let falta = n, onde = -1;
   doc.descendants((no, pos) => {
     if (onde >= 0) return false;
-    const t = no.isText ? no.text!.length : no.type.name === 'ref' ? String(no.attrs.nome).length : 0;
+    const t = letras(no);
     if (t > falta) onde = no.isText ? pos + falta : pos;
     falta -= t;
     return true;
@@ -144,6 +197,6 @@ export function posDaLetra(doc: PMNode, n: number): number {
 /** Letras antes da posição `pos` do editor (o contrário de `posDaLetra`). */
 export function letrasAntes(doc: PMNode, pos: number): number {
   let n = 0;
-  doc.nodesBetween(0, Math.min(pos, doc.content.size), (no, p) => { n += no.isText ? Math.min(no.text!.length, pos - p) : no.type.name === 'ref' ? String(no.attrs.nome).length : 0; });
+  doc.nodesBetween(0, Math.min(pos, doc.content.size), (no, p) => { n += no.isText ? Math.min(letras(no), pos - p) : letras(no); });
   return n;
 }

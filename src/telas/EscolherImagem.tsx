@@ -124,14 +124,14 @@ export function FolhaImagens({ livroId, titulo, marcadas, varias, categoria, aoE
   marcadas: string[];
   varias?: boolean;
   categoria?: CategoriaImagem;
-  aoEscolher: (id: string) => void;
+  aoEscolher: (id: string, imagem: Imagem) => void;
   extra?: ReactNode;
   onClose: () => void;
 }) {
   const { dados } = useApp();
   const [filtro, setFiltro] = useState<CategoriaImagem | ''>('');
-  const escolheu = (id: string) => { aoEscolher(id); if (!varias) onClose(); };
-  const nova = useNovaImagem({ livroId, categoria, aoGuardar: (i) => escolheu(i.id) });
+  const escolheu = (i: Imagem) => { aoEscolher(i.id, i); if (!varias) onClose(); };
+  const nova = useNovaImagem({ livroId, categoria, aoGuardar: escolheu });
   const todas = imagensDoLivro(dados.imagens, livroId);
   const lista = todas.filter((i) => !filtro || i.categoria === filtro);
   return (
@@ -142,7 +142,7 @@ export function FolhaImagens({ livroId, titulo, marcadas, varias, categoria, aoE
           <FiltroImagens imagens={todas} valor={filtro} mudar={setFiltro} />
           {lista.length > 0 && (
             <div className="galeria na-folha">
-              {lista.map((i) => { const on = marcadas.includes(i.id); return <button key={i.id} type="button" aria-pressed={on} className={on ? 'on' : ''} onClick={() => escolheu(i.id)}><Figura imagem={i} enfeite /><span>{nomeImagem(i)}</span>{on && <i className="pin" aria-hidden="true">✓</i>}</button>; })}
+              {lista.map((i) => { const on = marcadas.includes(i.id); return <button key={i.id} type="button" aria-pressed={on} className={on ? 'on' : ''} onClick={() => escolheu(i)}><Figura imagem={i} enfeite /><span>{nomeImagem(i)}</span>{on && <i className="pin" aria-hidden="true">✓</i>}</button>; })}
             </div>
           )}
           <div className="stack" style={{ gap: 8, marginTop: 14 }}>

@@ -130,7 +130,7 @@ export function Lixeira() {
         <Sheet onClose={() => setApagarImagem(null)}>
           <div className="confirm">
             <h4>Excluir a imagem de vez?</h4>
-            <p>O arquivo sai do aparelho, e as fichas que a usavam voltam a mostrar a letra. Isso não pode ser desfeito.</p>
+            <p>O arquivo sai do aparelho e do texto dos capítulos, e as fichas que a usavam voltam a mostrar a letra. Isso não pode ser desfeito.</p>
             <div className="row2">
               <button className="btn ghost" onClick={() => setApagarImagem(null)}>Cancelar</button>
               <button className="btn danger" onClick={() => { const id = apagarImagem; mudar((d) => ({ ...d, imagens: d.imagens.filter((x) => x.id !== id) })); setApagarImagem(null); avisar('Excluída de vez'); }}>Excluir</button>

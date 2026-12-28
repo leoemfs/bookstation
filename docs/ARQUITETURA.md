@@ -33,6 +33,17 @@ nunca é alterado: trocar cria outro. Livro duplicado usa os mesmos arquivos; o 
 (as da lixeira contam). `livro.referencia` e `ficha.foto` guardam o id da imagem; `arrumarImagens()` tira o que aponta para nada.
 No backup, os arquivos vão em `arquivos` (`{id: {cheia, mini}}`, em texto); ao restaurar, eles entram antes dos dados: se não couberem, nada muda.
 
+## Imagem no texto (F7 parte 2, v0.17.0)
+É um nó `imagem` do documento, com `{id, tamanho, legenda}`: o arquivo e o formato vêm da galeria. Fica **só no primeiro nível**, entre blocos
+(nunca em lista ou citação); por isso o editor usa um documento próprio, `(block | imagem)+`.
+- `src/imagensDoc.ts`: regras dentro do documento (ler, conferir, trocar ids, listar). `src/ImagemTexto.tsx`: o nó no TipTap e as opções.
+  `src/textoEditor.ts`: onde ela entra, digitar com ela marcada, apagar encostado nela. `src/TextoLeitura.tsx`: ela na página do leitor.
+- **Vale uma letra** (`LETRA_IMAGEM`) nas contas do leitor e do editor; a legenda não conta. Mudou um lado, mudar o outro: `paginas.ts`, `letrasDe` (`leitura.ts`)
+  e `posDaLetra`/`letrasAntes` (`textoEditor.ts`).
+- **Lixeira:** o nó continua e só não aparece na leitura. **Excluída de vez** (ou de outro livro): `arrumarImagens()` tira o nó.
+- **Copiar, importar ou duplicar livro:** os ids são trocados junto com a galeria (`src/backup.ts`).
+- O lugar da imagem na página é reservado pelo formato (`--r`) antes de o arquivo abrir: assim a divisão das páginas não muda depois.
+
 ## Referências `/`
 Viram um nó `ref` do editor com `{id, tipo, nome}` (não texto). O que vale é o `id`; o `nome` é só reserva, e
 é trocado pelo nome atual da ficha ao carregar os dados e ao abrir o texto. Por isso renomear não quebra e o

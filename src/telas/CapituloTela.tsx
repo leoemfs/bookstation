@@ -5,6 +5,7 @@ import { ativo } from '../editorAtivo.ts';
 import { novoId } from '../livros.ts';
 import { alternarFicha, fichasDoCapitulo } from '../referencias.ts';
 import { mapaFichas } from '../refsDoc.ts';
+import { legivel } from '../leitura.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { Icon } from '../ui.tsx';
@@ -26,7 +27,7 @@ export function CapituloTela({ livroId, capId }: { livroId: string; capId: strin
   const novaC = () => { const id = novoId(); mudar((d) => ({ ...d, cenas: [...d.cenas, novaCena(d.cenas, livroId, c.id, Date.now(), id)] })); ir({ tela: 'cena', id: livroId, cap: c.id, cena: id }); };
   return (
     <>
-      <Topo cima="Capítulos" tela={n ? `Cap. ${n}` : 'Arquivado'} menu={[{ ic: 'livro', t: 'Ler este capítulo', off: !n || !c.caracteres, fn: () => { ativo.ler = { cap: c.id, pos: 0 }; ir({ tela: 'ler', id: livroId }); } }]} />
+      <Topo cima="Capítulos" tela={n ? `Cap. ${n}` : 'Arquivado'} menu={[{ ic: 'livro', t: 'Ler este capítulo', off: !n || !legivel(c), fn: () => { ativo.ler = { cap: c.id, pos: 0 }; ir({ tela: 'ler', id: livroId }); } }]} />
       <main className="scroll">
         <div className="cap-cab">{n > 0 && <span className="num">{n}</span>}<input className="inp titulo-cap" value={c.titulo} placeholder="Título do capítulo" aria-label="Título do capítulo" onChange={(e) => set({ titulo: e.target.value })} /></div>
         <button className="btn full" onClick={() => ir({ tela: 'editor', id: livroId, cap: c.id })}><Icon n="caneta" /> Escrever{c.palavras ? ` · ${c.palavras.toLocaleString('pt-BR')} palavras` : ''}</button>

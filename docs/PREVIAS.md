@@ -14,7 +14,7 @@
 | 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | **aprovada** (24/12): três peças com gaveta, + compacto, dourado, vidro fosco ligado |
 | 24/12/2026 | P9: tutoriais de uso (tutorial da barra, “Como usar o app”, guia de cada área) | https://claude.ai/artifact/RApYaX54iXVGunYdwKXJJ7 | `docs/previas/tutoriais.html` | **aprovada** (24/12), com as opções recomendadas; construída na v0.13.0 |
 | 27/12/2026 | P10: botão Ler no Painel (3 lugares, tocar na capa) | https://claude.ai/artifact/5Y8hBAxCF6mRA61bcbpAGQ | `docs/previas/painel-ler.html` | **aprovada** (27/12), com as opções recomendadas, construída na v0.15.0 |
-| 27/12/2026 | P11: imagens do livro (galeria, foto na ficha, referência ao escrever, imagem no texto e na leitura, clima da cena) | https://claude.ai/artifact/9YGMSfhS26RcYaX1JmCgFZ | `docs/previas/imagens.html` | **aprovada** (27/12), com as opções recomendadas; parte 1 construída na v0.16.0, falta a parte 2 |
+| 27/12/2026 | P11: imagens do livro (galeria, foto na ficha, referência ao escrever, imagem no texto e na leitura, clima da cena) | https://claude.ai/artifact/9YGMSfhS26RcYaX1JmCgFZ | `docs/previas/imagens.html` | **aprovada** (27/12), com as opções recomendadas; construída na v0.16.0 (parte 1) e na v0.17.0 (parte 2) |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -162,14 +162,19 @@ Mesmo jeito do CP Hub (tutorial da barra e guia por módulo), com os textos escr
   Livro sem texto não mostra o Ler.
 - “Ler o livro” continua no ⋮.
 
-## P11: imagens do livro, F7 (aprovada em 27/12, parte 1 construída na v0.16.0)
-**Escolhido:** galeria em grade · foto ao lado do nome · referência no cantinho. **Parte 2 (falta construir):** imagem no texto e na leitura.
+## P11: imagens do livro, F7 (aprovada em 27/12, construída na v0.16.0 e na v0.17.0)
+**Escolhido:** galeria em grade · foto ao lado do nome · referência no cantinho. **Parte 2:** imagem no texto e na leitura.
 
 Diferenças da parte 1 em relação à prévia:
 - A referência **sai da frente** da linha do cursor: passa para o alto da tela. Com ela parada embaixo, a linha que está sendo escrita ficava escondida.
-- “Pôr no texto” não aparece na página da imagem até a parte 2.
 - No capítulo, a linha “Imagens” só aparece quando há alguma ligada (pelo + ou pela página da imagem).
 - A cena mostra até 6 climas, com “ver todos”.
+
+Diferenças da parte 2 em relação à prévia:
+- Com mais de um capítulo, “Pôr no texto” pergunta em qual, porque a página da imagem não sabe onde a pessoa estava escrevendo.
+- Na leitura, tocar no **meio** da imagem abre a tela cheia; nas beiradas, o toque continua virando a página.
+- A imagem marcada fecha o teclado do celular, para as opções caberem na tela.
+- Imagem que está na lixeira: aviso no lugar dela, com Recuperar e Tirar.
 
 Climas e cenas já existem no app (F4 e F5). O que falta na F7 são as **imagens**, e a cena usar os climas das fichas.
 - **Mantido da P5:** aba Imagens nas Fichas (entre Eventos e Relações), categorias, descrição, etiquetas, “Ligada a” e “Usar como referência ao escrever”.

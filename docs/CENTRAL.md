@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 parte 1**: imagens do livro (v0.16.0, 27/12). **Aguardando o Leonardo:** mesclar o PR #16 e dizer “pode construir” a **parte 2 da F7** (imagem no texto e na leitura, já desenhada na P11), numa sessão nova. Depois, na fila: **F12x** (comunidade como experiência, baixa prioridade); antes dela, vale escolher algo da caixa de entrada.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **Aguardando o Leonardo:** mesclar o PR da v0.17.0 e dizer o que vem depois. Na fila só resta a **F12x** (comunidade como experiência, baixa prioridade); antes dela, vale escolher algo da caixa de entrada.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -14,7 +14,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | F4 | Personagens e locais (fichas, relações, participações) | G | **feito** (F5 da fila, partes 1 a 3) |
 | F5 | Comandos `/` e conexões reversas | M | **feito** (v0.9.0; objeto e evento na v0.10.0) |
 | F6 | Guia do livro + preparar contexto para IA | M | **feito** (v0.11.0) |
-| F7 | Imagens (climas e cenas já existem; a cena passa a usar os climas das fichas) | M | **parte 1 feita** (v0.16.0); falta a parte 2: imagem no texto e na leitura (P11 aprovada) |
+| F7 | Imagens (climas e cenas já existem; a cena passa a usar os climas das fichas) | M | **feito** (v0.16.0 e v0.17.0) |
 | F8 | Leitor do livro (páginas, gestos, folhear) | G | **feito** (v0.14.0) |
 | F9 | Linha do tempo, mapa de relações, continuidade, quadro | G | anotado |
 | F10 | Sincronização com a conta Google (Drive da pessoa, igual ao CP Hub) | M | anotado (`futuro/SINCRONIZACAO-GOOGLE.md`) |
@@ -49,9 +49,9 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
    - ~~parte 4: fichas de objeto e evento, também no `/` (`previas/objeto-evento.html`)~~ feito v0.10.0
 6. ~~**F6** Guia do livro completo + contexto para IA (P2) · P~~ feito v0.11.0
 7. ~~**F8** Leitor (P6) · M~~ feito v0.14.0
-8. **F7** Imagens (P11) · M, em 2 partes, uma sessão por parte:
+8. ~~**F7** Imagens (P11)~~ · M, em 2 partes, uma sessão por parte:
    - ~~parte 1: galeria, fotos nas fichas, referência ao escrever, clima da cena~~ feito v0.16.0
-   - parte 2: imagem no texto do capítulo e na leitura (tamanhos, legenda)
+   - ~~parte 2: imagem no texto do capítulo e na leitura (tamanhos, legenda)~~ feito v0.17.0
 9. **F12x** Comunidade como **experiência dentro do app** (P1, P7) · M, **baixa prioridade**
 
 Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA com chave própria, F9 linha do tempo/mapa/quadro,
@@ -62,6 +62,8 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - **Testar no celular de verdade (v0.12.0 e v0.13.0):** puxar a barra para cima, puxar os menus para baixo, o vidro fosco ao rolar e o tutorial da barra inteiro.
 - **Testar no celular de verdade (v0.14.0):** virar páginas (tocar e deslizar), o folhear num capítulo longo e a tela com recorte da câmera.
 - **Testar no celular de verdade (v0.16.0):** escolher foto da galeria do celular, a referência no cantinho com o teclado aberto e o backup com imagens (o arquivo é grande).
+- **Testar no celular de verdade (v0.17.0):** pôr uma imagem no texto, escrever a legenda com o teclado aberto, apagar com o cursor logo abaixo da imagem e virar uma página com imagem.
+- **Imagem no texto nos rascunhos:** o + dos rascunhos não tem “Imagem no texto” (a P11 só desenhou o capítulo). Copiar e colar uma imagem de um capítulo já funciona. Ver se vale pôr no +.
 - **No computador, escrevendo no fim (ou voltando ao começo) do texto,** a linha do cursor pode ficar atrás da barra de baixo (ou da de cima). Visto em 27/12, não vem das imagens. No celular isso não acontece.
 - **Testar no celular de verdade:** o toque no nome citado (v0.9.0) e o guia do livro com o teclado aberto (v0.11.0).
 - **Bíblia do universo:** estava como “F6” no app, mas não tem definição nem prévia. Agora diz “Ainda sem fase definida”. Decidir o que é.
@@ -127,5 +129,10 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   Decisões: a imagem é diminuída para até 1600 px e perde os dados escondidos da foto; a referência é uma por livro; excluir a imagem leva à Lixeira por 30 dias e, ao recuperar,
   foto e ligações voltam; o texto de clima já escrito na cena continua; o backup e o “Exportar livro” levam as imagens.
   Correções junto: se a última gravação tivesse ido para o modo reserva, o app abria com dados mais velhos; e um nome muito comprido numa etiqueta desalinhava a tela.
+- **F7 parte 2, imagem no texto e na leitura**, v0.17.0 (28/12/2026), pela P11: + › Imagem no texto, “Pôr no texto” na página da imagem (escolhe o capítulo; entra onde o cursor estava ou no fim),
+  tamanhos, legenda e Tirar ao tocar nela, a referência recolhida enquanto uma imagem está marcada, e a imagem nas páginas do leitor (o toque abre em tela cheia).
+  Decisões: a imagem entra **entre dois parágrafos** e nunca corta uma frase; a legenda começa com o título da imagem; trocar o arquivo na galeria troca também no texto;
+  imagem na lixeira deixa um aviso no lugar dela (Recuperar ou Tirar) e não aparece na leitura; excluída de vez, sai dos capítulos, rascunhos e histórico;
+  imagem não conta palavras e não vai no Copiar para IA; colar em outro livro deixa a imagem de fora; capítulo só com imagem também dá para ler.
 - **Uma sessão por implementação** (27/12/2026), igual ao CP Hub: ver “Fluxo” no `CLAUDE.md`.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).
