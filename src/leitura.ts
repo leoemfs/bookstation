@@ -1,12 +1,19 @@
 /** Regras do leitor (F8, prévia P6), sem tela: o que entra na leitura, onde a pessoa parou, marcadores e quanto falta. */
 import type { Capitulo, Doc, Lendo, Parada, Ponto } from './data.ts';
+import { imagensDoDoc } from './imagens.ts';
 import { nomeDaRef, type MapaFichas } from './refsDoc.ts';
 
 /** Quanto do texto vai junto com a posição, para achar o lugar de novo se o capítulo mudar. */
 const TAMANHO_TRECHO = 40;
 
-/** Só entra na leitura o capítulo que tem texto. */
-export const comTexto = (caps: Capitulo[]) => caps.filter((c) => c.caracteres > 0);
+/** Só entra na leitura o capítulo que tem texto ou imagem. */
+export const daParaLer = (c: Pick<Capitulo, 'caracteres' | 'conteudo'>) => c.caracteres > 0 || imagensDoDoc(c.conteudo).size > 0;
+export const comTexto = (caps: Capitulo[]) => caps.filter(daParaLer);
+
+/** No texto corrido, cada imagem conta como uma letra: assim a página que só tem uma imagem também é um lugar. */
+export const SINAL_IMAGEM = '\uFFFC';
+/** O trecho de um marcador, para mostrar: sem o sinal das imagens e sem a palavra cortada do fim. */
+export const trechoLegivel = (t: string) => t.replaceAll(SINAL_IMAGEM, ' ').trim().replace(/(?<=\s\S+\s.*)\s\S*$/, '');
 
 export const ponto = (cap: string, texto: string, pos: number): Ponto => ({ cap, pos, trecho: texto.slice(pos, pos + TAMANHO_TRECHO) });
 
@@ -42,9 +49,9 @@ export function porcento(caps: Pick<Capitulo, 'palavras'>[], i: number, parte: n
   return Math.min(99, Math.round(((antes + peso(caps[i]) * parte) / tudo) * 100));
 }
 
-/** Letras de um texto como o leitor conta: só o que é texto do livro. */
+/** Letras de um texto como o leitor conta: só o que é texto do livro, e uma por imagem. */
 export const letrasDe = (n: Doc | null, fichas: MapaFichas): number =>
-  !n ? 0 : (n.type === 'ref' ? nomeDaRef(n, fichas).length : n.text?.length ?? 0) + (n.content ?? []).reduce((s, c) => s + letrasDe(c, fichas), 0);
+  !n ? 0 : (n.type === 'imagem' ? 1 : n.type === 'ref' ? nomeDaRef(n, fichas).length : n.text?.length ?? 0) + (n.content ?? []).reduce((s, c) => s + letrasDe(c, fichas), 0);
 
 /** Um acerto pequeno não reabre uma leitura terminada; um parágrafo novo, sim. */
 const TEXTO_NOVO = 200;
@@ -85,6 +92,8 @@ export function papeis(blocos: Doc[]): Papel[] {
   let proximo: Papel = 'abre';
   return blocos.map((b) => {
     if (vazio(b)) return 'vazio';
+    // a imagem não é o começo de nada: o parágrafo depois dela é que abre
+    if (b.type === 'imagem') return 'normal';
     const p = proximo;
     proximo = b.type === 'horizontalRule' ? 'abre' : b.type === 'heading' ? 'segue' : 'normal';
     return p;

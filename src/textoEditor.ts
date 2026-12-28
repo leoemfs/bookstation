@@ -1,7 +1,8 @@
-/** Regras do editor que mexem no documento, sem tela: busca, trocar todos, mover o parágrafo e o "/". */
+/** Regras do editor que mexem no documento, sem tela: busca, trocar todos, mover o parágrafo, o "/" e a imagem no texto. */
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { Selection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
+import { NodeSelection, Selection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { encontrar } from './busca.ts';
+import type { ImagemTexto } from './imagens.ts';
 import type { Ref } from './refsDoc.ts';
 
 export interface Achado { from: number; to: number }
@@ -129,12 +130,85 @@ export function colarPontuacao(state: EditorState, from: number, to: number, tex
   return state.tr.insertText(texto, from - 1, to);
 }
 
-/** O leitor conta letras do texto corrido (com o nome das fichas citadas). Posição no editor da letra `n`. */
+/* ---------- imagem no texto ---------- */
+
+/** Onde está a imagem selecionada, ou null. */
+export function imagemMarcada({ selection: s }: EditorState): number | null {
+  return s instanceof NodeSelection && s.node.type.name === 'imagem' ? s.from : null;
+}
+
+/**
+ * Põe a imagem onde está o cursor e deixa ela selecionada. No meio de um parágrafo, ele se divide; um parágrafo vazio dá o lugar a ela.
+ * Numa lista ou citação, ela entra depois da lista inteira. O que estava selecionado continua no texto.
+ */
+export function porImagem(state: EditorState, imagem: ImagemTexto, pos = state.selection.to): Transaction {
+  const no = state.schema.nodes.imagem.create({ ...imagem });
+  const $p = state.doc.resolve(Math.max(0, Math.min(pos, state.doc.content.size)));
+  const tr = state.tr;
+  let de = $p.pos, ate = de;
+  if ($p.depth) {
+    const bloco = $p.node(1), ini = $p.before(1), fim = $p.after(1);
+    if (bloco.isTextblock && !bloco.content.size) [de, ate] = [ini, fim];
+    else if (!bloco.isTextblock || $p.parentOffset === bloco.content.size) de = ate = fim;
+    else if ($p.parentOffset === 0) de = ate = ini;
+    else { tr.split($p.pos); de = ate = $p.pos + 1; }
+  }
+  tr.replaceWith(de, ate, no);
+  return tr.setSelection(NodeSelection.create(tr.doc, de));
+}
+
+/** Muda o tamanho ou a legenda da imagem em `pos`, que continua selecionada. */
+export function mudarImagem(state: EditorState, pos: number, p: Partial<ImagemTexto>): Transaction {
+  const tr = state.tr.setNodeMarkup(pos, undefined, { ...state.doc.nodeAt(pos)!.attrs, ...p });
+  return tr.setSelection(NodeSelection.create(tr.doc, pos));
+}
+
+/** Seleção de texto mais perto de `pos` (nunca outra imagem). */
+const textoPerto = (doc: PMNode, pos: number) => Selection.findFrom(doc.resolve(pos), 1, true) ?? Selection.findFrom(doc.resolve(pos), -1, true);
+
+export function tirarImagem(state: EditorState, pos: number): Transaction {
+  const tr = state.tr.delete(pos, pos + 1);
+  const s = textoPerto(tr.doc, Math.min(pos, tr.doc.content.size));
+  return s ? tr.setSelection(s) : tr;
+}
+
+/** Tira a seleção da imagem: o cursor vai para o texto depois dela. Null se não há imagem selecionada. */
+export function soltarImagem(state: EditorState): Transaction | null {
+  const s = imagemMarcada(state) === null ? null : textoPerto(state.doc, state.selection.to);
+  return s && state.tr.setSelection(s);
+}
+
+/** Digitar com a imagem selecionada escreve no parágrafo depois dela (o normal do editor seria trocar a imagem pela letra). */
+export function escreverDepois(state: EditorState, texto: string): Transaction | null {
+  if (imagemMarcada(state) === null) return null;
+  const fim = state.selection.to, seguinte = state.doc.nodeAt(fim), tr = state.tr;
+  if (seguinte?.type.name !== 'paragraph' || seguinte.content.size) tr.insert(fim, state.schema.nodes.paragraph.create());
+  tr.insertText(texto, fim + 1);
+  return tr.setSelection(TextSelection.create(tr.doc, fim + 1 + texto.length));
+}
+
+/** Apagar encostado numa imagem (-1: a de antes; 1: a de depois) só seleciona ela; a segunda vez é que tira. Um parágrafo vazio no meio do caminho sai. */
+export function marcarAoLado(state: EditorState, dir: -1 | 1): Transaction | null {
+  const { $from, empty } = state.selection, pai = $from.parent;
+  if (!empty || !pai.isTextblock || $from.parentOffset !== (dir < 0 ? 0 : pai.content.size)) return null;
+  const borda = dir < 0 ? $from.before() : $from.after(), $b = state.doc.resolve(borda);
+  const viz = dir < 0 ? $b.nodeBefore : $b.nodeAfter;
+  if (viz?.type.name !== 'imagem') return null;
+  const tr = state.tr;
+  let onde = dir < 0 ? borda - viz.nodeSize : borda;
+  if (!pai.content.size && $from.after() < state.doc.content.size) {
+    tr.delete($from.before(), $from.after());
+    if (dir > 0) onde = $from.before();
+  }
+  return tr.setSelection(NodeSelection.create(tr.doc, onde));
+}
+
+/** O leitor conta letras do texto corrido (com o nome das fichas citadas, e uma letra por imagem). Posição no editor da letra `n`. */
 export function posDaLetra(doc: PMNode, n: number): number {
   let falta = n, onde = -1;
   doc.descendants((no, pos) => {
     if (onde >= 0) return false;
-    const t = no.isText ? no.text!.length : no.type.name === 'ref' ? String(no.attrs.nome).length : 0;
+    const t = no.isText ? no.text!.length : no.type.name === 'ref' ? String(no.attrs.nome).length : no.type.name === 'imagem' ? 1 : 0;
     if (t > falta) onde = no.isText ? pos + falta : pos;
     falta -= t;
     return true;
@@ -144,6 +218,6 @@ export function posDaLetra(doc: PMNode, n: number): number {
 /** Letras antes da posição `pos` do editor (o contrário de `posDaLetra`). */
 export function letrasAntes(doc: PMNode, pos: number): number {
   let n = 0;
-  doc.nodesBetween(0, Math.min(pos, doc.content.size), (no, p) => { n += no.isText ? Math.min(no.text!.length, pos - p) : no.type.name === 'ref' ? String(no.attrs.nome).length : 0; });
+  doc.nodesBetween(0, Math.min(pos, doc.content.size), (no, p) => { n += no.isText ? Math.min(no.text!.length, pos - p) : no.type.name === 'ref' ? String(no.attrs.nome).length : no.type.name === 'imagem' ? 1 : 0; });
   return n;
 }

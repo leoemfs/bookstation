@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { exportarLivro, importar, juntarLivro } from './backup.ts';
 import { novoCapitulo, salvarTexto } from './capitulos.ts';
 import { LEITURA_PADRAO, normalize, type Capitulo, type Doc } from './data.ts';
-import { andamentoLeitura, blocosParaLer, capitular, comTexto, localizar, inicioDePalavra, marcasEm, papeis, ponto, porcento, trocarCaps } from './leitura.ts';
+import { andamentoLeitura, blocosParaLer, capitular, comTexto, daParaLer, letrasDe, localizar, inicioDePalavra, marcasEm, papeis, ponto, porcento, SINAL_IMAGEM, trechoLegivel, trocarCaps } from './leitura.ts';
 import { duplicar, novoLivro } from './livros.ts';
 import { acima, hashDe, lerRota } from './router.ts';
 
@@ -127,4 +127,21 @@ test('rota do leitor: ida, volta e o ‹ leva ao Painel', () => {
   assert.deepEqual(r, { tela: 'ler', id: 'a b' });
   assert.equal(hashDe(r), '#/livro/a%20b/ler');
   assert.deepEqual(acima(r), { tela: 'livro', id: 'a b' });
+});
+
+const figura: Doc = { type: 'imagem', attrs: { id: 'i1', tamanho: 'media', legenda: 'Mar' } };
+test('imagem no texto: conta como uma letra, não tira o começo do parágrafo e faz o capítulo aparecer na leitura', () => {
+  assert.equal(letrasDe(doc(p('Um'), figura, p('Dois')), new Map()), 7);
+  assert.deepEqual(papeis([figura, p('Um'), { type: 'horizontalRule' }, figura, p('Dois'), figura, p('Três')]), ['normal', 'abre', 'normal', 'normal', 'abre', 'normal', 'normal']);
+  const so = { ...novoCapitulo([], 'l1', 1, 'c1'), conteudo: doc(figura, p()) };
+  assert.ok(daParaLer(so));
+  assert.ok(!daParaLer({ ...so, conteudo: doc(p()) }));
+});
+
+test('marcador numa página que só tem a imagem: vale para ela, e o trecho sai sem o sinal', () => {
+  const t = `Um${SINAL_IMAGEM}Dois parágrafos depois, a história continua por aqui.`, m = ponto('c1', t, inicioDePalavra(t, 2, 3));
+  assert.deepEqual(marcasEm([m], 'c1', t, 2, 3), [m]);
+  assert.deepEqual(marcasEm([m], 'c1', t, 3, Infinity), []);
+  assert.equal(trechoLegivel(m.trecho), 'Dois parágrafos depois, a história');
+  assert.equal(trechoLegivel(SINAL_IMAGEM), '');
 });

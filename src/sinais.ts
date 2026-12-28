@@ -12,5 +12,7 @@ function canal<T>() {
 export const fatos = canal<Sinal>();
 /** O tutorial faz pela pessoa ("Próximo"): abre um menu da barra ou fecha o que estiver aberto. */
 export const ordens = canal<'gaveta' | 'mais' | 'fechar'>();
+/** Há uma imagem do texto selecionada? (A referência do cantinho se recolhe enquanto isso.) */
+export const imagemNoTexto = canal<boolean>();
 /** Abre um tutorial: o da barra (num livro), o guia de uma área, ou o da tela atual. */
 export const pedidos = canal<{ barra: string } | { guia: IdGuia } | 'desta-tela'>();

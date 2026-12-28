@@ -46,7 +46,7 @@ export function textoParaDoc(texto: string): Doc {
   return { type: 'doc', content: linhas.length ? linhas.map((l) => ({ type: 'paragraph', content: [{ type: 'text', text: l }] })) : [{ type: 'paragraph' }] };
 }
 
-/** Texto simples de um documento (um bloco por linha; separador vira ⁂). `fichas`: para as referências saírem com o nome atual. */
+/** Texto simples de um documento (um bloco por linha; separador vira ⁂; imagem não entra). `fichas`: para as referências saírem com o nome atual. */
 export function textoDoc(doc: Doc | null, fichas?: MapaFichas): string {
   if (!doc) return '';
   const blocos: string[] = [];
@@ -57,6 +57,7 @@ export function textoDoc(doc: Doc | null, fichas?: MapaFichas): string {
   };
   for (const b of doc.content ?? []) {
     if (b.type === 'horizontalRule') { blocos.push('⁂'); continue; }
+    if (b.type === 'imagem') continue;
     if (b.type === 'bulletList' || b.type === 'orderedList') {
       (b.content ?? []).forEach((item, i) => { const buf: string[] = []; andar(item, buf); blocos.push(`${b.type === 'orderedList' ? `${i + 1}.` : '•'} ${buf.join('')}`); });
       continue;

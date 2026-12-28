@@ -1,11 +1,18 @@
 /** Medidas das páginas do leitor: o texto corre em colunas do tamanho da tela, e cada coluna é uma página. */
+import { SINAL_IMAGEM } from './leitura.ts';
 
-/** As letras de um texto na tela, para saber em que página cada uma caiu. */
+/** As letras de um texto na tela, para saber em que página cada uma caiu. Cada imagem (`data-img`) vale uma letra; a legenda não conta. */
 function letras(raiz: Element) {
-  const nos: { no: Text; ini: number }[] = [];
-  let tamanho = 0;
-  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode() as Text | null; n; n = w.nextNode() as Text | null) { nos.push({ no: n, ini: tamanho }); tamanho += n.length; }
+  const nos: { no: Text | Element; ini: number }[] = [];
+  let texto = '';
+  const andar = (n: ChildNode) => {
+    const imagem = n instanceof Element && n.hasAttribute('data-img');
+    if (!imagem && !(n instanceof Text)) return n.childNodes.forEach(andar);
+    nos.push({ no: n, ini: texto.length });
+    texto += imagem ? SINAL_IMAGEM : (n as Text).data;
+  };
+  raiz.childNodes.forEach(andar);
+  const tamanho = texto.length;
   const r = document.createRange();
   const noDe = (i: number) => {
     let a = 0, b = nos.length - 1;
@@ -16,14 +23,18 @@ function letras(raiz: Element) {
   const esquerda = (i: number): number | null => {
     for (let k = i; k < tamanho && k < i + 60; k++) {
       const { no, ini } = noDe(k);
-      r.setStart(no, k - ini);
-      r.setEnd(no, k - ini + 1);
-      const q = r.getClientRects()[0];
+      let q: DOMRect | undefined;
+      if (no instanceof Element) q = no.getBoundingClientRect();
+      else {
+        r.setStart(no, k - ini);
+        r.setEnd(no, k - ini + 1);
+        q = r.getClientRects()[0];
+      }
       if (q && q.width > 0) return q.left;
     }
     return null;
   };
-  return { tamanho, esquerda };
+  return { texto, tamanho, esquerda };
 }
 
 export interface Medidas {
@@ -50,5 +61,5 @@ export function medir(flow: HTMLElement, texto: HTMLElement, largura: number): M
     while (a < b) { const m = (a + b) >> 1; if (paginaDe(m) >= p) b = m; else a = m + 1; }
     return a;
   };
-  return { texto: texto.textContent ?? '', total, paginaDe, primeira };
+  return { texto: l.texto, total, paginaDe, primeira };
 }

@@ -62,14 +62,14 @@ export const GUIAS: Record<IdGuia, Guia> = {
   editor: { n: 'Escrever', ic: 'caneta', s: 'Formatar, citar fichas e voltar atrás.', p: [
     ['caneta', 'Formatar o texto', 'Toque no texto e a faixa de botões aparece em cima do teclado (no computador, no alto da página). Arraste-a para o lado para ver todos.'],
     ['pessoa', 'Citar uma ficha', 'Digite **/** e escolha a ficha: pessoa, local, clima, objeto ou evento. Depois, tocar no nome mostra o resumo.'],
-    ['mais', 'Inserir sem sair daqui', 'O **+** põe um separador, traz um rascunho para o texto ou guarda uma ideia rápida. **Imagem de referência** deixa uma imagem à vista.'],
+    ['mais', 'Inserir sem sair daqui', 'No **+**: separador, rascunho, ideia rápida e **Imagem no texto**. Toque na imagem para mudar o tamanho, pôr legenda ou tirar. Já a **Imagem de referência** só fica à vista.'],
     ['relogio', 'Voltar a uma versão', '**⋮ › Histórico de versões** tem cópias automáticas. Antes de uma mudança grande, guarde uma com nome.'],
     ['foco', 'Só você e o texto', '**⋮ › Sem distrações** esconde o resto da tela. O botão **Aa** muda a letra e a cor da página.'],
   ] },
   leitor: { n: 'Ler o livro', ic: 'livro', s: 'Virar páginas, marcar e ajustar a letra.', p: [
     ['livro', 'Abrir a leitura', 'No Painel, toque na **capa** ou na linha logo abaixo de **Continuar escrevendo**: a leitura abre onde você parou. No texto, **⋮ › Ler** abre no trecho que está na tela.'],
     ['toque', 'Virar a página', 'Toque na **borda direita** para avançar e na **esquerda** para voltar, ou deslize o dedo. No computador, use as setas do teclado.'],
-    ['ajustes', 'Ver os controles', 'Toque no **meio** da página: aparecem o índice, o marcador, a régua das páginas e o **Aa**, que muda letra, margens e cor.'],
+    ['ajustes', 'Ver os controles', 'Toque no **meio** da página: aparecem o índice, o marcador, a régua das páginas e o **Aa**, que muda letra, margens e cor. Tocar numa **imagem** mostra ela em tela cheia.'],
     ['marcador', 'Marcar uma página', 'O marcador guarda o lugar, mesmo se você mudar o tamanho da letra. Os marcadores ficam no **índice**.'],
     ['caneta', 'Corrigir enquanto lê', '**Editar este trecho** abre o texto no parágrafo que você estava lendo.'],
   ] },
@@ -84,7 +84,7 @@ export const GUIAS: Record<IdGuia, Guia> = {
     ['mais', 'Trazer do celular', '**+ › Imagem**, dê um nome e guarde. Para trazer muitas de uma vez: **⋮ › Escolher várias imagens**.'],
     ['pessoa', 'Dar um rosto à ficha', 'Na ficha, toque no **quadrinho com a letra** e escolha a foto. Ela aparece também na lista.'],
     ['ligar', 'Ligar ao que ela mostra', 'Na página da imagem, **+ ligar** junta fichas, capítulos e cenas. Nas fichas e nas cenas, use **+ imagem**.'],
-    ['marcador', 'Ver enquanto escreve', '**Usar como referência ao escrever** deixa a imagem no cantinho do texto. Toque nela para ampliar, na seta para recolher.'],
+    ['marcador', 'Usar enquanto escreve', '**Usar como referência ao escrever** deixa a imagem no cantinho, só para você ver. **Pôr no texto** coloca ela no capítulo, e ela aparece também na leitura.'],
     ['baixar', 'Cuidar do espaço', 'O app diminui cada imagem ao guardar, e o total aparece no fim da galeria. O **backup** leva as imagens junto.'],
   ] },
   guia: { n: 'Guia do livro', ic: 'bussola', s: 'A referência do livro, tudo opcional.', p: [

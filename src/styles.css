@@ -637,6 +637,30 @@ body:has(.leitor) .balao { display: none; }
 .cheia > span:not(.fig) { position: absolute; inset: auto 0 calc(18px + env(safe-area-inset-bottom, 0px)); padding: 0 20px; text-align: center; color: #fff; font-size: 14px; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
 .cheia > button { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; display: grid; place-items: center; }
 
+/* imagem no texto: igual no editor e no leitor. `--r` é a proporção dela e `--teto`, a altura máxima (a imagem em pé estreita para caber). */
+.notexto { --teto: 72vh; width: min(var(--t), calc(var(--teto) * var(--r, 1))); margin: 14px auto; text-align: center; text-indent: 0; }
+.t-pequena { --t: 52%; } .t-media { --t: 78%; } .t-inteira { --t: 100%; }
+.notexto .cx { aspect-ratio: var(--r, auto); border-radius: 8px; overflow: hidden; }
+.notexto .fig.faltou { min-height: 90px; }
+.notexto figcaption { margin-top: 7px; font-size: .82em; line-height: 1.4; font-style: italic; opacity: .8; hyphens: manual; overflow-wrap: anywhere; }
+/* no editor: selecionada, com as opções embaixo */
+.bloco-img { user-select: none; -webkit-user-select: none; }
+.bloco-img .notexto { cursor: pointer; }
+.notexto.on .cx { outline: 3px solid #a86b12; outline-offset: 2px; }
+.notexto.fora { width: var(--t); }
+.notexto.fora .cx { aspect-ratio: auto; border: 1px dashed currentColor; opacity: .7; }
+.notexto .sem { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px; font: 13px/1.4 var(--f-ui); overflow-wrap: anywhere; }
+.notexto .legenda { margin-top: 7px; padding: 6px 8px; border: 1px solid #a86b12; border-radius: 8px; user-select: text; -webkit-user-select: text; }
+.notexto .legenda .txt-livre { font: italic 16px/1.4 var(--f-book); text-align: center; }
+.notexto .legenda .txt-livre::placeholder { color: inherit; opacity: .6; }
+.opimg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: -4px 0 14px; font: 600 13px/1.2 var(--f-ui); }
+.opimg button { min-height: 44px; padding: 0 11px; border: 1px solid #c9b88c; border-radius: 11px; background: #f8efd8; color: #4a3a1e; }
+.pg-branca .opimg button { border-color: #d5d0c4; background: #f1eee6; }
+.pg-preta .opimg button { border-color: var(--border-strong); background: #26262a; color: #e6e1d8; }
+.opimg button.on, .pg-branca .opimg button.on, .pg-preta .opimg button.on { border-color: #a86b12; background: #a86b12; color: #fff; }
+/* na página do leitor: não se divide entre duas páginas e deixa lugar para a legenda */
+.leitor-flow .notexto { --teto: calc(var(--h, 100vh) - 7em); clear: both; margin: 1em auto; break-inside: avoid; }
+
 /* foto na ficha */
 .av.foto::after, .faixa.com-foto::after { content: none; }
 .foto-ficha { position: relative; flex: none; padding: 0; border: 0; background: none; border-radius: 22px; }

@@ -1,6 +1,6 @@
-/** Imagens do livro: galeria, ligações, foto das fichas, referência ao escrever, lixeira e cópia para outro livro. Sem tela, sem banco.
- * Imagem na lixeira só some da tela: a foto, a referência e as ligações ficam guardadas e voltam com ela. */
-import type { CategoriaImagem, Dados, Ficha, Imagem, Livro, TipoFicha } from './data.ts';
+/** Imagens do livro: galeria, ligações, foto das fichas, referência ao escrever, imagem no texto, lixeira e cópia para outro livro. Sem tela, sem banco.
+ * Imagem na lixeira só some da tela: a foto, a referência, as ligações e o lugar no texto ficam guardados e voltam com ela. */
+import type { CategoriaImagem, Dados, Doc, Ficha, Imagem, Livro, TipoFicha } from './data.ts';
 import { DIAS_LIXEIRA, semAcento } from './livros.ts';
 
 /** A que uma imagem pode ser ligada. */
@@ -51,6 +51,54 @@ export function porFoto(d: Dados, fichaId: string, imagemId: string | null, agor
 }
 export const porReferencia = (d: Dados, livroId: string, imagemId: string | null): Dados => ({ ...d, livros: d.livros.map((l) => (l.id === livroId ? { ...l, referencia: imagemId } : l)) });
 
+/* ---------- imagem no texto ---------- */
+
+/** No documento, a imagem é um bloco `imagem` com o id dela, o tamanho e a legenda. O arquivo continua só na galeria. */
+export type TamanhoImagem = 'pequena' | 'media' | 'inteira';
+export const TAMANHOS_IMAGEM: { v: TamanhoImagem; l: string }[] = [
+  { v: 'pequena', l: 'Pequena' },
+  { v: 'media', l: 'Média' },
+  { v: 'inteira', l: 'Inteira' },
+];
+export interface ImagemTexto { id: string; tamanho: TamanhoImagem; legenda: string }
+/** Os dados do bloco. O que vier estranho vira o de sempre. */
+export function lerImagem(attrs: Record<string, unknown> | undefined): ImagemTexto {
+  const texto = (v: unknown) => (typeof v === 'string' ? v : '');
+  return { id: texto(attrs?.id), tamanho: TAMANHOS_IMAGEM.find((t) => t.v === attrs?.tamanho)?.v ?? 'media', legenda: texto(attrs?.legenda) };
+}
+
+const achadas = new WeakMap<Doc, ReadonlySet<string>>();
+/** Imagens que estão no documento (ele nunca é alterado no lugar, então dá para guardar a resposta). */
+export function imagensDoDoc(doc: Doc | null): ReadonlySet<string> {
+  if (!doc) return new Set();
+  const pronta = achadas.get(doc);
+  if (pronta) return pronta;
+  const ids = new Set<string>();
+  const andar = (n: Doc) => {
+    if (n?.type === 'imagem') ids.add(lerImagem(n.attrs).id);
+    if (Array.isArray(n?.content)) n.content.forEach(andar);
+  };
+  andar(doc);
+  achadas.set(doc, ids);
+  return ids;
+}
+
+/** Troca o id de cada imagem do documento; sem id novo, ela sai do texto. Devolve o mesmo documento se nada mudou. */
+export function trocarImagens<T extends Doc | null>(doc: T, para: (id: string) => string | null | undefined): T {
+  if (!doc || ![...imagensDoDoc(doc)].some((id) => para(id) !== id)) return doc;
+  const andar = (n: Doc): Doc => {
+    if (!Array.isArray(n?.content) || !n.content.length) return n;
+    const content = n.content.flatMap((c) => {
+      if (c?.type !== 'imagem') return [andar(c)];
+      const id = para(lerImagem(c.attrs).id);
+      return id ? [{ ...c, attrs: { ...c.attrs, id } }] : [];
+    });
+    // documento, citação e item de lista não podem ficar sem nada dentro
+    return { ...n, content: content.length ? content : [{ type: 'paragraph' }] };
+  };
+  return andar(doc) as T;
+}
+
 /* ---------- lixeira ---------- */
 
 export const imagemParaLixeira = (imagens: Imagem[], id: string, agora: number) => imagens.map((i) => (i.id === id ? { ...i, excluidoEm: agora } : i));
@@ -76,9 +124,10 @@ export const tamanhoEmTexto = (bytes: number) => (bytes < 1_048_576 ? `${Math.ma
 type Lista = { id: string; livroId: string };
 const doLivro = (xs: Lista[]) => { const m = new Map(xs.map((x) => [x.id, x.livroId])); return (id: string, livroId: string) => m.get(id) === livroId; };
 
-/** Tira o que aponta para o que saiu de vez: imagem de livro apagado, ligação, foto ou referência sem dono. Devolve o mesmo objeto se não há nada a tirar. */
+/** Tira o que aponta para o que saiu de vez: imagem de livro apagado, ligação, foto, referência ou imagem no texto sem dono. Devolve o mesmo objeto se não há nada a tirar. */
 export function arrumarImagens(d: Dados): Dados {
-  if (!d.imagens.length && !d.fichas.some((f) => f.foto) && !d.livros.some((l) => l.referencia)) return d;
+  const noTexto = [d.capitulos, d.rascunhos, d.versoes].some((xs) => xs.some((x) => imagensDoDoc(x.conteudo).size));
+  if (!d.imagens.length && !noTexto && !d.fichas.some((f) => f.foto) && !d.livros.some((l) => l.referencia)) return d;
   const livros = new Set(d.livros.map((l) => l.id)), da = { fichas: doLivro(d.fichas), capitulos: doLivro(d.capitulos), cenas: doLivro(d.cenas) };
   let mudou = false;
   const troca = <T>(novo: T): T => { mudou = true; return novo; };
@@ -90,7 +139,16 @@ export function arrumarImagens(d: Dados): Dados {
   const existe = doLivro(imagens);
   const fichas = d.fichas.map((f) => (f.foto && !existe(f.foto, f.livroId) ? troca({ ...f, foto: null }) : f));
   const ls = d.livros.map((l) => (l.referencia && !existe(l.referencia, l.id) ? troca({ ...l, referencia: null }) : l));
-  return mudou ? { ...d, livros: ls, fichas, imagens } : d;
+  if (!noTexto) return mudou ? { ...d, livros: ls, fichas, imagens } : d;
+  const livroDoCap = new Map(d.capitulos.map((c) => [c.id, c.livroId]));
+  const semSoltas = <T extends { conteudo: Doc | null }>(x: T, livroId: string): T => {
+    const conteudo = trocarImagens(x.conteudo, (id) => (existe(id, livroId) ? id : null));
+    return conteudo === x.conteudo ? x : troca({ ...x, conteudo });
+  };
+  const capitulos = d.capitulos.map((c) => semSoltas(c, c.livroId));
+  const rascunhos = d.rascunhos.map((r) => semSoltas(r, r.livroId));
+  const versoes = d.versoes.map((v) => semSoltas(v, livroDoCap.get(v.capId) ?? v.livroId));
+  return mudou ? { ...d, livros: ls, fichas, imagens, capitulos, rascunhos, versoes } : d;
 }
 
 /** Copia as imagens para outro livro, com ids novos (`ids`: antigo → novo) e as ligações refeitas. O arquivo é o mesmo. As da lixeira não vão. */

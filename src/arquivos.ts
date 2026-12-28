@@ -67,6 +67,13 @@ export async function guardarArquivo(p: Preparado): Promise<void> {
 const abertos: Record<Qual, Map<string, string>> = { img: new Map(), mini: new Map() };
 const MAX_INTEIRAS = 8;
 const pedindo = new Map<string, Promise<string | null>>();
+/** Em quantos lugares da tela cada inteira está. Enquanto aparece, ela não sai da memória (um capítulo pode ter mais que o limite). */
+const naTela = new Map<string, number>();
+function contarNaTela(id: string, mais: 1 | -1) {
+  const n = (naTela.get(id) ?? 0) + mais;
+  if (n > 0) naTela.set(id, n);
+  else naTela.delete(id);
+}
 
 function endereco(id: string, qual: Qual): Promise<string | null> {
   const chave = `${qual}:${id}`;
@@ -74,7 +81,8 @@ function endereco(id: string, qual: Qual): Promise<string | null> {
     if (!g?.bytes) return null;
     const url = URL.createObjectURL(new Blob([g.bytes], { type: g.tipo }));
     abertos[qual].set(id, url);
-    if (qual === 'img' && abertos.img.size > MAX_INTEIRAS) esquecer('img', abertos.img.keys().next().value!);
+    const sobra = qual === 'img' && abertos.img.size > MAX_INTEIRAS && [...abertos.img.keys()].find((x) => x !== id && !naTela.has(x));
+    if (sobra) esquecer('img', sobra);
     return url;
   }).catch(() => null).finally(() => pedindo.delete(chave));
   pedindo.set(chave, p);
@@ -90,6 +98,11 @@ function esquecer(qual: Qual, id: string) {
 /** Endereço para pôr no `src`: undefined enquanto carrega, null se o arquivo não está no aparelho. */
 export function useArquivo(id: string | undefined, qual: Qual): string | null | undefined {
   const [lido, setLido] = useState<{ id: string; url: string | null }>();
+  useEffect(() => {
+    if (!id || qual !== 'img') return;
+    contarNaTela(id, 1);
+    return () => contarNaTela(id, -1);
+  }, [id, qual]);
   useEffect(() => {
     if (!id || abertos[qual].has(id)) return;
     let vivo = true;

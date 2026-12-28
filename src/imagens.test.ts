@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { comArquivos, copiarConteudo, exportar, exportarLivro, importar, juntarLivro, type ArquivoTexto } from './backup.ts';
 import { novoCapitulo } from './capitulos.ts';
 import { novaCena } from './cenas.ts';
-import { normalize, type Dados } from './data.ts';
+import { normalize, type Dados, type Doc } from './data.ts';
 import { novaFicha } from './fichas.ts';
-import { alternarLigada, arquivosSoltos, arrumarImagens, buscarImagens, espacoDasImagens, fotoDe, imagemParaLixeira, imagemRestaurar, imagensDoLivro, imagensLigadas, limparImagensLixeira, novaImagem, porFoto, porReferencia, referenciaDe, tamanhoEmTexto, tituloDoArquivo } from './imagens.ts';
+import { alternarLigada, arquivosSoltos, arrumarImagens, buscarImagens, espacoDasImagens, fotoDe, imagemParaLixeira, imagemRestaurar, imagensDoLivro, imagensDoDoc, imagensLigadas, lerImagem, limparImagensLixeira, novaImagem, porFoto, porReferencia, referenciaDe, tamanhoEmTexto, tituloDoArquivo, trocarImagens } from './imagens.ts';
 import { duplicar, novoLivro } from './livros.ts';
 import { acima, hashDe, lerRota } from './router.ts';
 
@@ -173,4 +173,57 @@ test('referência é de cada livro; rota da imagem', () => {
   assert.deepEqual(r, { tela: 'imagem', id: 'a', img: 'i1' });
   assert.equal(hashDe(r), '#/livro/a/imagens/i1');
   assert.deepEqual(acima(r), { tela: 'area', id: 'a', area: 'imagens' });
+});
+
+/* ---------- imagem no texto ---------- */
+const par = (t: string): Doc => ({ type: 'paragraph', content: [{ type: 'text', text: t }] });
+const fig = (id: string, mais = {}): Doc => ({ type: 'imagem', attrs: { id, tamanho: 'inteira', legenda: 'Oi', ...mais } });
+const texto = (...content: Doc[]): Doc => ({ type: 'doc', content });
+const ids = (d: Doc | null) => [...imagensDoDoc(d)];
+/** i1 e i2 no capítulo, no rascunho e numa versão. */
+function comTextos(): Dados {
+  const d = base(), conteudo = texto(par('Um'), fig('i1'), { type: 'blockquote', content: [fig('i2')] });
+  return normalize({ ...d, capitulos: [{ ...d.capitulos[0], conteudo }], rascunhos: [{ id: 'r1', livroId: 'a', conteudo }], versoes: [{ id: 'v1', capId: 'c1', livroId: 'a', quando: 1, nome: '', conteudo, palavras: 1 }] }, T0);
+}
+
+test('imagem no texto: dados estranhos viram os de sempre', () => {
+  assert.deepEqual(lerImagem({ id: 'a', tamanho: 'enorme', legenda: 3 }), { id: 'a', tamanho: 'media', legenda: '' });
+  assert.deepEqual(lerImagem(undefined), { id: '', tamanho: 'media', legenda: '' });
+});
+
+test('imagem no texto: trocar o id guarda tamanho e legenda; sem mudança, é o mesmo documento', () => {
+  const d = texto(par('Um'), fig('i1'), { type: 'blockquote', content: [fig('i2')] });
+  assert.equal(trocarImagens(d, (id) => id), d);
+  assert.equal(trocarImagens(null, () => null), null);
+  assert.deepEqual(trocarImagens(d, (id) => `${id}x`).content![1], fig('i1x'));
+  assert.deepEqual(trocarImagens(d, (id) => (id === 'i1' ? id : null)).content, [par('Um'), fig('i1'), { type: 'blockquote', content: [{ type: 'paragraph' }] }]);
+  assert.deepEqual(trocarImagens(texto(fig('i1')), () => null), texto({ type: 'paragraph' }));
+});
+
+test('imagem no texto: na lixeira continua no lugar; excluída de vez sai do capítulo, do rascunho e das versões', () => {
+  const d = comTextos();
+  assert.deepEqual(ids(d.capitulos[0].conteudo), ['i1', 'i2']);
+  const lixo = { ...d, imagens: imagemParaLixeira(d.imagens, 'i1', T0) };
+  assert.equal(arrumarImagens(lixo), lixo);
+  const sem = arrumarImagens({ ...d, imagens: d.imagens.filter((i) => i.id !== 'i1') });
+  for (const x of [sem.capitulos[0], sem.rascunhos[0], sem.versoes[0]]) assert.deepEqual(ids(x.conteudo), ['i2']);
+  // a última imagem do app também
+  assert.deepEqual(ids(arrumarImagens({ ...d, imagens: [] }).capitulos[0].conteudo), []);
+  assert.deepEqual(sem.capitulos[0].conteudo!.content![0], par('Um'));
+  // imagem de outro livro não vale
+  assert.deepEqual(ids(arrumarImagens({ ...d, imagens: d.imagens.map((i) => (i.id === 'i2' ? { ...i, livroId: 'b' } : i)) }).capitulos[0].conteudo), ['i1']);
+});
+
+test('imagem no texto: exportar, importar e duplicar o livro refazem a ligação; a da lixeira não vai', () => {
+  const d = comTextos(), lixo = { ...d, imagens: imagemParaLixeira(d.imagens, 'i2', T0) };
+  const lido = importar(exportarLivro(lixo.livros[0], lixo, T0), T0);
+  assert.ok(lido.tipo === 'livro');
+  assert.deepEqual(ids(lido.capitulos[0].conteudo), ['i1']);
+  const j = juntarLivro(lixo, lido, seguidos()), livro = j.livros[0].id;
+  const imagem = j.imagens.find((i) => i.livroId === livro)!;
+  for (const x of [j.capitulos, j.rascunhos].map((xs) => (xs as { livroId: string; conteudo: Doc | null }[]).find((y) => y.livroId === livro)!)) assert.deepEqual(ids(x.conteudo), [imagem.id]);
+  assert.equal(imagem.arquivo, 'x1');
+  const c = copiarConteudo(d, 'a', 'z', seguidos(), T0), copias = c.imagens.filter((i) => i.livroId === 'z').map((i) => i.id);
+  assert.deepEqual(ids(c.capitulos.find((x) => x.livroId === 'z')!.conteudo).sort(), copias.sort());
+  assert.deepEqual(ids(d.capitulos[0].conteudo), ['i1', 'i2']);
 });

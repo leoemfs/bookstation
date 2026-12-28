@@ -1,7 +1,10 @@
-/** Imagem de referência no cantinho, enquanto se escreve (prévia P11): toque amplia, recolhe para a beirada, × tira. Ela sai da frente da linha que está sendo escrita. */
+/** Imagem de referência no cantinho, enquanto se escreve (prévia P11): toque amplia, recolhe para a beirada, × tira.
+ * Ela sai da frente da linha que está sendo escrita e se recolhe sozinha enquanto uma imagem do texto está selecionada. */
 import { useEffect, useRef, useState } from 'react';
+import { ativo } from './editorAtivo.ts';
 import { Figura, nomeImagem } from './Figura.tsx';
 import { porReferencia, referenciaDe } from './imagens.ts';
+import { imagemNoTexto } from './sinais.ts';
 import { useApp } from './store.tsx';
 import { avisar, Icon } from './ui.tsx';
 
@@ -28,7 +31,9 @@ export function ReferenciaCanto({ livroId }: { livroId: string }) {
   const [grande, setGrande] = useState(false);
   const [, redesenhar] = useState(0);
   const [emCima, setEmCima] = useState(false);
+  const [daVez, setDaVez] = useState(false);
   const canto = useRef<HTMLElement>(null);
+  useEffect(() => imagemNoTexto.ouve(setDaVez), []);
   useEffect(() => {
     let q = 0;
     const olhar = () => {
@@ -39,14 +44,14 @@ export function ReferenciaCanto({ livroId }: { livroId: string }) {
     document.addEventListener('selectionchange', olhar);
     window.addEventListener('resize', olhar);
     return () => { cancelAnimationFrame(q); document.removeEventListener('selectionchange', olhar); window.removeEventListener('resize', olhar); };
-  }, [grande]);
+  }, [grande, daVez]);
   const livro = dados.livros.find((l) => l.id === livroId);
   const r = livro && referenciaDe(dados, livro);
   if (!r) return null;
   const recolher = (sim: boolean) => { recolhida = sim ? r.id : ''; setGrande(false); redesenhar((n) => n + 1); };
   // o toque não tira o cursor do texto (o teclado continua aberto)
   const semFoco = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() };
-  if (recolhida === r.id) return <button type="button" className="ref-aba" aria-label="Mostrar a referência" {...semFoco} onClick={() => recolher(false)}><Icon n="imagem" /></button>;
+  if (daVez || recolhida === r.id) return <button type="button" className="ref-aba" aria-label="Mostrar a referência" {...semFoco} onClick={() => { ativo.soltarImagem?.(); recolher(false); }}><Icon n="imagem" /></button>;
   return (
     <aside ref={canto} className={`ref-canto${grande ? ' aberto' : ''}${emCima ? ' em-cima' : ''}`} aria-label="Imagem de referência" {...semFoco}>
       <button type="button" className="ver" aria-label={`${grande ? 'Diminuir' : 'Ampliar'}: ${nomeImagem(r)}`} onClick={() => setGrande(!grande)}><Figura imagem={r} inteira enfeite /></button>

@@ -30,8 +30,20 @@ exportado/importado sozinho.
 ## Arquivos das imagens (`src/arquivos.ts`)
 Ficam **fora** dos dados, no mesmo banco, em duas chaves: `img:<id>` (inteira, até 1600 px, JPEG) e `mini:<id>` (para a grade). Um arquivo
 nunca é alterado: trocar cria outro. Livro duplicado usa os mesmos arquivos; o arquivo só sai do aparelho quando nenhuma imagem usa mais
-(as da lixeira contam). `livro.referencia` e `ficha.foto` guardam o id da imagem; `arrumarImagens()` tira o que aponta para nada.
+(as da lixeira contam). `livro.referencia`, `ficha.foto` e o bloco `imagem` do texto guardam o id da imagem; `arrumarImagens()` tira o que aponta para nada
+(no texto: capítulos, rascunhos e versões).
 No backup, os arquivos vão em `arquivos` (`{id: {cheia, mini}}`, em texto); ao restaurar, eles entram antes dos dados: se não couberem, nada muda.
+
+## Imagem no texto (F7 parte 2, v0.17.0)
+É um bloco `imagem` do editor com `{id, tamanho: pequena|media|inteira, legenda}`. Guarda o **id da imagem da galeria**, nunca o arquivo: trocar o arquivo
+na página da imagem troca também no texto.
+- `src/ImagemTexto.tsx`: o bloco e as opções que aparecem ao tocar. `src/textoEditor.ts`: pôr, mudar, tirar e soltar (regras puras, com testes).
+  `src/imagens.ts`: ler os campos do bloco, listar e trocar ids no documento.
+- **Lixeira:** some da leitura; no editor fica um aviso com Recuperar e Tirar. **Excluída de vez:** sai do texto.
+- **Exportar, importar ou duplicar livro:** os ids são refeitos (`src/backup.ts`), igual às referências. Colar em outro livro não leva a imagem.
+- **Leitor:** as posições são contadas em letras, e **cada imagem vale uma letra** (`SINAL_IMAGEM`), em `leitura.ts`, `paginas.ts` e `textoEditor.ts`.
+  A legenda não conta. Mudar uma dessas contas sem as outras faz o marcador cair no lugar errado.
+- Imagem e legenda ficam fora da contagem de palavras e do Copiar para IA (`textoDoc`).
 
 ## Referências `/`
 Viram um nó `ref` do editor com `{id, tipo, nome}` (não texto). O que vale é o `id`; o `nome` é só reserva, e
