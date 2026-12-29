@@ -292,6 +292,21 @@ main.escrever { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); 
 .ed-texto hr { border: 0; text-align: center; margin: 1.2em 0; } .ed-texto hr::after { content: '⁂'; opacity: .6; }
 .ed-texto hr.ProseMirror-selectednode { outline: 2px solid #a86b12; border-radius: 6px; }
 .ed-texto mark { background: #f5d76e; color: #2a2108; padding: 0 2px; border-radius: 2px; }
+/* imagem no texto (F7): no editor e no leitor. `--r`: largura sobre altura; `--larg`: a do tamanho escolhido; `--teto`: altura máxima. */
+.no-texto { --teto: min(75vh, 620px); margin: 14px 0; text-align: center; text-indent: 0; break-inside: avoid; }
+.no-texto.t-pequena { --larg: 52%; } .no-texto.t-media { --larg: 78%; } .no-texto.t-inteira { --larg: 100%; }
+.no-texto .quadro { display: block; width: var(--larg); margin: 0 auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; }
+.no-texto .cx { display: block; width: min(100%, var(--teto) * var(--r)); aspect-ratio: var(--r); margin: 0 auto; border-radius: 8px; overflow: hidden; }
+.no-texto .fig { background: color-mix(in srgb, var(--ink) 10%, var(--pg)); }
+.no-texto .leg { display: block; margin-top: 7px; font-family: inherit; font-size: .82em; font-style: italic; line-height: 1.4; opacity: .8; hyphens: manual; overflow-wrap: anywhere; }
+.no-texto.on .cx { outline: 3px solid #a86b12; outline-offset: 2px; }
+.pg-preta .no-texto.on .cx { outline-color: var(--accent); }
+.no-texto textarea.leg { width: 100%; padding: 4px 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); text-align: center; opacity: 1; }
+.no-texto textarea.leg::placeholder { color: var(--ink); opacity: .6; }
+.img-opcoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 10px -12px 0; font: 600 13px/1.2 var(--f-ui); scroll-margin: calc(var(--top-h) + 70px) 0 calc(var(--barra-base) + var(--peca) + 84px); }
+.img-opcoes button { flex: 1 0 auto; max-width: 104px; min-height: 44px; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--ink) 28%, var(--pg)); border-radius: 11px; background: color-mix(in srgb, var(--ink) 7%, var(--pg)); color: var(--ink); }
+.img-opcoes button.on { border-color: #98600f; background: #98600f; color: #fff; }
+.no-texto.na-lixeira .quadro { width: 100%; padding: 14px 12px; border: 1px dashed currentColor; border-radius: 12px; font: 14px/1.4 var(--f-ui); }
 .ed-texto p.is-editor-empty:first-child::before, .ed-texto .is-empty::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; opacity: .4; }
 .ed-rodape { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); margin: 10px 4px 0; font-variant-numeric: tabular-nums; }
 
@@ -572,6 +587,7 @@ body[data-tutorial] .menu-lista, body[data-tutorial] .sheet.de-vidro { outline-w
 .leitor-flow .tarefas li { position: relative; padding-left: 1.6em; }
 .leitor-flow .tarefas li::before { content: '☐'; position: absolute; left: 0; } .leitor-flow .tarefas li.feito::before { content: '☑'; }
 .leitor-flow .orn { margin: .9em 0 1.1em; text-align: center; break-inside: avoid; } .leitor-flow .orn::before { content: '⁂'; opacity: .6; }
+.leitor-flow .no-texto { --teto: calc(var(--h, 100vh) * .75); }
 .leitor-flow mark { background: #f5d76e; color: #2a2108; border-radius: 2px; }
 .leitor-dica { position: absolute; z-index: 3; top: var(--alto); bottom: var(--pe); left: 0; right: 0; display: grid; grid-template-columns: 1fr 2fr 1fr; pointer-events: none; animation: leitor-dica 3.2s both; }
 .leitor-dica div { display: flex; align-items: flex-end; justify-content: center; margin: 6px; padding-bottom: 16px; border: 1px dashed currentColor; border-radius: 12px; font-size: 13px; font-weight: 600; background: linear-gradient(transparent calc(100% - 70px), var(--pg) calc(100% - 50px)); }

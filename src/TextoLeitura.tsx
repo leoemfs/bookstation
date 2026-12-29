@@ -1,7 +1,9 @@
-/** O texto de um capítulo como sai num livro: sem as marcas do editor, com o nome atual de cada ficha citada. */
-import { memo, type ReactNode } from 'react';
-import type { Doc } from './data.ts';
+/** O texto de um capítulo como sai num livro: sem as marcas do editor, com o nome atual de cada ficha citada e as imagens no lugar. */
+import { memo, type CSSProperties, type ReactNode } from 'react';
+import type { Doc, Imagem } from './data.ts';
+import { Figura, nomeImagem, proporcao } from './Figura.tsx';
 import { textoDoc } from './ideias.ts';
+import { ehImagem, lerImagem } from './imagensDoc.ts';
 import { blocosParaLer, capitular, papeis, type Papel } from './leitura.ts';
 import { nomeDaRef, type MapaFichas } from './refsDoc.ts';
 
@@ -12,6 +14,17 @@ function linha(n: Doc, k: number, fichas: MapaFichas): ReactNode {
   let x: ReactNode = n.type === 'ref' ? nomeDaRef(n, fichas) : n.text ?? '';
   for (const m of [...(n.marks ?? [])].reverse()) { const T = MARCAS[m.type]; if (T) x = <T>{x}</T>; }
   return <span key={k}>{x}</span>;
+}
+
+/** `data-imagem`: para o leitor, a imagem vale uma letra (paginas.ts). A que está na lixeira não aparece, mas o lugar dela continua contando. */
+function figura(b: Doc, k: number, imagens: ReadonlyMap<string, Imagem>): ReactNode {
+  const { id, tamanho, legenda } = lerImagem(b), i = imagens.get(id);
+  if (!i) return <span key={k} data-imagem={id} hidden />;
+  return (
+    <figure key={k} data-imagem={id} className={`no-texto t-${tamanho}`} style={{ '--r': proporcao(i) } as CSSProperties} role="img" aria-label={legenda.trim() || nomeImagem(i)}>
+      <div className="quadro"><span className="cx"><Figura imagem={i} inteira enfeite /></span>{legenda.trim() && <figcaption className="leg">{legenda}</figcaption>}</div>
+    </figure>
+  );
 }
 
 /* Tudo que não é texto do livro (⁂, ☐) é desenhado pelo CSS: assim as letras da tela batem com as do editor. */
@@ -36,7 +49,7 @@ function bloco(b: Doc, k: number, fichas: MapaFichas, papel: Papel | null): Reac
   }
 }
 
-export const TextoLeitura = memo(function TextoLeitura({ doc, fichas }: { doc: Doc | null; fichas: MapaFichas }) {
+export const TextoLeitura = memo(function TextoLeitura({ doc, fichas, imagens }: { doc: Doc | null; fichas: MapaFichas; /** As que estão na galeria deste livro. */ imagens: ReadonlyMap<string, Imagem> }) {
   const blocos = blocosParaLer(doc), p = papeis(blocos);
-  return <>{blocos.map((b, k) => bloco(b, k, fichas, p[k]))}</>;
+  return <>{blocos.map((b, k) => (ehImagem(b) ? figura(b, k, imagens) : bloco(b, k, fichas, p[k])))}</>;
 });

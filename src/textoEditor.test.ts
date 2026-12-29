@@ -1,18 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Schema, type Node as PMNode } from '@tiptap/pm/model';
-import { EditorState, TextSelection } from '@tiptap/pm/state';
-import { achar, barraNoCursor, colarPontuacao, letrasAntes, moverBloco, porBarra, posDaLetra, refsCom, trocarPorRef, trocarTodos } from './textoEditor.ts';
+import { EditorState, NodeSelection, TextSelection } from '@tiptap/pm/state';
+import { achar, barraNoCursor, colarPontuacao, digitarDepois, imagemMarcada, letrasAntes, marcarVizinha, moverBloco, porBarra, porImagem, posDaLetra, refsCom, soltarImagem, trocarPorRef, trocarTodos } from './textoEditor.ts';
 import { textoDoc } from './ideias.ts';
 
 const s = new Schema({
   nodes: {
-    doc: { content: 'block+' }, text: { inline: true },
+    doc: { content: '(block | imagem)+' }, text: { inline: true },
     paragraph: { group: 'block', content: '(text | ref)*' },
     ref: { inline: true, atom: true, selectable: false, attrs: { id: { default: '' }, tipo: { default: 'personagem' }, nome: { default: '' } }, leafText: (n) => n.attrs.nome },
     blockquote: { group: 'block', content: 'block+' },
     bulletList: { group: 'block', content: 'listItem+' },
     listItem: { content: 'paragraph block*' },
+    imagem: { atom: true, attrs: { id: { default: '' }, tamanho: { default: 'media' }, legenda: { default: '' } } },
   },
   marks: { italic: {} },
 });
@@ -136,4 +137,58 @@ test('leitor e editor: a letra N do texto corrido cai no mesmo lugar, ida e volt
   assert.equal(posDaLetra(d, corrido.indexOf('ia')), posDaLetra(d, corrido.indexOf('Lia')));
   assert.equal(posDaLetra(d, 999), 0);
   assert.equal(posDaLetra(doc(p('')), 0), 0);
+});
+
+/* ---------- imagem no texto ---------- */
+const img = (id: string) => s.node('imagem', { id });
+/** Estado com a imagem `n` do documento marcada. */
+const marca = (d: PMNode, n = 0) => { const onde: number[] = []; d.forEach((x, pos) => { if (x.type.name === 'imagem') onde.push(pos); }); return EditorState.create({ doc: d, selection: NodeSelection.create(d, onde[n]) }); };
+const cursor = (d: PMNode, pos: number) => EditorState.create({ doc: d, selection: TextSelection.create(d, pos) });
+const mostra = (d: PMNode) => d.content.content.map((x) => (x.type.name === 'imagem' ? `[${x.attrs.id}]` : ver(x))).join(' ');
+
+test('pôr imagem: entre parágrafos, sem cortar a frase, e já marcada', () => {
+  const por = (e: EditorState) => { const tr = porImagem(e, { id: 'n', tamanho: 'media', legenda: 'Mar' }); tr.doc.check(); assert.equal(e.apply(tr).doc.nodeAt(imagemMarcada(e.apply(tr))!)!.attrs.id, 'n'); return mostra(tr.doc); };
+  const d = doc(p('um'), p('dois'));
+  assert.equal(por(cursor(d, 2)), 'um [n] dois', 'no meio da palavra: depois do parágrafo');
+  assert.equal(por(cursor(d, 5)), 'um [n] dois', 'no começo do segundo: antes dele');
+  assert.equal(por(cursor(d, 1)), '[n] um dois', 'no começo do texto');
+  assert.equal(por(cursor(d, 9)), 'um dois [n] ', 'no fim: sobra um parágrafo para continuar');
+  assert.equal(por(cursor(doc(p('')), 1)), '[n] ', 'capítulo vazio');
+  assert.equal(por(cursor(doc(p('um'), p(''), p('dois')), 5)), 'um [n] dois', 'no lugar da linha vazia');
+  assert.equal(por(em(doc(ul(li(p('a')), li(p('b'))), p('x')), 'b')), 'b(l(a) l(b)) [n] x', 'nunca dentro da lista');
+  assert.equal(por(marca(doc(p('um'), img('a'), p('dois')))), 'um [a] [n] dois', 'com outra imagem marcada: depois dela');
+});
+
+test('imagem marcada: digitar escreve depois dela, e soltar leva o cursor para o texto', () => {
+  const d = doc(p('um'), img('a'), img('b'), p('dois'));
+  const faz = (e: EditorState, t?: string) => { const n = e.apply(digitarDepois(e, t)!); n.doc.check(); return [mostra(n.doc), n.selection.$from.parent.textContent, n.selection.$from.parentOffset]; };
+  assert.deepEqual(faz(marca(d), 'x'), ['um [a] x [b] dois', 'x', 1]);
+  assert.deepEqual(faz(marca(d, 1), 'x'), ['um [a] [b] x dois', 'x', 1]);
+  assert.deepEqual(faz(marca(doc(img('a'), p(''))), 'x'), ['[a] x', 'x', 1], 'usa a linha vazia que já está lá');
+  assert.deepEqual(faz(marca(doc(img('a'))), undefined), ['[a] ', '', 0]);
+  assert.equal(digitarDepois(cursor(d, 2), 'x'), null);
+  const solto = (e: EditorState) => { const { $from } = e.apply(soltarImagem(e)).selection; return [$from.parent.textContent, $from.parentOffset]; };
+  assert.deepEqual(solto(marca(d)), ['dois', 0], 'passa pela imagem vizinha');
+  assert.deepEqual(solto(marca(doc(p('um'), img('a')))), ['um', 2]);
+});
+
+test('apagar encostado na imagem só marca ela', () => {
+  const d = doc(p('um'), img('a'), p('dois'));
+  const quem = (e: EditorState, dir: -1 | 1) => { const tr = marcarVizinha(e, dir); return tr && imagemMarcada(e.apply(tr)); };
+  assert.equal(quem(cursor(d, 6), -1), 4, 'começo do parágrafo de baixo');
+  assert.equal(quem(cursor(d, 3), 1), 4, 'fim do parágrafo de cima');
+  assert.deepEqual([quem(cursor(d, 7), -1), quem(cursor(d, 6), 1), quem(cursor(d, 3), -1), quem(cursor(doc(p('um'), p('dois')), 5), -1)], [null, null, null, null]);
+});
+
+test('leitor e editor: a imagem vale uma letra', () => {
+  const d = doc(p('Um.'), img('a'), p('Dois.'));
+  assert.equal(posDaLetra(d, 3), 5, 'a letra da imagem é ela mesma');
+  assert.equal(letrasAntes(d, 5), 3);
+  assert.equal(letrasAntes(d, posDaLetra(d, 4)), 4);
+  assert.equal(d.textBetween(posDaLetra(d, 4), posDaLetra(d, 4) + 4), 'Dois');
+});
+
+test('subir o parágrafo passa por cima da imagem', () => {
+  const tr = moverBloco(cursor(doc(img('a'), p('um')), 2), -1)!;
+  assert.equal(mostra(tr.doc), 'um [a]');
 });

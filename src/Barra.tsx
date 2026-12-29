@@ -21,7 +21,7 @@ import { criarRascunho } from './telas/Rascunhos.tsx';
 import { FolhaRelacao } from './telas/Relacoes.tsx';
 import { avisar, Capa, Icon, MenuLista, Sheet, Vidro, type IconName, type ItemMenu } from './ui.tsx';
 
-type Aberto = null | 'mais' | 'gaveta' | 'ideia' | 'trazer' | 'relacao' | 'referencia' | TipoFicha;
+type Aberto = null | 'mais' | 'gaveta' | 'ideia' | 'trazer' | 'relacao' | 'referencia' | 'noTexto' | TipoFicha;
 
 export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: boolean; onBuscar: () => void }) {
   const { dados, mudar } = useApp();
@@ -78,6 +78,7 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
   const noTexto = (fn: () => void) => () => void setTimeout(fn, 0);
   const criar: ItemMenu[][] = rota.tela === 'editor'
     ? [[
+        { ic: 'imagem', t: 'Imagem no texto', fn: () => setAberto('noTexto') },
         ...TIPOS.map((t): ItemMenu => ({ ic: ICONE_FICHA[t.v], t: `Citar ${t.l.toLowerCase()}`, fn: noTexto(() => edAtivo.citar?.(t.v)) })),
         { ic: 'marcador', t: 'Imagem de referência', fn: () => setAberto('referencia') },
         { ic: 'separador', t: 'Separador', fn: noTexto(() => edAtivo.editor?.chain().focus().setHorizontalRule().run()) },
@@ -164,6 +165,7 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
       )}
       {novaFicha && <NovaFicha livroId={livroId} tipo={novaFicha} onClose={fechar} key={novaFicha} />}
       {aberto === 'relacao' && <FolhaRelacao livroId={livroId} de={rota.tela === 'ficha' && dados.fichas.some((f) => f.id === rota.ficha && f.tipo === 'personagem' && f.excluidoEm === null) ? rota.ficha : undefined} onClose={fechar} />}
+      {aberto === 'noTexto' && <FolhaImagens livroId={livroId} titulo="Pôr uma imagem no texto" marcadas={[]} onClose={fechar} aoEscolher={(_, i) => void setTimeout(() => edAtivo.porImagem?.(i), 0)} />}
       {aberto === 'referencia' && livro && (
         <FolhaImagens livroId={livroId} titulo="Imagem de referência" marcadas={livro.referencia ? [livro.referencia] : []} onClose={fechar}
           aoEscolher={(img) => { mudar((d) => porReferencia(d, livroId, img)); mostrarReferencia(); }} />
@@ -172,7 +174,7 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
         <Sheet titulo="Trazer rascunho para o capítulo" onClose={fechar}>
           <div className="menu">
             {dados.rascunhos.filter((r) => r.livroId === livroId).sort((a, b) => b.editadoEm - a.editadoEm).map((r) => (
-              <button key={r.id} onClick={() => { fechar(); const doc = conferirRefs(r.conteudo, mapaFichas(dados.fichas)); setTimeout(() => { if (doc?.content?.length) edAtivo.editor?.chain().focus().insertContent(doc.content).run(); avisar('Rascunho trazido. O original continua guardado.'); }, 0); }}>
+              <button key={r.id} onClick={() => { fechar(); const doc = conferirRefs(r.conteudo, mapaFichas(dados.fichas)); setTimeout(() => { edAtivo.soltarImagem?.(); if (doc?.content?.length) edAtivo.editor?.chain().focus().insertContent(doc.content).run(); avisar('Rascunho trazido. O original continua guardado.'); }, 0); }}>
                 <span className="ic"><Icon n="rascunho" /></span>{r.titulo || 'Sem título'}<span className="meta" style={{ marginLeft: 'auto' }}>{r.palavras}</span>
               </button>
             ))}

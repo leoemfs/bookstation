@@ -63,9 +63,11 @@ export async function guardarArquivo(p: Preparado): Promise<void> {
 
 /* ---------- mostrar ---------- */
 
-/** Endereços já abertos. As miniaturas ficam (são pequenas); das inteiras, só as últimas. */
+/** Endereços já abertos. As miniaturas ficam (são pequenas); das inteiras, as que estão na tela e mais algumas das últimas. */
 const abertos: Record<Qual, Map<string, string>> = { img: new Map(), mini: new Map() };
 const MAX_INTEIRAS = 8;
+/** Quantos lugares da tela mostram cada inteira: um capítulo pode ter muitas. */
+const naTela = new Map<string, number>();
 const pedindo = new Map<string, Promise<string | null>>();
 
 function endereco(id: string, qual: Qual): Promise<string | null> {
@@ -74,11 +76,17 @@ function endereco(id: string, qual: Qual): Promise<string | null> {
     if (!g?.bytes) return null;
     const url = URL.createObjectURL(new Blob([g.bytes], { type: g.tipo }));
     abertos[qual].set(id, url);
-    if (qual === 'img' && abertos.img.size > MAX_INTEIRAS) esquecer('img', abertos.img.keys().next().value!);
+    if (qual === 'img') aparar();
     return url;
   }).catch(() => null).finally(() => pedindo.delete(chave));
   pedindo.set(chave, p);
   return p;
+}
+function aparar() {
+  for (const id of abertos.img.keys()) {
+    if (abertos.img.size <= MAX_INTEIRAS) return;
+    if (!naTela.has(id)) esquecer('img', id);
+  }
 }
 function esquecer(qual: Qual, id: string) {
   const url = abertos[qual].get(id);
@@ -90,6 +98,11 @@ function esquecer(qual: Qual, id: string) {
 /** Endereço para pôr no `src`: undefined enquanto carrega, null se o arquivo não está no aparelho. */
 export function useArquivo(id: string | undefined, qual: Qual): string | null | undefined {
   const [lido, setLido] = useState<{ id: string; url: string | null }>();
+  useEffect(() => {
+    if (!id || qual !== 'img') return;
+    naTela.set(id, (naTela.get(id) ?? 0) + 1);
+    return () => { const n = naTela.get(id)! - 1; if (n) naTela.set(id, n); else naTela.delete(id); };
+  }, [id, qual]);
   useEffect(() => {
     if (!id || abertos[qual].has(id)) return;
     let vivo = true;

@@ -4,28 +4,31 @@
  *   Desfazer (e Pronto, no celular) ficam sempre à mostra. Buscar, histórico e modo foco estão no ⋮ do topo.
  * - Avisa as mudanças pouco depois de parar de digitar (quem chama salva) e ao sair da tela.
  * - "/" cita uma ficha do livro (F5): menu junto do cursor; tocar na referência mostra o resumo da ficha.
+ * - Imagem da galeria no texto (F7): entra pelo + da barra; tocar nela mostra as opções (ImagemTexto.tsx).
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { Extension } from '@tiptap/core';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Plugin, PluginKey, Selection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import Highlight from '@tiptap/extension-highlight';
 import { Placeholder } from '@tiptap/extensions';
-import type { Aparencia, CorPagina, Doc, Ficha, TipoFicha } from './data.ts';
+import type { Aparencia, CorPagina, Doc, Ficha, Imagem, TipoFicha } from './data.ts';
 import { ativo } from './editorAtivo.ts';
+import { Documento, ImagemTexto, noToque } from './ImagemTexto.tsx';
 import { alternarManuscrito } from './manuscrito.ts';
 import { MenuBarra } from './MenuBarra.tsx';
 import { Referencia } from './Referencia.ts';
 import { opcoesBarra } from './referencias.ts';
 import { conferirRefs, mapaFichas, refDe } from './refsDoc.ts';
+import { imagemNoTexto } from './sinais.ts';
 import { useApp } from './store.tsx';
 import { abrirFicha, ResumoFicha } from './telas/Aparece.tsx';
 import { NovaFicha } from './telas/Fichas.tsx';
-import { achar, barraNoCursor, colarPontuacao, letrasAntes, moverBloco, posDaLetra, porBarra, trocarPorRef, type Achado } from './textoEditor.ts';
+import { achar, barraNoCursor, colarPontuacao, digitarDepois, imagemMarcada, letrasAntes, moverBloco, porBarra, porImagem, posDaLetra, soltarImagem, trocarPorRef, type Achado } from './textoEditor.ts';
 import { avisar } from './ui.tsx';
 
 /** Recuo da primeira linha e bloco manuscrito: marcações do parágrafo. */
@@ -138,7 +141,8 @@ const CORES_PAGINA: { v: CorPagina; l: string }[] = [
  */
 function cursorVisivel(e: Editor) {
   requestAnimationFrame(() => {
-    if (e.isDestroyed) return;
+    // a imagem marcada rola sozinha até as opções dela aparecerem
+    if (e.isDestroyed || imagemMarcada(e.state) !== null) return;
     const barra = e.view.dom.closest('.ed')?.querySelector('.ed-barra') as HTMLElement | null;
     if (!barra || getComputedStyle(barra).position !== 'fixed') return;
     let c: { top: number; bottom: number };
@@ -178,6 +182,7 @@ function mostrarRef(e: Editor, alvo: { ficha?: string; pos?: number; letra?: num
 
 /** Veio do leitor ("Editar este trecho"): o parágrafo que se lia fica à vista e pisca. */
 function mostrarParagrafo(e: Editor, pos: number) {
+  if (e.state.doc.nodeAt(pos)?.type.name === 'imagem') { (e.view.nodeDOM(pos) as HTMLElement | null)?.scrollIntoView({ block: 'center' }); return; }
   const no = e.view.domAtPos(pos).node;
   const p = (no.nodeType === 1 ? (no as Element) : no.parentElement)?.closest('p, h1, h2, h3, li') as HTMLElement | null;
   if (!p) return;
@@ -193,8 +198,8 @@ export function letraAVista(e: Editor): number {
   let onde = 0;
   e.state.doc.forEach((n, pos) => {
     const r = (e.view.nodeDOM(pos) as HTMLElement | null)?.getBoundingClientRect?.();
-    // cortado pelo alto da tela: a parte que já subiu não conta
-    if (r && r.top < alto) onde = r.bottom > alto ? pos + 1 + Math.round((n.content.size * (alto - r.top)) / r.height) : pos + n.nodeSize;
+    // cortado pelo alto da tela: a parte que já subiu não conta (de uma imagem, um pedaço à vista já vale)
+    if (r && r.top < alto) onde = r.bottom > alto ? n.isAtom ? pos : pos + 1 + Math.round((n.content.size * (alto - r.top)) / r.height) : pos + n.nodeSize;
   });
   return letrasAntes(e.state.doc, onde);
 }
@@ -212,6 +217,8 @@ export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparen
   onAparencia: (a: Partial<Aparencia>) => void;
 }) {
   const { dados } = useApp();
+  const imagens = useRef(dados.imagens);
+  imagens.current = dados.imagens;
   const fichas = useMemo(() => mapaFichas(dados.fichas.filter((f) => f.livroId === livroId)), [dados.fichas, livroId]);
   const fichasAgora = useRef(fichas);
   fichasAgora.current = fichas;
@@ -241,12 +248,14 @@ export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparen
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: false, code: false, codeBlock: false }),
+      Documento,
+      StarterKit.configure({ document: false, heading: { levels: [1, 2, 3] }, link: false, code: false, codeBlock: false }),
       Highlight,
       TaskList,
       TaskItem.configure({ nested: true, a11y: { checkboxLabel: (n) => `Feito: ${n.textContent || 'item vazio'}` } }),
       Paragrafo,
       Referencia.configure({ fichas: () => fichasAgora.current }),
+      ImagemTexto.configure({ existe: (id) => imagens.current.some((i) => i.id === id && i.livroId === livroId) }),
       Busca,
       Placeholder.configure({ placeholder: ({ node }) => (node.type.name === 'heading' ? 'Título' : 'Comece a escrever…') }),
     ],
@@ -254,11 +263,21 @@ export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparen
     shouldRerenderOnTransaction: true,
     editorProps: {
       attributes: { class: 'ed-texto', 'aria-label': 'Texto do capítulo', role: 'textbox', 'aria-multiline': 'true', spellcheck: 'true', lang: 'pt-BR' },
-      handleKeyDown: (_, ev) => teclas.current(ev),
+      handleKeyDown: (view, ev) => {
+        // acento (tecla morta) com a imagem marcada: abre o parágrafo antes, para a letra não tomar o lugar da imagem
+        const tr = ev.key === 'Dead' || ev.key === 'Process' ? digitarDepois(view.state) : null;
+        if (tr) view.dispatch(tr);
+        return teclas.current(ev);
+      },
       handleTextInput: (view, from, to, texto) => {
-        const tr = colarPontuacao(view.state, from, to, texto);
+        const tr = digitarDepois(view.state, texto) ?? colarPontuacao(view.state, from, to, texto);
         if (tr) view.dispatch(tr);
         return !!tr;
+      },
+      handlePaste: (view) => {
+        const tr = digitarDepois(view.state);
+        if (tr) view.dispatch(tr);
+        return false;
       },
       handleDOMEvents: {
         // Tocar na referência abre o resumo: o cursor não anda e o teclado não sobe.
@@ -287,7 +306,11 @@ export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparen
       // O teclado leva um instante para abrir: confere de novo depois.
       window.setTimeout(() => cursorVisivel(e), 350);
     },
-    onSelectionUpdate: ({ editor: e }) => cursorVisivel(e),
+    onSelectionUpdate: ({ editor: e }) => {
+      // no celular, a imagem marcada fecha o teclado: as opções precisam do espaço
+      if (imagemMarcada(e.state) !== null && noToque()) (e.view.dom as HTMLElement).blur();
+      cursorVisivel(e);
+    },
     onBlur: () => {
       salvar();
       // Tocar na faixa não conta como sair do texto.
@@ -295,19 +318,42 @@ export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparen
     },
   });
 
+  /** A imagem entra no cursor. Num texto em que ainda não se escreveu, vale onde o cursor estava da última vez, ou o fim. */
+  const porNoTexto = (e: Editor, i: Pick<Imagem, 'id' | 'titulo'>) => {
+    if (!jaFocou.current && imagemMarcada(e.state) === null) {
+      const { doc } = e.state, antes = ativo.cursor?.chave === chave ? Math.min(ativo.cursor.pos, doc.content.size) : null;
+      e.view.dispatch(e.state.tr.setSelection(antes === null ? Selection.atEnd(doc) : Selection.near(doc.resolve(antes), -1)));
+    }
+    jaFocou.current = true;
+    e.view.dispatch(porImagem(e.state, { id: i.id, tamanho: 'media', legenda: i.titulo.trim() }));
+    if (!noToque()) e.view.focus();
+  };
+
   useEffect(() => {
     ativo.editor = editor;
+    ativo.porImagem = editor && ((i) => porNoTexto(editor, i));
+    ativo.soltarImagem = editor && (() => { if (imagemMarcada(editor.state) !== null) editor.view.dispatch(soltarImagem(editor.state)); });
     // Veio de "Aparece em" (ou voltou de uma ficha aberta pelo texto): vai até a citação.
     // Na 1ª abertura o TipTap pode criar o editor duas vezes: o pedido só vale para o que ficou vivo.
     const alvo = ativo.alvo;
     if (editor && !editor.isDestroyed && alvo?.chave === chave) {
       ativo.alvo = null;
-      window.setTimeout(() => { if (!editor.isDestroyed) mostrarRef(editor, alvo); }, 80);
+      window.setTimeout(() => { if (!editor.isDestroyed) { if (alvo.imagem) porNoTexto(editor, alvo.imagem); else mostrarRef(editor, alvo); } }, 80);
     }
     return () => {
-      if (ativo.editor === editor) ativo.editor = null;
+      if (ativo.editor === editor) ativo.editor = ativo.porImagem = ativo.soltarImagem = null;
+      if (editor && jaFocou.current) ativo.cursor = { chave, pos: editor.state.selection.to };
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, chave]);
+
+  const marcada = !!editor && imagemMarcada(editor.state) !== null;
+  useEffect(() => {
+    if (!marcada) return;
+    jaFocou.current = true;
+    imagemNoTexto.avisa(true);
+    return () => imagemNoTexto.avisa(false);
+  }, [marcada]);
 
   // Ao sair da tela (ou fechar o app), salva o que ainda estava esperando.
   useEffect(() => {
@@ -359,6 +405,7 @@ export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparen
   // O + da barra de baixo e o botão "/" abrem o menu por aqui.
   const citar = (tipo?: TipoFicha) => {
     if (!editor) return;
+    ativo.soltarImagem?.();
     if (!editor.isFocused) editor.commands.focus(jaFocou.current ? null : 'end');
     editor.view.dispatch(porBarra(editor.state));
     editor.commands.focus();
@@ -405,7 +452,7 @@ export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparen
   const vista = folhaRef && 'ver' in folhaRef ? fichas.get(folhaRef.ver) : undefined;
   const recuo = !!e.getAttributes('paragraph').recuo;
   const manuscrito = !!e.getAttributes('paragraph').manuscrito;
-  const bloco = blocoAtual(e);
+  const bloco = marcada ? null : blocoAtual(e);
   const faz = (fn: () => void) => () => { setPop(null); fn(); };
   const mover = (dir: -1 | 1) => faz(() => {
     const tr = moverBloco(e.state, dir);
@@ -430,7 +477,7 @@ export function EditorTexto({ chave, livroId, doc, onChange, onDigitando, aparen
           <Btn label="Itálico" on={e.isActive('italic')} onClick={faz(() => e.chain().focus().toggleItalic().run())}><i style={{ fontFamily: 'var(--f-book)' }}>I</i></Btn>
           <Btn label="Destaque" on={e.isActive('highlight')} onClick={faz(() => e.chain().focus().toggleHighlight().run())}><span className="ed-hl">A</span></Btn>
           {/* Direto na transação: insertContent cortaria o espaço do fim. */}
-          <Btn label="Travessão" onClick={faz(() => e.chain().focus().command(({ tr }) => { tr.insertText('— '); return true; }).run())}>—</Btn>
+          <Btn label="Travessão" disabled={marcada} onClick={faz(() => e.chain().focus().command(({ tr }) => { tr.insertText('— '); return true; }).run())}>—</Btn>
           <Btn label="Sublinhado" on={e.isActive('underline')} onClick={faz(() => e.chain().focus().toggleUnderline().run())}><u>S</u></Btn>
           <Btn label="Lista" on={bloco === 'lista'} onClick={faz(() => e.chain().focus().toggleBulletList().run())}>•≡</Btn>
           <Btn label="Checklist" on={bloco === 'tarefas'} onClick={faz(() => e.chain().focus().toggleTaskList().run())}>☐</Btn>
