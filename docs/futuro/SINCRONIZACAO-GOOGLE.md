@@ -1,6 +1,7 @@
 # Sincronização com a conta Google (F10; ideia de 18/11/2026)
 
-**Situação (29/12/2026):** prévia pronta (P12, https://claude.ai/artifact/UruHCFcaP8uoHHcuxeAQ7S), aguardando aprovação. Nada construído.
+**Situação (29/12/2026):** prévia (P12, https://claude.ai/artifact/UruHCFcaP8uoHHcuxeAQ7S), **aprovada com as opções recomendadas**. Nada construído ainda.
+**Decidido:** guarda os dois textos · imagens vão junto · linha na Biblioteca quando falta um toque · um Gmail só dos apps, com o Gmail de hoje como segundo dono.
 
 ## A ideia
 Entrar com a conta Google para ter os mesmos livros no celular e no computador (PWA instalado
@@ -44,8 +45,8 @@ e entrar na comunidade (servidor). São permissões separadas, pedidas só quand
   [renovação](https://developers.google.com/identity/oauth2/web/guides/overview), [permissões do Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth),
   [modo em teste](https://support.google.com/cloud/answer/15549945).
 
-## Para quando for construir (só depois da prévia aprovada)
-**Partes sugeridas, uma sessão por parte:**
+## Para quando for construir
+**Em 3 partes, uma sessão por parte:**
 1. **Preparar os dados** (não muda nada na tela). Hoje faltam: data de mudança nas ideias e nas ligações, no reordenar capítulos e em "onde parou de ler";
    e um registro do que foi excluído de vez, para não voltar pelo outro aparelho.
 2. **Conta, textos e "mudou nos dois"**: entrar, juntar, nuvem no alto, tela da conta, sair.
@@ -60,6 +61,6 @@ e entrar na comunidade (servidor). São permissões separadas, pedidas só quand
 - Livro **importado** de arquivo ganha outra identidade: ao juntar, aparece repetido.
 - Atualizar junto: a frase "ficam só neste aparelho" em Ajustes, a Política de privacidade e o guia "Guardar seus livros".
 
-**O que o Leonardo faz uma vez (uns 10 minutos, com o passo a passo na hora):** criar o Gmail dos apps (se for a escolha), criar o projeto **BookStation** no Google Cloud,
+**O que o Leonardo faz uma vez antes da parte 2 (uns 10 minutos, com o passo a passo na hora):** criar o Gmail dos apps e pôr o Gmail de hoje como segundo dono, criar o projeto **BookStation** no Google Cloud,
 ligar a API do Drive, preencher a tela de consentimento com a permissão `drive.appdata`, criar o cliente para `https://leoemfs.github.io` e mandar o **ID do cliente**
 (não é senha; a "chave secreta" nunca se manda).
