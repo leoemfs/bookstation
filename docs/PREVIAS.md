@@ -2,13 +2,13 @@
 
 | Data | Prévia | Link | Arquivo | Situação |
 |---|---|---|---|---|
-| 18/11/2026 | Navegação geral (Biblioteca, painel, capítulos, fichas, ideias, editor, contexto IA, leitura) | https://claude.ai/artifact/9Gdh32VLnRwumAfqb8cT9J | `docs/previas/navegacao.html` | v4 **aprovada** (18/11) |
+| 18/11/2026 | Navegação geral (Biblioteca, painel, capítulos, fichas, ideias, editor, contexto IA, leitura) | https://claude.ai/artifact/9Gdh32VLnRwumAfqb8cT9J | `docs/previas/navegacao.html` | v4 **aprovada** (18/11); a parte da Comunidade foi construída na v0.18.0 |
 | 18/11/2026 | P2: criar livro (2 passos), painel do livro, guia do livro | https://claude.ai/artifact/GxHg39W2rZeaJx2bJ7s7tk | `docs/previas/livro.html` | **aprovada** (18/11); guia construído na v0.11.0 |
 | 18/11/2026 | P3: editor completo | https://claude.ai/artifact/E8cZSQG26QuA3BWShxnCKi | `docs/previas/editor.html` | **aprovada** (18/11) |
 | 18/11/2026 | P4: capítulos, cenas e rascunhos | https://claude.ai/artifact/Fju1XY1PfuHYsenzch2r8t | `docs/previas/capitulos.html` | **aprovada** (18/11) |
 | 18/11/2026 | P5: fichas | https://claude.ai/artifact/UDfj9Yo4psMvAvL6gx52qj | `docs/previas/fichas.html` | **aprovada** (18/11) |
 | 18/11/2026 | P6: leitor do livro | https://claude.ai/artifact/TxusD6ABSfWRdgtYYPYix6 | `docs/previas/leitor.html` | **aprovada** (18/11) |
-| 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11) |
+| 18/11/2026 | P7: comunidade a fundo | https://claude.ai/artifact/GXb8ntZ49WwacRM3ZxgzzL | `docs/previas/comunidade.html` | **aprovada** (18/11), construída na v0.18.0 só com exemplos |
 | 23/12/2026 | Editor v2: barra em uma linha, Estilo compacto, travessão, nota do autor, buscar e trocar | https://claude.ai/artifact/WnjreV4b6Wx9zCUoYPrq9A | `docs/previas/editor-v2.html` | **aprovada** (23/12); a nota do autor fica para depois |
 | 24/12/2026 | F5 parte 4: fichas de objeto e de evento, no `/` e no texto | https://claude.ai/artifact/973AtxDtb3LFugPM66sUQH | `docs/previas/objeto-evento.html` | v1, **aprovada (24/12)**, construída na v0.10.0 |
 | 24/12/2026 | P8: nova barra (3 versões), menu ⋮ em todas as telas, menu do +, vidro fosco, cor de destaque | https://claude.ai/artifact/8HAvRhVjbhYatLjL6us2JE | `docs/previas/barra-navegacao.html` | **aprovada** (24/12): três peças com gaveta, + compacto, dourado, vidro fosco ligado |
@@ -93,7 +93,15 @@
 é opaca e tem perspectiva; com o Aa aberto, a página continua à vista; o marcador aparece no índice com o começo do trecho (o número da página muda
 com a letra); a régua anda dentro do capítulo; a dica das zonas aparece na primeira vez de cada livro.
 
-## P7: comunidade a fundo (v1)
+## P7: comunidade a fundo (v1, aprovada em 18/11, construída na v0.18.0 só com conteúdo de exemplo)
+Diferenças em relação às prévias P1 e P7:
+- A barra tem o visual da P8 (vidro fosco, peça arredondada), com os 5 botões da P1 e o Feed no meio.
+- Sem servidor, não existe conta: o perfil é um nome e uma frase, guardados no aparelho. No lugar da foto, a letra do nome.
+- A nova prévia usa sempre a **capa** do livro (a P1 fala em “uma imagem”; anotado na caixa de entrada).
+- O “Sete Luas” é da Iris N., como na P7 (na P1 era de outro autor).
+- “Estatísticas” de cada publicação não entrou no ⋯: sem leitores de verdade, o quadro por capítulo do painel já mostra a ideia.
+- Denunciar mostra a tela inteira e diz que nada foi enviado. “Copiar link” só aparece nos livros de exemplo: o que é publicado aqui só abre neste aparelho.
+
 - **Primeira entrada:** data de nascimento. Menos de 12: sem comunidade (continua escrevendo). 12 a 17: conta protegida
   (perfil discreto, sem 16+/18+, sem mensagens diretas, sem recomendação por anúncio). Adulto: 18+ começa desligado.
   Aceitar Termos + Política e Diretrizes (duas marcações) para entrar.

@@ -33,7 +33,9 @@ test('"Como usar" abre o guia da tela, ou a lista onde não há guia próprio', 
   assert.equal(guia('#/livro/a/ler'), 'leitor');
   assert.equal(guia('#/livro/a/ia'), 'ia');
   assert.equal(guia('#/'), 'biblioteca');
-  for (const h of ['#/livro/a', '#/ajustes', '#/lixeira', '#/comunidade', '#/livro/a/biblia', '#/ajuda']) assert.equal(guia(h), null, h);
+  for (const h of ['', '/salvos', '/livro/ex-farol', '/publicar/a']) assert.equal(guia(`#/comunidade${h}`), 'comunidade', h);
+  assert.equal(guia('#/comunidade/livro/ex-farol/ler'), 'leitor');
+  for (const h of ['#/livro/a', '#/ajustes', '#/lixeira', '#/livro/a/biblia', '#/ajuda']) assert.equal(guia(h), null, h);
   assert.equal(hashDe(lerRota('#/ajuda')), '#/ajuda');
 });
 

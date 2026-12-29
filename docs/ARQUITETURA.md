@@ -24,6 +24,7 @@ exportado/importado sozinho.
 | ligacoes | id, livroId, aId, bId (“Ligado a”, sem lado certo) |
 | imagens | id, livroId, arquivo (id do arquivo), titulo, categoria, descricao, tags, largura, altura, bytes, fichas[], capitulos[], cenas[], excluidoEm, criadoEm, editadoEm (regras em `src/imagens.ts`) |
 | historico | id, livroId, alvoId, conteudo, data |
+| comunidade (um só, não é lista) | nascimento e aceites, perfil (nome, frase), publicacoes[] (cópias), previas[], curtidas/salvos/seguindo/bloqueados (ids), lendo{livro → onde parou}, privacidade (regras em `src/comunidade.ts`) |
 
 `excluidoEm` em tudo = lixeira (recuperar em vez de apagar de vez).
 
@@ -87,6 +88,15 @@ volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta
   nunca leu, está no meio (com a mesma % do leitor, `porcento`) ou terminou. Texto novo de 200 letras ou mais reabre uma leitura terminada.
 - Aparência em `ajustes.leitura`, separada da do editor e igual para todos os livros.
 - Quem abre num ponto certo usa `ativo.ler` (`editorAtivo.ts`); “Editar este trecho” usa `ativo.alvo.letra`.
+
+## Comunidade de exemplo (F12x, v0.18.0)
+- **Sem servidor:** nenhuma tela da Comunidade usa a internet. `src/exemplos.ts` tem os livros e autores inventados (textos fixos no código, não vão para o banco nem para o backup).
+- `src/comunidade.ts`: regras puras, com testes. `vitrine()` junta exemplos e publicações da pessoa e já esconde o que ela não pode ver
+  (idade, 18+, bloqueados, livro na lixeira). **Toda tela lê da vitrine**, nunca direto dos dados.
+- Publicação = cópia em `dados.comunidade.publicacoes`. `arrumarComunidade()` roda ao abrir o app e a cada mudança, para tirar o que ficou sem livro.
+- Rotas `#/comunidade/...` em `src/router.ts` (`com('livro', id)`). Cor violeta: `data-ambiente='comunidade'` no `<html>`, que troca as variáveis de cor em `src/styles.css`.
+- A leitura usa o mesmo `Paginas` de `src/telas/Leitor.tsx`; muda só de onde vêm os capítulos e onde fica guardado o lugar.
+- **Comunidade real (F12):** trocar `exemplos.ts` e as gravações por um servidor. As telas podem ficar, mas conferir antes a F12a (diretrizes e LGPD).
 
 ## O que reaproveitar do CP Hub (copiando, nunca importando)
 | Peça do CP Hub | Uso aqui |

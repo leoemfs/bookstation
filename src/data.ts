@@ -1,4 +1,5 @@
 import type { Versao } from './versoes.ts';
+import { arrumarComunidade } from './comunidade.ts';
 import { arrumarImagens } from './imagens.ts';
 import { conferirImagens } from './imagensDoc.ts';
 import { conferirRefs, type MapaFichas } from './refsDoc.ts';
@@ -275,6 +276,76 @@ export interface Imagem {
   editadoEm: number;
 }
 
+/* ---------- Comunidade de exemplo (F12x): tudo fica só neste aparelho ---------- */
+
+export type Classe = 'livre' | '12' | '14' | '16' | '18';
+/** `idade`: a partir de quantos anos. */
+export const CLASSES: { v: Classe; l: string; idade: number }[] = [
+  { v: 'livre', l: 'Livre', idade: 0 },
+  { v: '12', l: '12+', idade: 12 },
+  { v: '14', l: '14+', idade: 14 },
+  { v: '16', l: '16+', idade: 16 },
+  { v: '18', l: '18+', idade: 18 },
+];
+export const AVISOS = ['Luto', 'Violência', 'Autolesão', 'Conteúdo sexual', 'Drogas'];
+
+/** Cópia de um capítulo, do jeito que estava ao publicar. O `id` é o do capítulo de origem. */
+export interface CapPublicado {
+  id: string;
+  /** Número no livro ao publicar; 0 = sem número (um prólogo). */
+  n: number;
+  titulo: string;
+  /** Sem ligação com as fichas: os nomes citados viram texto comum. */
+  conteudo: Doc | null;
+  palavras: number;
+  caracteres: number;
+  publicadoEm: number;
+}
+/** Livro publicado. O `id` é o do livro de origem. */
+export interface Publicacao {
+  id: string;
+  titulo: string;
+  generos: string[];
+  sinopse: string;
+  capa: number;
+  capaImg: string | null;
+  classe: Classe;
+  avisos: string[];
+  /** Selo "Feito com IA". */
+  ia: boolean;
+  concluido: boolean;
+  caps: CapPublicado[];
+}
+export type FontePrevia = 'literaria' | 'manuscrita' | 'simples';
+/** Prévia do feed: um trecho por cima da capa, que leva a um capítulo publicado (`cap`) ou ao livro (null). */
+export interface Previa { id: string; livroId: string; cap: string | null; texto: string; fonte: FontePrevia; criadoEm: number }
+/** Leitura de um livro da comunidade. `lidos`: capítulos que chegaram ao fim; `em`: última vez. */
+export interface LendoPublicado extends Lendo { lidos: string[]; em: number }
+export type QuemVe = 'todos' | 'seguidores' | 'ninguem';
+
+export interface Comunidade {
+  /** Data de nascimento (AAAA-MM-DD). Vazia: ainda não entrou. */
+  nascimento: string;
+  nome: string;
+  bio: string;
+  /** Ids de prévias. */
+  curtidas: string[];
+  /** Ids de livros e de prévias. */
+  salvos: string[];
+  /** Ids de autores. */
+  seguindo: string[];
+  bloqueados: string[];
+  /** Livro da comunidade → leitura. */
+  lendo: Record<string, LendoPublicado>;
+  publicacoes: Publicacao[];
+  previas: Previa[];
+  quemVe: QuemVe;
+  mostrarSeguindo: boolean;
+  /** Mostrar conteúdo 18+ (só vale para adultos). */
+  adulto: boolean;
+}
+export const COMUNIDADE_PADRAO: Comunidade = { nascimento: '', nome: '', bio: '', curtidas: [], salvos: [], seguindo: [], bloqueados: [], lendo: {}, publicacoes: [], previas: [], quemVe: 'todos', mostrarSeguindo: true, adulto: false };
+
 export const TAGS_PADRAO = ['Cocriação IA', 'Diálogo', 'Cena', 'Reviravolta', 'Personagem', 'Lugar', 'Frase'];
 
 export interface Ajustes {
@@ -302,6 +373,7 @@ export interface Dados {
   relacoes: Relacao[];
   ligacoes: Ligacao[];
   imagens: Imagem[];
+  comunidade: Comunidade;
   ajustes: Ajustes;
 }
 
@@ -354,6 +426,43 @@ function normalizeLendo(v: unknown): Lendo {
   const o = ponto(l.onde)[0], { ate, de } = (l.onde ?? {}) as Record<string, unknown>;
   const conta = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0;
   return { onde: o ? { ...o, ...(conta(ate) && conta(de) ? { ate, de } : {}) } : null, marcas: Array.isArray(l.marcas) ? l.marcas.flatMap(ponto) : [] };
+}
+
+const objeto = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const semRepetir = <T extends { id: string }>(xs: T[]) => [...new Map(xs.map((x) => [x.id, x])).values()];
+
+function normalizeComunidade(v: unknown, agora: number): Comunidade {
+  const c = objeto(v), p = COMUNIDADE_PADRAO, cada = (x: unknown) => (Array.isArray(x) ? x.map(objeto) : []);
+  const inteiro = (x: unknown) => Math.max(0, Math.floor(num(x, 0)));
+  const caps = (x: unknown): CapPublicado[] => cada(x).flatMap((i) => (str(i.id) ? [{ id: str(i.id), n: inteiro(i.n), titulo: str(i.titulo), conteudo: normalizeDoc(i.conteudo), palavras: inteiro(i.palavras), caracteres: inteiro(i.caracteres), publicadoEm: num(i.publicadoEm, agora) }] : []));
+  return {
+    nascimento: /^\d{4}-\d{2}-\d{2}$/.test(str(c.nascimento)) ? str(c.nascimento) : p.nascimento,
+    nome: str(c.nome),
+    bio: str(c.bio),
+    curtidas: lista(c.curtidas),
+    salvos: lista(c.salvos),
+    seguindo: lista(c.seguindo),
+    bloqueados: lista(c.bloqueados),
+    lendo: Object.fromEntries(Object.entries(objeto(c.lendo)).map(([id, l]) => [id, { ...normalizeLendo(l), lidos: lista(objeto(l).lidos), em: num(objeto(l).em, 0) }])),
+    publicacoes: semRepetir(cada(c.publicacoes).flatMap((i): Publicacao[] => (str(i.id) ? [{
+      id: str(i.id),
+      titulo: str(i.titulo).trim() || 'Sem título',
+      generos: lista(i.generos),
+      sinopse: str(i.sinopse),
+      capa: Math.min(CAPAS.length - 1, inteiro(i.capa)),
+      capaImg: typeof i.capaImg === 'string' && i.capaImg.startsWith('data:image/') ? i.capaImg : null,
+      // sem classificação que se entenda, vale a mais fechada
+      classe: oneOf(i.classe, CLASSES.map((x) => x.v), '18'),
+      avisos: lista(i.avisos),
+      ia: i.ia === true,
+      concluido: i.concluido === true,
+      caps: semRepetir(caps(i.caps)),
+    }] : []))),
+    previas: semRepetir(cada(c.previas).flatMap((i): Previa[] => (str(i.id) && str(i.livroId) && str(i.texto).trim() ? [{ id: str(i.id), livroId: str(i.livroId), cap: str(i.cap) || null, texto: str(i.texto), fonte: oneOf(i.fonte, ['literaria', 'manuscrita', 'simples'] as const, 'literaria'), criadoEm: num(i.criadoEm, agora) }] : []))),
+    quemVe: oneOf(c.quemVe, ['todos', 'seguidores', 'ninguem'] as const, p.quemVe),
+    mostrarSeguindo: c.mostrarSeguindo !== false,
+    adulto: c.adulto === true,
+  };
 }
 
 export function normalizeLivro(raw: unknown, agora = Date.now()): Livro | null {
@@ -505,7 +614,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
   // o mesmo com as imagens postas no texto; a que não existe sai dele
   const livroDaImagem = new Map(imagens.map((i) => [i.id, i.livroId]));
   const texto = <T extends Doc | null>(doc: T, livroId: string): T => conferirImagens(conferirRefs(doc, de(livroId)), (id) => livroDaImagem.get(id) === livroId);
-  return arrumarImagens({
+  return arrumarComunidade(arrumarImagens({
     versao: 1,
     salvoEm: num(r.salvoEm, 0),
     livros,
@@ -518,6 +627,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     relacoes,
     ligacoes,
     imagens,
+    comunidade: normalizeComunidade(r.comunidade, agora),
     ajustes: {
       barraRecolhe: typeof a.barraRecolhe === 'boolean' ? a.barraRecolhe : AJUSTES_PADRAO.barraRecolhe,
       tema: oneOf(a.tema, ['escuro', 'claro', 'sistema'] as const, AJUSTES_PADRAO.tema),
@@ -526,5 +636,5 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
       tutoriaisVistos: lista(a.tutoriaisVistos),
       tutoriaisDispensados: lista(a.tutoriaisDispensados),
     },
-  });
+  }));
 }

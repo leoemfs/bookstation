@@ -6,9 +6,14 @@ import { nomeDaRef, type MapaFichas } from './refsDoc.ts';
 /** Quanto do texto vai junto com a posição, para achar o lugar de novo se o capítulo mudar. */
 const TAMANHO_TRECHO = 40;
 
+/** O que o leitor precisa de um capítulo: serve para os do livro e para os publicados na Comunidade. */
+export type CapLido = Pick<Capitulo, 'id' | 'titulo' | 'conteudo' | 'palavras' | 'caracteres'>;
+/** "Cap. 3 · O farol". Sem número (um prólogo), só o título. */
+export const rotuloCap = (n: number, titulo: string) => (n ? `Cap. ${n}${titulo ? ` · ${titulo}` : ''}` : titulo || 'Sem título');
+
 /** Só entra na leitura o capítulo que tem texto ou imagem (um mapa sozinho também é uma página). */
-export const legivel = (c: Capitulo) => c.caracteres > 0 || imagensDoDoc(c.conteudo).size > 0;
-export const comTexto = (caps: Capitulo[]) => caps.filter(legivel);
+export const legivel = (c: Pick<Capitulo, 'conteudo' | 'caracteres'>) => c.caracteres > 0 || imagensDoDoc(c.conteudo).size > 0;
+export const comTexto = <C extends CapLido>(caps: C[]) => caps.filter(legivel);
 
 export const ponto = (cap: string, texto: string, pos: number): Ponto => ({ cap, pos, trecho: texto.slice(pos, pos + TAMANHO_TRECHO) });
 
@@ -52,8 +57,8 @@ export const letrasDe = (n: Doc | null, fichas: MapaFichas): number =>
 const TEXTO_NOVO = 200;
 
 /** Como está a leitura do livro, para o Painel. `caps`: só os que têm texto. */
-export type Andamento = { estado: 'nunca' } | { estado: 'meio'; cap: Capitulo; pct: number } | { estado: 'fim' };
-export function andamentoLeitura(caps: Capitulo[], onde: Parada | null, fichas: MapaFichas): Andamento {
+export type Andamento<C extends CapLido = Capitulo> = { estado: 'nunca' } | { estado: 'meio'; cap: C; pct: number } | { estado: 'fim' };
+export function andamentoLeitura<C extends CapLido>(caps: C[], onde: Parada | null, fichas: MapaFichas): Andamento<C> {
   const i = caps.findIndex((c) => c.id === onde?.cap);
   if (!onde || i < 0) return { estado: 'nunca' };
   const agora = letrasDe(caps[i].conteudo, fichas), de = onde.de ?? agora;

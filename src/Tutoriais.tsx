@@ -40,7 +40,9 @@ export function Tutoriais({ rota }: { rota: Rota }) {
   // o guia é da tela em que foi aberto
   useEffect(() => setGuia(null), [rota]);
 
-  const alvo = passo === null ? null : PASSOS[passo].alvo;
+  // a Comunidade tem outra barra: o tutorial espera a pessoa voltar
+  const fora = rota.tela === 'novo' || rota.tela === 'comunidade';
+  const alvo = passo === null || fora ? null : PASSOS[passo].alvo;
   useEffect(() => {
     if (!alvo) return;
     document.body.dataset.tutorial = alvo;
@@ -60,7 +62,7 @@ export function Tutoriais({ rota }: { rota: Rota }) {
 
   return (
     <>
-      {passo !== null && rota.tela !== 'novo' && <Balao passo={passo} foraDoLivro={!('id' in rota)} proximo={proximo} pular={terminar} />}
+      {passo !== null && !fora && <Balao passo={passo} foraDoLivro={!('id' in rota)} proximo={proximo} pular={terminar} />}
       {guia && <JanelaGuia id={guia} naLista={rota.tela === 'ajuda'} fechar={() => { setGuia(null); visto(guia); }} key={guia} />}
     </>
   );

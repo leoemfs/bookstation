@@ -2,7 +2,8 @@
 import type { Dados } from './data.ts';
 import { ultimoEditado } from './capitulos.ts';
 import { TIPOS } from './fichas.ts';
-import type { Rota } from './router.ts';
+import { ehExemplo } from './comunidade.ts';
+import type { Rota, RotaCom } from './router.ts';
 
 /** Áreas que ficam dentro de "Fichas". */
 export const ABAS_FICHAS = ['fichas', ...TIPOS.map((t) => t.area), 'imagens', 'relacoes'];
@@ -21,6 +22,14 @@ export function aceso(r: Rota): Aceso {
     case 'area': return ABAS_FICHAS.includes(r.area) ? 'fichas' : ['capitulos', 'rascunhos', 'estrutura'].includes(r.area) ? 'capitulos' : 'painel';
     default: return null;
   }
+}
+
+/** O mesmo na barra da Comunidade. O livro de outra pessoa fica em Descobrir; o próprio, no Perfil. */
+export type AcesoCom = 'descobrir' | 'feed' | 'salvos' | 'perfil';
+export function acesoCom({ sub, ref }: RotaCom): AcesoCom {
+  if (sub === 'descobrir' || sub === 'salvos' || sub === 'perfil') return sub;
+  if (sub === 'painel') return 'perfil';
+  return sub === 'livro' || sub === 'autor' || sub === 'ler' ? (ehExemplo(ref) ? 'descobrir' : 'perfil') : 'feed';
 }
 
 /** Área do livro marcada na gaveta; vazio quando nenhuma. */

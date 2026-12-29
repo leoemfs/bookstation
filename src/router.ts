@@ -1,6 +1,24 @@
-/** Rotas por hash: #/ (Biblioteca), #/novo, #/livro/<id>, #/livro/<id>/<area>, #/livro/<id>/ler, #/lixeira, #/ajustes, #/ideias, #/comunidade, #/ajuda (Como usar). */
+/** Rotas por hash: #/ (Biblioteca), #/novo, #/livro/<id>, #/livro/<id>/<area>, #/livro/<id>/ler, #/lixeira, #/ajustes, #/ideias, #/comunidade[/<tela>], #/ajuda (Como usar). */
 
+import { ehExemplo } from './comunidade.ts';
 import { tipoDaArea, type AreaFicha } from './fichas.ts';
+
+/** Telas da Comunidade. `ref`: o livro ou o autor (vazio nas outras). */
+const SO_NOME = ['descobrir', 'salvos', 'perfil', 'painel'] as const;
+const COM_LIVRO = ['publicar', 'publicar-livro', 'previa'] as const;
+export type SubCom = 'feed' | 'livro' | 'ler' | 'autor' | (typeof SO_NOME)[number] | (typeof COM_LIVRO)[number];
+export type RotaCom = { tela: 'comunidade'; sub: SubCom; ref: string };
+export const com = (sub: SubCom = 'feed', ref = ''): RotaCom => ({ tela: 'comunidade', sub, ref });
+
+function lerRotaCom([a = '', ref = '', fim]: string[]): RotaCom {
+  if ((a === 'livro' || a === 'autor') && ref) return com(a === 'livro' && fim === 'ler' ? 'ler' : a, ref);
+  const simples = SO_NOME.find((x) => x === a), livro = COM_LIVRO.find((x) => x === a);
+  return livro ? com(livro, ref) : com(simples);
+}
+function hashCom({ sub, ref }: RotaCom): string {
+  const r = ref ? `/${encodeURIComponent(ref)}` : '';
+  return sub === 'feed' ? '#/comunidade' : sub === 'ler' ? `#/comunidade/livro${r}/ler` : `#/comunidade/${sub}${r}`;
+}
 
 export type Rota =
   | { tela: 'biblioteca' }
@@ -18,7 +36,7 @@ export type Rota =
   | { tela: 'lixeira' }
   | { tela: 'ajustes' }
   | { tela: 'ideias' }
-  | { tela: 'comunidade' }
+  | RotaCom
   | { tela: 'ajuda' };
 
 export function lerRota(hash: string): Rota {
@@ -33,7 +51,8 @@ export function lerRota(hash: string): Rota {
   if (p[0] === 'livro' && p[1] && p[2] && p[3] && tipoDaArea(p[2])) return { tela: 'ficha', id: p[1], area: p[2] as AreaFicha, ficha: p[3] };
   if (p[0] === 'livro' && p[1] && p[2] === 'imagens' && p[3]) return { tela: 'imagem', id: p[1], img: p[3] };
   if (p[0] === 'livro' && p[1]) return p[2] ? { tela: 'area', id: p[1], area: p[2] } : { tela: 'livro', id: p[1] };
-  if (p[0] === 'lixeira' || p[0] === 'ajustes' || p[0] === 'ideias' || p[0] === 'comunidade' || p[0] === 'ajuda') return { tela: p[0] };
+  if (p[0] === 'comunidade') return lerRotaCom(p.slice(1));
+  if (p[0] === 'lixeira' || p[0] === 'ajustes' || p[0] === 'ideias' || p[0] === 'ajuda') return { tela: p[0] };
   return { tela: 'biblioteca' };
 }
 
@@ -50,6 +69,7 @@ export function hashDe(r: Rota): string {
     case 'imagem': return `#/livro/${encodeURIComponent(r.id)}/imagens/${encodeURIComponent(r.img)}`;
     case 'ler': return `#/livro/${encodeURIComponent(r.id)}/ler`;
     case 'ia': return `#/livro/${encodeURIComponent(r.id)}/ia${r.alvo ? '/' + encodeURIComponent(r.alvo) : ''}`;
+    case 'comunidade': return hashCom(r);
     default: return `#/${r.tela}`;
   }
 }
@@ -64,6 +84,11 @@ export function acima(r: Rota): Rota | null {
   if (r.tela === 'imagem') return { tela: 'area', id: r.id, area: 'imagens' };
   if (r.tela === 'ia' && r.alvo.startsWith('cap.')) return { tela: 'editor', id: r.id, cap: r.alvo.slice(4) };
   if (r.tela === 'area' || r.tela === 'ia' || r.tela === 'ler') return { tela: 'livro', id: r.id };
+  if (r.tela === 'comunidade' && r.sub !== 'feed') {
+    if (r.sub === 'ler') return com('livro', r.ref);
+    if (r.sub === 'livro') return com(ehExemplo(r.ref) ? 'descobrir' : 'perfil');
+    return com(r.sub === 'painel' ? 'perfil' : 'feed');
+  }
   return { tela: 'biblioteca' };
 }
 

@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { normalize, type Dados } from './data.ts';
 import { dbGet, dbSet, gravarEmergencia, lerEmergencia, pedirPersistencia } from './db.ts';
 import { apagarArquivos, limparArquivos } from './arquivos.ts';
 import { arquivosSoltos, arquivosUsados, arrumarImagens, limparImagensLixeira } from './imagens.ts';
 import { limparLixeira } from './livros.ts';
 import { Barra } from './Barra.tsx';
+import { BarraComunidade } from './BarraComunidade.tsx';
+import { arrumarComunidade } from './comunidade.ts';
 import { lerRota, type Rota } from './router.ts';
 import { Ctx, ir } from './store.tsx';
 import { Tutoriais } from './Tutoriais.tsx';
@@ -12,6 +14,7 @@ import { avisar, Toasts } from './ui.tsx';
 import { Ajustes } from './telas/Ajustes.tsx';
 import { Biblioteca } from './telas/Biblioteca.tsx';
 import { ComoUsar } from './telas/ComoUsar.tsx';
+import { Comunidade } from './telas/comunidade/Comunidade.tsx';
 import { EmBreve } from './telas/EmBreve.tsx';
 import { Leitor } from './telas/Leitor.tsx';
 import { Lixeira } from './telas/Lixeira.tsx';
@@ -56,7 +59,7 @@ export function App() {
       const e = emerg ? normalize(emerg) : null;
       const d = e && e.salvoEm > banco.salvoEm ? e : banco;
       if (d === e) dbSet(CHAVE, e);
-      const ok = arrumarImagens(semVinculosSoltos({ ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()), imagens: limparImagensLixeira(d.imagens, Date.now()) }, d.fichas));
+      const ok = arrumarComunidade(arrumarImagens(semVinculosSoltos({ ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()), imagens: limparImagensLixeira(d.imagens, Date.now()) }, d.fichas)));
       // só com uma galeria lida de verdade: se a leitura falhou, nenhum arquivo é apagado
       if (ok.imagens.length) limparArquivos(arquivosUsados(ok.imagens)).catch(() => undefined);
       atual.current = ok;
@@ -107,8 +110,12 @@ export function App() {
     try { localStorage.setItem('bookstation:vidro', vidro ? 'sim' : 'nao'); } catch { /* ignora */ }
   }, [vidro, !dados]);
 
+  // na Comunidade, o app fica violeta: antes de pintar, para não piscar em dourado
+  const naComunidade = rota.tela === 'comunidade';
+  useLayoutEffect(() => { document.documentElement.dataset.ambiente = naComunidade ? 'comunidade' : ''; }, [naComunidade]);
+
   // no texto, a cor da página pode ser o contrário do tema: o vidro fica mais fechado para dar para ler
-  const pagina = rota.tela === 'editor' || rota.tela === 'rascunho' ? dados?.livros.find((l) => l.id === rota.id)?.aparencia.pagina : rota.tela === 'ler' ? dados?.ajustes.leitura.pagina : undefined;
+  const pagina = rota.tela === 'editor' || rota.tela === 'rascunho' ? dados?.livros.find((l) => l.id === rota.id)?.aparencia.pagina : rota.tela === 'ler' || (rota.tela === 'comunidade' && rota.sub === 'ler') ? dados?.ajustes.leitura.pagina : undefined;
   useEffect(() => { document.documentElement.dataset.pagina = !pagina ? '' : pagina === 'preta' ? 'escura' : 'clara'; }, [pagina]);
 
   if (!dados) return null;
@@ -133,6 +140,8 @@ export function App() {
     }
     // o mesmo com fotos, referências e ligações de imagens
     if (n.imagens !== d.imagens || n.livros !== d.livros || n.fichas !== d.fichas || n.capitulos !== d.capitulos || n.cenas !== d.cenas) n = arrumarImagens(n);
+    // e com o que está publicado na Comunidade
+    if (n.livros !== d.livros || n.capitulos !== d.capitulos || n.imagens !== d.imagens || n.comunidade !== d.comunidade) n = arrumarComunidade(n);
     const soltos = arquivosSoltos(d.imagens, n.imagens);
     atual.current = n;
     setDados(n);
@@ -174,10 +183,10 @@ export function App() {
       {rota.tela === 'lixeira' && <Lixeira />}
       {rota.tela === 'ajustes' && <Ajustes />}
       {rota.tela === 'ideias' && <Ideias livroId={null} key="soltas" />}
-      {rota.tela === 'comunidade' && <EmBreve area="comunidade" />}
+      {rota.tela === 'comunidade' && <Comunidade rota={rota} />}
       {rota.tela === 'ajuda' && <ComoUsar />}
 
-      <Barra rota={rota} buscando={buscando} onBuscar={buscar} />
+      {rota.tela === 'comunidade' ? <BarraComunidade rota={rota} /> : <Barra rota={rota} buscando={buscando} onBuscar={buscar} />}
       <Tutoriais rota={rota} />
       <Toasts />
     </Ctx.Provider>

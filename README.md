@@ -5,7 +5,7 @@ Ambiente para organizar, planejar, escrever e acompanhar livros, do primeiro rab
 Cada livro é um **pequeno universo independente**: capítulos, cenas, rascunhos, ideias, personagens,
 locais, climas, imagens e referências pertencem a uma obra e se ligam entre si, sem misturar com outras.
 
-**Situação:** versão 0.17.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra, N2 tutoriais, F8 leitor, F7 imagens). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
+**Situação:** versão 0.18.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra, N2 tutoriais, F8 leitor, F7 imagens, F12x Comunidade de exemplo). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
 
 ## O que já funciona (F1)
 - **Biblioteca:** livros em cartões com capa, gênero, descrição, última edição e situação; filtros por situação e
@@ -18,7 +18,7 @@ locais, climas, imagens e referências pertencem a uma obra e se ligam entre si,
 - **Ajustes:** vidro fosco (ligado de início), barra de baixo que se recolhe ao rolar, tema escuro/claro/sistema, espaço usado, backup em arquivo,
   restaurar (substituir tudo ou importar um livro sem apagar nada), política de privacidade.
 - **Navegação (N1):** barra de cima com ‹, nível de cima tocável e **⋮ em todas as telas** (ações da tela, Ajustes, Comunidade
-  “Em breve” e a busca por último). Barra de baixo: **casa** (sempre leva à Biblioteca) · 3 atalhos · **+** compacto
+  e a busca por último). Barra de baixo: **casa** (sempre leva à Biblioteca) · 3 atalhos · **+** compacto
   (no livro: Capítulos · Painel · Fichas; fora: Ideias · Continuar · Buscar). Puxar a barra para cima, ou tocar no tracinho,
   abre a **gaveta** com todas as áreas do livro e outros livros;
   o voltar do celular fecha as folhas (puxar para baixo também), sobe pelas telas e, na Biblioteca, sai do app.
@@ -30,7 +30,9 @@ locais, climas, imagens e referências pertencem a uma obra e se ligam entre si,
   **Imagem no texto:** **+ › Imagem no texto** (ou “Pôr no texto”, na página da imagem) põe a imagem entre dois parágrafos do capítulo; tocar nela
   mostra Pequena, Média, Inteira, Legenda e Tirar. Na leitura ela aparece na página, e o toque abre em tela cheia.
 - **Tutoriais (N2):** “Conheça a barra” ensina a barra em 8 passos feitos de verdade; cada área tem um guia curto, com um cartão
-  na primeira visita (Capítulos, Fichas, Imagens, Ideias, Guia do livro, Copiar para IA). Tudo em **⋮ › Como usar**.
+  na primeira visita (Capítulos, Fichas, Imagens, Ideias, Guia do livro, Copiar para IA, Comunidade). Tudo em **⋮ › Como usar**.
+- **Comunidade de exemplo (F12x):** segundo ambiente, em **violeta**, com barra própria (Início · Descobrir · **Feed** · Salvos · Perfil). Autores,
+  livros e números são inventados; **não há servidor nem contas**, e tudo o que a pessoa faz fica no aparelho. Mais abaixo, em “Comunidade”.
 - **PWA:** instala no celular e no computador e abre sem internet depois da primeira visita.
 - Dados **só no aparelho** (IndexedDB, com reserva no localStorage). Cada mudança é gravada na hora; ao fechar o app,
   uma cópia de emergência vai para o localStorage e, ao abrir, o app usa a cópia mais nova.
@@ -104,15 +106,27 @@ locais, climas, imagens e referências pertencem a uma obra e se ligam entre si,
 - **Planejamento** mostra os marcos do modelo com os capítulos ligados; tocar num marco liga ou desliga capítulos (é a mesma Estrutura).
 - **Copiar para IA:** botão "Guia do livro", já ligado quando há algo preenchido. O painel mostra quantos campos faltam, sem cobrar.
 
+## Comunidade de exemplo (F12x)
+- **Entrar:** ⋮ › Comunidade. Pede a data de nascimento e o aceite da política e das diretrizes. Menos de 12 anos não entra; de 12 a 17,
+  **modo protegido** (sem 16+ e 18+); adulto liga o 18+ se quiser, no painel.
+- **Feed:** prévias (um trecho sobre a capa) com curtir, salvar e “Ler Cap. N”; filtros Seguindo, Para você e gêneros.
+  No Feed, o botão do meio vira **+**: Nova prévia, Publicar capítulo, Publicar livro.
+- **Descobrir, livro e autor:** busca, em alta, novos capítulos; página do livro (classificação, avisos, capítulos lidos, prévias), seguir,
+  denunciar e bloquear. A leitura usa o mesmo leitor do app, com índice e marcadores. **Salvos:** estante, continuar lendo e prévias.
+- **Publicar = guardar uma cópia, neste aparelho.** Escolhe capítulos, classificação, avisos, “o texto é meu” e “feito com IA”. O texto de trabalho
+  não muda; se ele mudar depois, o **Meu painel** avisa “mudou desde a publicação” e deixa atualizar ou despublicar.
+- **Meu painel:** números de exemplo (com esse aviso), publicações, privacidade, bloqueados e **Sair da Comunidade** (apaga só o que é dela).
+
 ## Estrutura
 | Pasta / arquivo | O que é |
 |---|---|
 | `src/data.ts` | modelo de dados e `normalize()` (todo campo novo precisa de padrão aqui) |
-| `src/livros.ts`, `src/capitulos.ts`, `src/versoes.ts`, `src/busca.ts`, `src/ideias.ts`, `src/ia.ts`, `src/guia.ts`, `src/cenas.ts`, `src/fichas.ts`, `src/relacoes.ts`, `src/referencias.ts`, `src/refsDoc.ts`, `src/backup.ts`, `src/router.ts` | regras puras, com testes em `src/*.test.ts` |
+| `src/livros.ts`, `src/capitulos.ts`, `src/versoes.ts`, `src/busca.ts`, `src/ideias.ts`, `src/ia.ts`, `src/guia.ts`, `src/comunidade.ts`, `src/cenas.ts`, `src/fichas.ts`, `src/relacoes.ts`, `src/referencias.ts`, `src/refsDoc.ts`, `src/backup.ts`, `src/router.ts` | regras puras, com testes em `src/*.test.ts` |
 | `src/db.ts` | banco local (base copiada do CP Hub) |
 | `src/ui.tsx`, `src/Topo.tsx`, `src/Texto.tsx`, `src/Importar.tsx` | componentes de tela |
 | `src/Editor.tsx` | editor de texto (TipTap, base copiada do CP Hub) |
 | `src/telas/` | Biblioteca, NovoLivro, Painel, Escrever, Capitulos, CapituloTela, CenaTela, Estrutura, Guia, Fichas, FichaTela, Relacoes, AbasLivro, Ideias, Rascunhos, RascunhoTela, CopiarIA, Lixeira, Ajustes, EmBreve |
+| `src/telas/comunidade/`, `src/BarraComunidade.tsx`, `src/exemplos.ts` | as telas da Comunidade, a barra violeta e os livros inventados |
 | `docs/` | Central, especificação, arquitetura, prévias |
 
 ## Comandos
