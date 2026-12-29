@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sincronizar com o Google</title>
+<meta name="claude:search" content="Prévia navegável da sincronização com a conta Google no BookStation, um app de escrever livros. Um celular e um computador desenhados funcionam com o toque: entrar com a conta, juntar os livros, escrever num e ver no outro, e o que acontece quando os dois mudam o mesmo capítulo, com opções para comparar. Visual escuro com dourado e livros de exemplo. Também chamada de protótipo de sincronização entre aparelhos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap">
+<style>
+/* Página: os dois aparelhos em cima, as escolhas embaixo. Os aparelhos usam as medidas do app (src/styles.css). */
+:root{color-scheme:dark;--f-ui:Roboto,"Inter",system-ui,sans-serif;--f-book:"Literata",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#17130c;color:#f5f2ea;font:16px/1.5 var(--f-ui);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #e0a84a;outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pag{max-width:1200px;margin:0 auto;padding:20px 16px 56px;display:grid;gap:18px}
+h1{font:600 32px/1.08 var(--f-book);margin:0;text-wrap:balance}
+.pag h2{font:600 21px/1.2 var(--f-book);margin:0}
+.cab p{margin:6px 0 0;color:#c9c1af;max-width:68ch}
+.telas{display:flex;flex-wrap:wrap;gap:8px}
+.telas button{min-height:44px;padding:8px 14px;border:1px solid #3a3122;border-radius:99px;background:#2a2317;color:#d8d0bd;font-size:14.5px;font-weight:500}
+.telas .on{background:#e0a84a;border-color:#e0a84a;color:#1a1204;font-weight:600}
+.dizer{font-size:15px;color:#c9c1af;margin:0;max-width:68ch}
+.dizer b{color:#f5f2ea;font-weight:600}
+#diz-tela{margin-top:10px;min-height:46px}
+.tri{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:5px;border-radius:16px;background:#2a2317}
+.tri button{min-height:46px;border:0;border-radius:12px;background:none;color:#c9c1af;font-size:14px;font-weight:600;line-height:1.2;padding:6px}
+.tri .on{background:#e0a84a;color:#1a1204}
+.copiar{min-height:50px;border:0;border-radius:14px;background:#e0a84a;color:#1a1204;font-weight:700;padding:8px 18px;width:100%}
+.escolhas{display:grid;gap:30px;margin-top:16px}
+.escolha{display:grid;gap:9px;align-content:start}
+.vai{display:grid;gap:22px;padding-top:26px;border-top:1px solid #3a3122}
+.vai ul{margin:8px 0 0;padding:0;list-style:none}.vai li{padding:9px 0;border-top:1px solid #2f281b;color:#d8d0bd;font-size:15px}.vai li:first-child{border-top:0}.vai li small{display:block;color:#b0a78f;font-size:13.5px}
+/* aparelhos */
+.par{display:grid;gap:12px}
+.troca button{display:flex;align-items:center;justify-content:center;gap:8px}.troca svg{width:19px;height:19px}
+.ap{display:grid;gap:10px;align-content:start}
+.par[data-ativo=cel] .jan,.par[data-ativo=cel] #ctl-pc,.par[data-ativo=pc] .do-cel{display:none}
+.troca em{width:9px;height:9px;border-radius:50%;background:#e0a84a}.troca .on em{display:none}
+.ver{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:#e8b45c;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ctl button{min-height:48px;border:1px solid #3a3122;border-radius:14px;background:#2a2317;display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:600;line-height:1.2;padding:6px 10px}
+.ctl svg{width:19px;height:19px;color:#e0a84a}.ctl .fora{background:#4a1f1a;border-color:#7a342b}.ctl .fora svg{color:#ffb4a8}
+.drive{border-radius:18px;background:#231d12;padding:14px 16px}
+.drive h2{font-size:18px;display:flex;align-items:center;gap:9px}.drive h2 svg{color:#e0a84a}
+.drive p{margin:4px 0 0;color:#b0a78f;font-size:14px}
+.drive ul{margin:8px 0 0;padding:0;list-style:none}.drive li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #372f1f;font-size:14.5px}.drive li:first-child{border-top:0}.drive li span:last-child{color:#b0a78f;font-size:13.5px;text-align:right;flex:none;max-width:56%}
+.drive .novo{animation:pisca 1.4s ease-out}
+@keyframes pisca{from{background:#5a441c}to{background:transparent}}
+/* ---------- app ---------- */
+.fone{--bg:#000;--surface:#0f0f10;--raised:#1c1c1e;--border:#2a2a2e;--forte:#3a3a40;--text:#f5f5f7;--muted:#a1a1aa;--faint:#7c7c86;--accent:#e0a84a;--acc-t:#e8b45c;--on:#1a1204;--soft:rgb(224 168 74/.15);--red:#f87171;--green:#4ade80;
+  --glass:rgb(22 22 26/.6);--painel:rgb(20 20 24/.86);--desf:blur(18px) saturate(140%);--hero-a:#2a1f0e;--hero-b:#121113;background:var(--bg);color:var(--text);font:15px/1.45 var(--f-ui)}
+.fone.claro{--bg:#f4f5f7;--surface:#fff;--raised:#eceef1;--border:#d3d7dd;--forte:#bfc5cd;--text:#111316;--muted:#5b6270;--faint:#6b7280;--acc-t:#8a5608;--soft:rgb(224 168 74/.2);--red:#b91c1c;--green:#15803d;--glass:rgb(255 255 255/.6);--painel:rgb(255 255 255/.88);--hero-a:#f5e6c8;--hero-b:#fff;color-scheme:light}
+.fone.papelclaro:not(.claro){--glass:rgb(22 22 26/.86)}
+.tela{position:relative;height:min(780px,calc(100vh - 130px));min-height:560px;border-radius:34px;overflow:hidden;border:1px solid #4a3f2b;box-shadow:0 24px 60px rgb(0 0 0/.45)}
+.jan{border-radius:16px;overflow:hidden;border:1px solid #4a3f2b;box-shadow:0 24px 60px rgb(0 0 0/.45);background:#2c2c30;display:flex;flex-direction:column}
+.jan>header{height:38px;display:flex;align-items:center;gap:7px;padding:0 14px;color:#c9c9cf;font-size:13px}.jan>header i{width:11px;height:11px;border-radius:50%;background:#55555c}.jan>header span{margin-left:8px}
+.jan .tela{border:0;border-radius:0;box-shadow:none;height:560px;min-height:0;flex:1 0 auto}
+.scroll{position:absolute;inset:0;overflow-y:auto;padding:70px 14px 118px;scrollbar-width:none;overscroll-behavior:contain}.scroll::-webkit-scrollbar{display:none}
+.pc .scroll{padding-inline:max(14px,calc(50% - 290px))}
+.topo{position:absolute;inset:0 0 auto;z-index:5;height:56px;display:flex;align-items:center;gap:2px;padding:0 8px;background:var(--glass);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);border-bottom:1px solid var(--border);font-size:17px}
+.topo div{flex:1;display:flex;gap:6px;white-space:nowrap}.topo div.so{padding-left:8px}.topo div span,.topo div b{overflow:hidden;text-overflow:ellipsis}.topo div span{color:var(--muted);font-weight:500}.topo div b{flex:none;max-width:72%}
+.ib{position:relative;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:12px;flex:none;padding:0}.ib.back{color:var(--acc-t)}
+.nv{color:var(--muted)}.nv.ok{color:var(--green)}.nv.anda,.nv.toque,.nv.conf{color:var(--acc-t)}.nv.anda svg{animation:pulsa 1s ease-in-out infinite alternate}
+.nv.toque::after,.nv.conf::after{content:"";position:absolute;top:8px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+@keyframes pulsa{to{opacity:.35}}
+.salvo{flex:none;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}.salvo i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.barra{--p:68px;position:absolute;z-index:6;left:12px;right:12px;bottom:12px;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.peca,.casa{background:var(--glass);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);box-shadow:0 8px 24px rgb(0 0 0/.4)}
+.casa,.maisb{flex:none;width:var(--p);height:var(--p);border-radius:50%;display:grid;place-items:center;padding:0}
+.casa{border:1px solid var(--border)}.casa.on{border:2px solid var(--accent);color:var(--acc-t)}.maisb{border:0;background:var(--accent);color:var(--on);box-shadow:0 8px 24px rgb(0 0 0/.4)}.casa svg,.maisb svg{width:26px;height:26px}
+.peca{flex:1;height:var(--p);border-radius:34px;border:1px solid var(--border);display:flex;padding:0 6px}
+.peca button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;padding:0;color:var(--muted);font-size:10.5px;font-weight:500}
+.peca i{width:52px;max-width:100%;height:34px;border-radius:14px;display:grid;place-items:center}.peca .on{color:var(--acc-t)}.peca .on i{background:var(--soft)}
+.r{font-size:13px;color:var(--faint);margin:20px 4px 8px}.r:first-child{margin-top:4px}.meta{color:var(--muted);font-size:13px;line-height:1.45}
+.cd{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px;width:100%;text-align:left;display:block;color:var(--text)}
+.bt{width:100%;min-height:48px;border:0;border-radius:14px;padding:10px 14px;background:var(--accent);color:var(--on);font-weight:600}.bt.g{background:var(--raised);color:var(--text)}.pilha{display:grid;gap:8px;margin-top:14px}
+.set{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:56px;padding:10px 14px;border:0;border-top:1px solid var(--border);font-size:15px;width:100%;background:none;text-align:left;color:var(--text)}.srow:first-child{border-top:0}
+.srow small{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:1.4}.sv{color:var(--muted);font-size:13px;flex:none}.srow.ruim{color:var(--red)}.srow.aqui{color:var(--acc-t)}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;font-weight:500;white-space:nowrap;background:var(--soft);color:var(--acc-t);flex:none}.pill.az{background:rgb(96 165 250/.14);color:#7db4fb}.claro .pill.az{color:#1d4ed8}
+.tgl{flex:none;width:46px;height:28px;border-radius:99px;background:var(--forte);position:relative}.tgl::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff}.tgl.on{background:var(--accent)}.tgl.on::after{transform:translateX(18px)}
+/* biblioteca */
+.liv{display:flex;gap:14px;margin-bottom:10px}.capa{flex:none;width:64px;height:92px;border-radius:6px 10px 10px 6px;padding:8px 7px 7px 11px;display:flex;align-items:flex-end;font:500 11px/1.15 var(--f-book);color:#fff;box-shadow:inset 6px 0 0 rgb(0 0 0/.25)}.liv>span:last-child{display:grid;gap:5px;align-content:start;justify-items:start}.liv b{font:600 17px/1.25 var(--f-book)}
+.linha{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,var(--hero-a),var(--hero-b) 80%);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));border-radius:18px;padding:11px 12px 11px 14px;margin-bottom:12px}.linha>svg{color:var(--acc-t)}.linha>span{flex:1}.linha b{display:block;font-weight:600;font-size:15px}.linha .bt{width:auto;min-height:44px;font-size:14px;padding:8px 14px}
+/* conta */
+.arte{display:block;width:100%;max-width:330px;margin:4px auto 6px}
+.nome{font:600 24px/1.2 var(--f-book);margin:6px 2px 12px;text-wrap:balance}
+.pto{display:flex;gap:12px;padding:10px 2px}.pto svg{color:var(--acc-t);margin-top:1px}.pto b{display:block;font-weight:600}
+.eu{display:flex;align-items:center;gap:13px}.eu .av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 19px var(--f-book);color:#fff;background:#1f6b5b}
+.sit{display:flex;gap:12px;align-items:center;margin-top:10px}.sit .nv{position:static}.sit .nv::after{display:none}.sit b{display:block;font-weight:600}
+.fio{height:5px;border-radius:5px;background:var(--forte);overflow:hidden;margin-top:9px}.fio i{display:block;height:100%;background:var(--accent);border-radius:5px;min-width:5px}
+/* escrever */
+.papel{background:#efe3c4;color:#3a2f1c;border-radius:16px;padding:22px 20px 34px;font:17px/1.7 var(--f-book)}
+.papel h3{margin:0 0 14px;text-align:center;font:600 22px/1.3 var(--f-book)}.papel p{margin:0 0 .7em}.papel [contenteditable]{outline:0;border-radius:6px;min-height:1.7em}.papel [contenteditable]:focus{box-shadow:0 0 0 2px #c9a45a}
+.card{border:1px solid var(--accent);background:var(--surface);border-radius:18px;padding:13px 14px;margin-bottom:12px}.card b{display:block;font-weight:600;font-size:15px}.card p{margin:3px 0 10px;color:var(--muted);font-size:14px}.card.ruim{border-color:var(--red)}
+.dois{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.dois .bt{min-height:44px;font-size:14px;padding:6px 8px;line-height:1.2}
+.versao{background:#efe3c4;color:#3a2f1c;border-radius:14px;padding:12px 14px;margin-bottom:10px}.versao header{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px;font-weight:600}.versao header em{font-style:normal;font-weight:600;font-size:12.5px;background:#a86b12;color:#fff;border-radius:99px;padding:2px 9px;flex:none}.versao p{margin:8px 0 0;font:15.5px/1.6 var(--f-book)}.versao mark{background:#f2c15c;color:inherit;border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}.versao .bt{margin-top:11px;background:#a86b12;color:#fff;min-height:44px}
+/* imagens */
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:16px;overflow:hidden}.gal button{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--raised);overflow:hidden}.fig{display:block;width:100%;height:100%}
+.gal .mini .fig{filter:blur(2.5px);transform:scale(1.06)}.gal u{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:rgb(0 0 0/.65);color:#fff;display:grid;place-items:center}.gal u svg{width:16px;height:16px}
+.gal .sem{display:grid;place-content:center;justify-items:center;gap:6px;color:var(--muted);font-size:13px;line-height:1.25;padding:8px;box-shadow:inset 0 0 0 1px var(--border)}
+/* menus */
+.fundo{position:absolute;inset:0;z-index:7;background:rgb(0 0 0/.45);border:0;width:100%}
+.pop{position:absolute;z-index:8;top:54px;right:8px;min-width:250px;border:1px solid var(--border);border-radius:16px;background:var(--painel);-webkit-backdrop-filter:var(--desf);backdrop-filter:var(--desf);box-shadow:0 14px 34px rgb(0 0 0/.5);overflow:hidden}
+.pop button{width:100%;min-height:46px;display:flex;align-items:center;gap:13px;padding:0 15px;background:none;border:0;border-top:1px solid var(--border);text-align:left;font-size:15px;color:var(--text)}.pop button:first-child{border-top:0}.pop svg{width:19px;height:19px;color:var(--muted)}.pop em{margin-left:auto;font-style:normal;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--acc-t)}
+.folha{position:absolute;inset:auto 0 0;z-index:8;max-width:560px;margin:0 auto;border-radius:26px 26px 0 0;border-top:1px solid var(--forte);background:var(--raised);padding:10px 14px 18px;max-height:90%;overflow-y:auto;scrollbar-width:none}
+.folha::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--forte);margin:0 auto 12px}.folha h5{margin:0 4px 6px;font-size:17px;font-weight:600}.folha>p{margin:0 4px 12px;color:var(--muted);font-size:14.5px}.folha .bt.g{background:var(--surface);border:1px solid var(--border)}.folha .bt small{display:block;font-weight:400;font-size:13px;color:var(--muted)}.folha .set{margin-bottom:4px}
+.gjan{border:1.5px dashed var(--forte);border-radius:16px;padding:14px;margin-bottom:12px}.gjan dl{margin:0;display:grid;gap:10px}.gjan dt{color:var(--muted);font-size:13px}.gjan dd{margin:1px 0 0;font-size:15px}
+.aviso{position:absolute;z-index:14;left:50%;transform:translateX(-50%);bottom:98px;background:var(--text);color:var(--bg);border-radius:12px;padding:10px 15px;font-size:14px;width:max-content;max-width:calc(100% - 40px);text-align:center}
+@media(min-width:760px){.escolhas,.vai{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px 44px}}
+@media(max-width:999px){.par{width:100%;max-width:560px;margin:0 auto}.do-cel .tela{max-width:430px;width:100%;margin:0 auto}}
+@media(min-width:1000px){
+  h1{font-size:44px}.pag{padding-top:34px;gap:22px}
+  .par{grid-template-columns:384px minmax(0,1fr);gap:28px}.troca{display:none}
+  .par[data-ativo] .ap,.par[data-ativo] .ctl{display:grid!important}.par[data-ativo] .jan{display:flex!important}.ver{display:none}.telas{justify-content:space-between;gap:6px}.telas button{padding:8px 12px;font-size:14px}.do-pc{grid-row:1;grid-column:2;grid-template-rows:1fr auto auto}.do-cel .tela{height:786px}
+}
+@media(max-width:390px){.barra{--p:60px;gap:7px;left:8px;right:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="pag">
+  <div class="cab">
+    <h1>Os mesmos livros no celular e no computador</h1>
+    <p>Os dois aparelhos desta prévia funcionam e conversam entre si. Toque numa situação abaixo, ou desligue a internet de um deles e escreva nos dois. Livros e conta são de exemplo, e nada aqui usa o Google de verdade.</p>
+  </div>
+  <section><div class="telas" id="telas"></div><p class="dizer" id="diz-tela" aria-live="polite"></p></section>
+  <section class="par" id="par">
+    <div class="tri troca" id="troca"></div>
+    <div class="ap do-cel"><div class="fone tela" id="cel"></div><div class="ctl" id="ctl-cel"></div></div>
+    <div class="ap do-pc"><div class="jan"><header><i></i><i></i><i></i><span>BookStation no computador</span></header><div class="fone tela pc" id="pc"></div></div><div class="ctl" id="ctl-pc"></div><div class="drive" id="drive"></div></div>
+  </section>
+  <div class="escolhas">
+    <section class="escolha"><h2>Os dois mudaram o mesmo capítulo</h2><div class="tri" id="op-conf"></div><p class="dizer" id="diz-conf"></p><button class="ver" data-ver>Ver no aparelho</button><p class="dizer">Se foram capítulos ou fichas diferentes, entram os dois sozinhos, em qualquer opção.</p></section>
+    <section class="escolha"><h2>Imagens</h2><div class="tri" id="op-imgs"></div><p class="dizer" id="diz-imgs"></p><button class="ver" data-ver>Ver no aparelho</button></section>
+    <section class="escolha"><h2>Quando o Google pede um toque</h2><div class="tri" id="op-toque"></div><p class="dizer" id="diz-toque"></p><button class="ver" data-ver>Ver no aparelho</button><p class="dizer">Sem servidor nosso, o Google libera o acesso por cerca de 1 hora por vez. Depois pede um toque para continuar. Sem o toque, o app funciona igual e guarda tudo no aparelho.</p></section>
+    <section class="escolha"><h2>Quem é o dono do projeto no Google</h2><div class="tri" id="op-dono"></div><p class="dizer" id="diz-dono"></p><button class="ver" data-ver>Ver no aparelho</button></section>
+    <section class="escolha"><h2>Tema</h2><div class="tri" id="op-tema"></div></section>
+    <section class="escolha"><h2>Gostou assim?</h2><button class="copiar" id="copiar">Copiar minha escolha</button></section>
+  </div>
+  <div class="vai">
+    <section><h2>Vai para os dois aparelhos</h2><ul>
+      <li>Livros, capítulos, cenas, rascunhos e ideias</li>
+      <li>Fichas, relações e guia do livro</li>
+      <li>Histórico dos capítulos</li>
+      <li>Onde você parou de ler e os marcadores</li>
+      <li>A Lixeira<small>Excluir num aparelho exclui no outro, com os mesmos 30 dias para recuperar.</small></li></ul></section>
+    <section><h2>Fica em cada aparelho</h2><ul>
+      <li>Tema, vidro fosco e tamanho da letra da leitura<small>O que é bom na tela pequena não é bom na grande.</small></li>
+      <li>A Comunidade de exemplo<small>As telas dela prometem que nada sai do aparelho.</small></li>
+      <li>O backup em arquivo<small>Continua existindo, com ou sem conta.</small></li>
+      <li>Entrar com a conta é opcional<small>Quem não entrar usa o app como hoje.</small></li></ul></section>
+  </div>
+</main>
+<script>
+{
+const P={"voltar":"<path d=\"M15 5l-7 7 7 7\"/>","opcoes":"<circle cx=\"12\" cy=\"5\" r=\"1.3\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\"/><circle cx=\"12\" cy=\"19\" r=\"1.3\"/>","livro":"<path d=\"M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z\"/><path d=\"M12 6v14\"/>","lista":"<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01\"/>","pessoa":"<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4 4.5-6 8-6s7 2 8 6\"/>","casa":"<path d=\"M3 11.5L12 4l9 7.5\"/><path d=\"M5.5 10v10h13V10\"/>","mais":"<path d=\"M12 5v14M5 12h14\"/>","caneta":"<path d=\"M4 20h4L19 9l-4-4L4 16z\"/><path d=\"M14 6l4 4\"/>","ideia":"<path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>","clima":"<path d=\"M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z\"/>","baixar":"<path d=\"M12 4v12M7 11l5 5 5-5M5 20h14\"/>","nuvemok":"<path d=\"M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z\"/><path d=\"M9.3 13.2l2 2 3.6-3.8\"/>","nuvemvai":"<path d=\"M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z\"/><path d=\"M12 15.6v-4.4M10 13l2-2 2 2\"/>","nuvemtoque":"<path d=\"M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z\"/><path d=\"M12 10.4v2.6M12 15.4h.01\"/>","nuvemfora":"<path d=\"M9 5.3A6 6 0 0 1 17.5 10a4 4 0 0 1 2.7 6.4M16.5 18H7a4.3 4.3 0 0 1-1-8.500M4 4l16 16\"/>","celular":"<rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2\"/><path d=\"M11 18h2\"/>","computador":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"11\" rx=\"1.500\"/><path d=\"M2 20h20\"/>","wifi":"<path d=\"M3 9.500a13 13 0 0 1 18 0M6.200 13a8.300 8.300 0 0 1 11.600 0M9.300 16.300a4 4 0 0 1 5.400 0M12 19.500h.01\"/>","semwifi":"<path d=\"M3 9.500a13 13 0 0 1 4.500-2.900M11 5.900a13 13 0 0 1 10 3.600M6.200 13a8.300 8.300 0 0 1 3.600-2.100M9.300 16.300a4 4 0 0 1 5.400 0M12 19.500h.01M4 4l16 16\"/>","cadeado":"<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>","relogio":"<circle cx=\"12\" cy=\"12\" r=\"8.500\"/><path d=\"M12 7.500V12l3 2\"/>","ajuda":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .800-1 1.700M12 16.500h.01\"/>","ajustes":"<path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/>","globo":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.500 2.700 3.800 5.700 3.800 9s-1.300 6.300-3.800 9c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3z\"/>","busca":"<circle cx=\"11\" cy=\"11\" r=\"6.500\"/><path d=\"M16 16l4.500 4.500\"/>"};
+const IMG=[{"id":"farol","t":"Farol ao entardecer","w":120,"h":80,"s":"<path fill=\"#33506e\" d=\"M0 0h120v80H0z\"/><path fill=\"#7d5d7c\" d=\"M0 26h120v54H0z\"/><path fill=\"#d98358\" d=\"M0 42h120v38H0z\"/><circle cx=\"28\" cy=\"52\" r=\"8\" fill=\"#ffdca3\"/><path fill=\"#ffe9b0\" opacity=\".38\" d=\"M92 18 20 2v22z\"/><path fill=\"#23455c\" d=\"M0 56h120v24H0z\"/><path stroke=\"#f0b27c\" stroke-width=\"1.2\" d=\"M18 60h22M22 64h15M14 69h26\"/><path fill=\"#1a2230\" d=\"M60 80q8-20 24-22l36-7v29z\"/><path fill=\"#f3ead8\" d=\"m87 58 3-36h10l3 36z\"/><path fill=\"#cdbb9c\" d=\"M96 22h4l3 36h-6z\"/><path fill=\"#b5432f\" d=\"m89.300 30h11.400l.5 7H88.700zM88 45h14l.6 7H87.500z\"/><path fill=\"#ffe08a\" d=\"M91 15h8v7h-8z\"/><path fill=\"#7a2b20\" d=\"m88 15 7-7 7 7z\"/><path fill=\"#2c2226\" d=\"M87 21h16v2H87z\"/>"},{"id":"mar","t":"O mar recuado","w":120,"h":76,"s":"<path fill=\"#cfd9d3\" d=\"M0 0h120v76H0z\"/><path fill=\"#e6dfc6\" d=\"M0 14h120v14H0z\"/><path fill=\"#4f7c86\" d=\"M0 25h120v7H0z\"/><path fill=\"#c9ad7d\" d=\"M0 31h120v45H0z\"/><g fill=\"none\" stroke=\"#a48757\" stroke-width=\"1.700\"><path d=\"M2 76Q30 50 66 32M18 76Q44 52 74 32M36 76Q58 54 82 32M56 76Q72 55 90 32M78 76Q88 56 99 32M100 76q3-22 8-44\"/></g><path stroke=\"#5f3a1d\" stroke-width=\"3\" stroke-linecap=\"round\" d=\"m66 66 10-31\"/><path fill=\"#6f4524\" d=\"M74 38q-1-10 5-16 5 8-1 17z\"/><path fill=\"#8d7146\" d=\"M58 66q8-4 17 0-8 4-17 0z\"/>"},{"id":"cais","t":"Cais com neblina","w":120,"h":80,"s":"<path fill=\"#b4bfc1\" d=\"M0 0h120v80H0z\"/><path fill=\"#9facaf\" d=\"M0 34q30-10 60-3t60-5v54H0z\"/><path fill=\"#8a9a9e\" d=\"M0 46h120v34H0z\"/><path fill=\"#5d5347\" d=\"M40 80l14-36h8l22 36z\"/><path stroke=\"#463e35\" stroke-width=\"1.200\" d=\"M52 50h13M50 55h18M48 61h24M45 68h31M42 76h39\"/><path fill=\"#3c352d\" d=\"M50 38h3v14h-3zM62 38h3v14h-3zM43 48h4v24h-4zM76 48h4v24h-4z\"/><path fill=\"#4d6a70\" d=\"M90 52h24l-4 7H94z\"/><path stroke=\"#4a4339\" stroke-width=\"1.200\" d=\"M102 52V36\"/><path fill=\"#dfe6e6\" opacity=\".55\" d=\"M0 38q24-9 50-2t70-4v9q-38 7-68 3T0 47z\"/><path fill=\"#e9eeee\" opacity=\".4\" d=\"M0 58q30-6 58 0t62-3v8q-34 5-62 1T0 67z\"/>"},{"id":"iracema","t":"Iracema","w":80,"h":100,"s":"<path fill=\"#6f858c\" d=\"M0 0h80v100H0z\"/><path fill=\"#8399a0\" d=\"M0 62q20-10 40-4t40-6v48H0z\"/><path fill=\"#7a3b2a\" d=\"M4 100q4-25 28-29h18q23 4 27 29z\"/><path fill=\"#612c1f\" d=\"M50 71q23 4 27 29H56z\"/><path fill=\"#a06a47\" d=\"M33 56h16v14q-8 8-16 0z\"/><path fill=\"#e9dcc0\" d=\"m30 70 11 11 11-11 4 4-15 14-15-14z\"/><ellipse cx=\"41\" cy=\"42\" rx=\"15.500\" ry=\"19\" fill=\"#b98058\"/><path fill=\"#a56f4a\" d=\"M44 23.300q12.500 3 12.500 18.700T44 60.700q7-9 7-19t-7-18.400z\"/><path fill=\"#d9d4c9\" d=\"M24 48q-5-34 17-35 23 1 17 36-1-14-9-20-12 5-21 3-4 6-4 16z\"/><path fill=\"#c2bcaf\" d=\"M56 44q6 14 3 30-1 8-6 8 3-18 0-32z\"/><path stroke=\"#5b3a27\" stroke-width=\"1.400\" fill=\"none\" stroke-linecap=\"round\" d=\"M31 38q3-2 6 0M44 38q3-2 6 0M40 43l-1.500 7h3M35 55q6 3 12 0\"/><circle cx=\"34.500\" cy=\"42.500\" r=\"1.600\" fill=\"#26170f\"/><circle cx=\"47.500\" cy=\"42.500\" r=\"1.600\" fill=\"#26170f\"/>"},{"id":"lia","t":"Lia","w":80,"h":100,"s":"<path fill=\"#2f6b63\" d=\"M0 0h80v100H0z\"/><path fill=\"#e2b04f\" d=\"M10 100q4-22 24-26h14q20 4 23 26z\"/><path fill=\"#c4933a\" d=\"M48 74q20 4 23 26H54z\"/><path fill=\"#7f5032\" d=\"M34 58h14v16q-7 6-14 0z\"/><path fill=\"#2a1a12\" d=\"M22 46q-2-28 19-29 22 1 19 29l3 34q-7 3-9-1l-2-31H30l-2 31q-3 4-9 1z\"/><ellipse cx=\"41\" cy=\"43\" rx=\"14\" ry=\"17\" fill=\"#94603e\"/><path fill=\"#2a1a12\" d=\"M27 40q2-17 14-17t14 17q-7-9-14-9t-14 9z\"/><path stroke=\"#4a2b18\" stroke-width=\"1.400\" fill=\"none\" stroke-linecap=\"round\" d=\"m41 44-1.200 5h2.600M35 54q6 5 12 0\"/><circle cx=\"35\" cy=\"43\" r=\"1.700\" fill=\"#1d110a\"/><circle cx=\"47\" cy=\"43\" r=\"1.700\" fill=\"#1d110a\"/><path fill=\"#e2594a\" d=\"M18 74h9v4h-9zM55 74h9v4h-9z\"/>"},{"id":"casaco","t":"Casaco de Iracema","w":80,"h":100,"s":"<path fill=\"#d8c7a2\" d=\"M0 0h80v100H0z\"/><path fill=\"none\" stroke=\"#6b5636\" stroke-width=\"2\" d=\"M40 17v-5q5 0 4-4t-7-2M26 24l14-7 14 7\"/><path fill=\"#7a3b2a\" d=\"M27 22l13 6 13-6 17 12-6 22-7-4 3 38H20l3-38-7 4-6-22z\"/><path fill=\"#632d1f\" d=\"m40 28 13-6 17 12-6 22-7-4 3 38H40z\"/><path fill=\"#94503b\" d=\"m27 22 13 6-6 20-10-20zM53 22l-13 6 6 20 10-20z\"/><path stroke=\"#4a2016\" stroke-width=\"1.200\" d=\"M40 48v42M25 66h10M46 66h10\"/><g fill=\"#e5c678\"><circle cx=\"37\" cy=\"54\" r=\"1.800\"/><circle cx=\"37\" cy=\"64\" r=\"1.800\"/><circle cx=\"37\" cy=\"74\" r=\"1.800\"/></g>"}];
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const $=s=>document.querySelector(s);
+const OP={
+ conf:[['junta','Guarda os dois','<b>Recomendado.</b> No capítulo fica o texto mais novo. O outro vai para o Histórico, com um aviso para você comparar e trocar. Nada se perde.'],['pergunta','Pergunta','Cada aparelho fica com o seu texto até você escolher. Você decide sempre, mas esse capítulo para de sincronizar enquanto não houver resposta.'],['novo','Vale o mais novo','O mais simples, mas o texto mais velho some. É como o CP Hub faz; para capítulo de livro, não recomendo.']],
+ imgs:[['todas','Vão junto','<b>Recomendado.</b> Ficam nos dois aparelhos e abrem sem internet. Os textos vão primeiro, as imagens depois. Elas já são diminuídas ao guardar.'],['abrir','Só ao abrir','A miniatura vai sempre; a inteira só desce quando você abre. Ocupa menos no celular, mas sem internet ela não abre. É a mais trabalhosa de construir.'],['nao','Não vão','Só os textos. Cada imagem fica onde entrou, e no outro aparelho aparece um aviso no lugar dela.']],
+ toque:[['linha','Linha na Biblioteca','<b>Recomendado.</b> Ao abrir o app, você vê que falta um toque antes de escrever em cima de um texto velho. No editor fica só a nuvem, para não atrapalhar.'],['nuvem','Só a nuvem','Mais discreto: só a nuvem do alto ganha um ponto. É fácil não ver e escrever em cima de um texto velho.']],
+ dono:[['novo','Um Gmail só dos apps','<b>Recomendado.</b> Quem entra vê esse e-mail como contato do app, e não o seu pessoal. O seu Gmail de hoje entra como segundo dono, para você nunca ficar trancado do lado de fora.'],['atual','Meu Gmail de hoje','Não precisa criar nada agora, mas o seu e-mail pessoal aparece como contato na janela do Google.']],
+ tema:[['escuro','Escuro'],['claro','Claro']]};
+const E={conf:'junta',imgs:'todas',toque:'linha',dono:'novo',tema:'escuro',cena:'escrever',ativo:'cel'};
+const LIVROS={farol:{t:'O farol de Iracema',g:'Drama',s:'Em escrita',c:'#1d4e5f,#0e2a33'},outono:{t:'Mais um dia de outono',g:'Romance',s:'Em revisão',c:'#6b2e2e,#331414'},contos:{t:'Contos da serra',g:'Fantasia',s:'Planejamento',c:'#2f5a2a,#142812'},mapa:{t:'O mapa sem norte',g:'Aventura',s:'Em escrita',c:'#3c3a6b,#1b1a36'}};
+const PAR=['Eram linhas. Longas, paralelas, como se alguém tivesse passado um ancinho enorme no fundo do mar durante a noite. E no fim das linhas, cravado na areia, estava o remo.'];
+const BASE='O mesmo remo. A mesma marca de faca no cabo.';
+const FRASES={cel:['Iracema não tocou nele. Contou os passos até a água e voltou.','Atrás dela, o farol piscou fora de hora.','Lia chamou do cais, mas o vento levou metade do nome.'],pc:['Ela arrancou o remo com as duas mãos, e a areia não fechou o buraco.','No cabo, embaixo da marca, havia uma segunda letra.','A maré ainda ia demorar seis horas.']};
+const NOME={cel:'celular',pc:'computador'},outro=k=>k==='cel'?'pc':'cel';
+let ultimo,min,cont,A,N,relogios=[],nasceu=0;
+const hh=()=>`${String(Math.floor(min/60)%24).padStart(2,'0')}:${String(min%60).padStart(2,'0')}`;
+const depois=(f,ms)=>{const n=nasceu;relogios.push(setTimeout(()=>{if(n===nasceu)f()},ms))};
+const aparelho=k=>({k,conta:true,net:true,toque:false,tela:'editor',menu:0,folha:null,livros:['farol','outono','contos'],fim:BASE,em:'14:02',v:1,base:1,anda:'',hora:'14:02',conf:null,frase:0,abertas:[]});
+function zera(){relogios.forEach(clearTimeout);relogios=[];nasceu++;min=14*60+31;cont=1;A={cel:aparelho('cel'),pc:aparelho('pc')};N={livros:['farol','outono','contos'],fim:BASE,em:'14:02',por:'pc',v:1,conf:null,hist:[],pisca:0,aps:['cel','pc']}}
+/* ---------- a sincronização de mentira ---------- */
+const liga=a=>a.conta&&a.net&&!a.toque;
+const pend=a=>a.conta&&a.v!==a.base;
+const parado=a=>N.conf?.modo==='pergunta'&&a.conf;
+function acerta(a,quando=0){
+ if(!liga(a)||a.anda||parado(a))return;
+ depois(()=>{if(!liga(a)||a.anda||parado(a))return;const mudei=a.v!==a.base,veio=N.v!==a.base||N.livros.some(l=>!a.livros.includes(l))||(N.conf&&!a.conf);if(!mudei&&!veio)return;
+  a.anda=mudei?'Guardando no Drive…':'Trazendo do Drive…';pinta(a);
+  depois(()=>{a.anda='';junta(a);desenha(a);lados();const o=A[outro(a.k)];acerta(o,500)},1100)},quando);
+}
+function junta(a){
+ const mudei=a.v!==a.base,veio=N.v!==a.base;a.livros=[...N.livros];a.hora=hh();
+ if(N.conf?.modo==='pergunta'&&!a.conf){a.conf=N.conf;if(mudei)anota(a);return}
+ if(N.conf&&!mudei){a.conf=N.conf;recebe(a);return}
+ if(mudei&&veio&&a.fim!==N.fim)return choque(a);
+ if(mudei){if(N.conf)N.conf.novo={fim:a.fim,em:a.em,de:a.k};Object.assign(N,{fim:a.fim,em:a.em,por:a.k,v:a.v,pisca:1});a.base=a.v}
+ else recebe(a);
+}
+function recebe(a){if(a.v!==N.v)a.novo=true;Object.assign(a,{fim:N.fim,em:N.em,v:N.v,base:N.v})}
+/** Quem ainda não escolheu pode continuar escrevendo: a comparação acompanha. */
+function anota(a){const x=[N.conf.novo,N.conf.velho].find(x=>x.de===a.k);x.fim=a.fim;x.em=a.em}
+function choque(a){
+ const aqui={fim:a.fim,em:a.em,de:a.k},la={fim:N.fim,em:N.em,de:N.por},novo=aqui.em>=la.em?aqui:la,velho=novo===aqui?la:aqui;
+ N.conf={modo:E.conf,novo,velho};a.conf=N.conf;
+ if(E.conf==='pergunta')return;
+ if(E.conf==='junta')N.hist.unshift({...velho,n:1});
+ Object.assign(N,{fim:novo.fim,em:novo.em,por:novo.de,v:++cont,pisca:1});recebe(a);
+}
+function escreve(a,t){a.fim=t;a.em=hh();a.v=++cont;min+=3;if(a.conf?.modo==='pergunta')anota(a);clearTimeout(a.espera);a.espera=setTimeout(()=>A[a.k]===a&&acerta(a),900)}
+function escolhe(a,de){const c=N.conf,x=c.novo.de===de?c.novo:c.velho,y=x===c.novo?c.velho:c.novo;N.hist=[{...y,n:1},...N.hist.filter(h=>h.fim!==y.fim&&h.fim!==x.fim)];N.conf=null;A.cel.conf=A.pc.conf=null;Object.assign(N,{fim:x.fim,em:hh(),por:a.k,v:++cont,pisca:1});min++;recebe(a);a.folha=null;desenha(a);avisa(a,`Ficou o texto do ${NOME[de]}. O outro está no Histórico.`);const o=A[outro(a.k)];if(o.v===o.base||c.modo==='pergunta')o.base=o.v=-1;desenha(o);acerta(o,600);lados()}
+/* ---------- situações ---------- */
+const CENAS={
+ antes:['Antes de entrar','Ajustes, hoje “Em breve”, ganha a entrada. Toque em <b>Conta Google</b> e siga até o fim.','cel',()=>{for(const k in A){A[k].conta=false;A[k].tela='ajustes'}N.livros=[];N.aps=[]}],
+ entrar:['Entrar','O que a pessoa lê antes de abrir a janela do Google.','cel',()=>{for(const k in A){A[k].conta=false;A[k].tela='conta'}N.livros=[];N.aps=[]}],
+ juntar:['Juntar na 1ª vez','O celular já entrou. O computador tem livros próprios e entra agora: nada é apagado, os livros se somam.','pc',()=>{A.cel.tela='biblioteca';Object.assign(A.pc,{conta:false,tela:'biblioteca',folha:'juntar',livros:['farol','mapa']});N.aps=['cel'];N.por='cel'}],
+ conta:['Conta ligada','A tela da conta: situação, aparelhos, o que vai junto e o espaço no Drive.','cel',()=>{A.cel.tela='conta';A.pc.tela='biblioteca'}],
+ escrever:['Escrever nos dois','Toque no texto e escreva, ou use <b>Escrever uma frase</b>. A nuvem do alto mostra o caminho até o outro aparelho.','cel',()=>{}],
+ conflito:['Mudou nos dois','O celular estava sem internet e os dois mexeram no mesmo capítulo. Troque a opção lá embaixo para comparar.','cel',()=>{const c={fim:`${BASE} ${FRASES.cel[0]}`,em:'14:20',de:'cel'},p={fim:`${BASE} ${FRASES.pc[0]}`,em:'14:27',de:'pc'};A.cel.frase=A.pc.frase=1;N.conf={modo:E.conf,novo:p,velho:c};if(E.conf==='junta')N.hist=[{...c,n:1}];Object.assign(N,{fim:p.fim,em:p.em,por:'pc',v:++cont});for(const k in A){const a=A[k];a.conf=N.conf;a.hora='14:28';recebe(a);if(E.conf==='pergunta')a.fim=(k==='cel'?c:p).fim}}],
+ toque:['Falta um toque','Passou mais de 1 hora. O computador já guardou texto novo, e o celular precisa de um toque para buscar.','cel',()=>{Object.assign(N,{fim:`${BASE} ${FRASES.pc[0]}`,em:'16:10',por:'pc',v:++cont});min=16*60+24;recebe(A.pc);A.pc.hora='16:10';A.pc.frase=1;Object.assign(A.cel,{tela:'biblioteca',toque:true})}],
+ semnet:['Sem internet','O celular escreveu sem internet. O texto espera no aparelho e vai sozinho quando a internet voltar: ligue em <b>Sem internet</b>, embaixo do celular.','cel',()=>{Object.assign(A.cel,{net:false,fim:`${BASE} ${FRASES.cel[0]}`,em:'14:29',v:++cont,frase:1})}],
+ imagens:['Imagens','As imagens entraram pelo celular. Veja como elas aparecem no computador em cada opção.','pc',()=>{A.cel.tela=A.pc.tela='imagens'}],
+ sair:['Sair','Os livros continuam no aparelho, a não ser que a pessoa peça para tirar.','cel',()=>{A.cel.tela='conta';A.cel.folha='sair';A.pc.tela='biblioteca'}]};
+const sobe=()=>$('#par').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+function vaiCena(c,rola){E.cena=c;zera();CENAS[c][3]();E.ativo=CENAS[c][2];A.cel.novo=A.pc.novo=false;tudo(true);if(rola&&innerWidth<1000)sobe()}
+/* ---------- telas ---------- */
+function situacao(a){
+ if(!a.conta)return null;
+ if(a.anda)return ['anda','nuvemvai',a.anda,'Pode continuar usando o app'];
+ if(!a.net)return ['fora','nuvemfora','Sem internet',pend(a)?'1 capítulo esperando neste aparelho':'Tudo guardado neste aparelho'];
+ if(a.toque)return ['toque','nuvemtoque','Falta um toque','O Google pede para continuar'];
+ if(a.conf)return ['conf','nuvemtoque',a.conf.modo==='pergunta'?'1 capítulo espera a sua escolha':'1 capítulo mudou nos dois',`Sincronizado às ${a.hora}`];
+ if(pend(a))return ['anda','nuvemvai','Guardando no Drive…','Pode continuar usando o app'];
+ return ['ok','nuvemok','Tudo no seu Drive',`Sincronizado às ${a.hora}`];
+}
+const nuvem=a=>{const s=situacao(a);return s?`<button class="ib nv ${s[0]}" data-nuvem aria-label="${esc(s[2])}. Abrir a conta Google">${I(s[1])}</button>`:''};
+const topo=(a,cima,t,volta,mais='')=>`<div class="topo">${volta?`<button class="ib back" aria-label="Voltar" data-ir="${volta}">${I('voltar')}</button>`:''}<div class="${volta?'':'so'}">${cima?`<span>${cima}</span>/`:''}<b>${t}</b></div>${mais}<span data-lugar>${nuvem(a)}</span><button class="ib" aria-label="Mais opções" data-menu>${I('opcoes')}</button></div>`;
+const barra=(a,on)=>{const fora=['biblioteca','conta','ajustes'].includes(a.tela);return `<div class="barra"><button class="casa ${on==='casa'?'on':''}" aria-label="Biblioteca" data-ir="biblioteca">${I('casa')}</button><div class="peca">${(fora?[['ideia','Ideias'],['caneta','Continuar','editor'],['busca','Buscar']]:[['lista','Capítulos','editor'],['livro','Painel'],['pessoa','Fichas','imagens']]).map(b=>`<button class="${!fora&&b[2]===a.tela?'on':''}" ${b[2]?`data-ir="${b[2]}"`:'data-aviso="Como é hoje"'}><i>${I(b[0])}</i>${b[1]}</button>`).join('')}</div><button class="maisb" aria-label="Criar" data-aviso="Como é hoje">${I('mais')}</button></div>`};
+const fig=m=>`<svg class="fig" role="img" aria-label="${esc(m.t)}" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="xMidYMid slice">${m.s}</svg>`;
+const pedeToque=a=>a.toque&&a.net&&a.conta;
+const T={
+ biblioteca:a=>topo(a,'','BookStation')+`<div class="scroll">${pedeToque(a)&&E.toque==='linha'?`<div class="linha">${I('nuvemtoque')}<span><b>Falta um toque</b><span class="meta">Para trazer o que mudou no ${NOME[outro(a.k)]}</span></span><button class="bt" data-continua>Continuar</button></div>`:''}${a.livros.map(k=>{const l=LIVROS[k];return `<button class="cd liv" ${k==='farol'?'data-ir="editor"':'data-aviso="Nesta prévia, só O farol de Iracema abre"'}><span class="capa" style="background:linear-gradient(160deg,${l.c})">${l.t}</span><span><b>${l.t}</b><span class="meta">${l.g}</span><span class="pill">${l.s}</span></span></button>`}).join('')}</div>`+barra(a,'casa'),
+ ajustes:a=>{const s=situacao(a);return topo(a,'Biblioteca','Ajustes','biblioteca')+`<div class="scroll"><div class="r">Sincronização e integrações</div><div class="set"><button class="srow" data-ir="conta"><span>Conta Google<small>${s?`${s[2]}. ${s[3]}`:'Os mesmos livros no celular e no computador'}</small></span><span class="sv">${s?'›':'Entrar ›'}</span></button><div class="srow"><span>IA dentro do app</span><span class="pill az">Em breve</span></div></div>
+  <div class="r">Armazenamento</div><div class="set"><div class="srow"><span>Espaço usado neste aparelho<small>3,9 MB são das imagens</small></span><span class="sv">4,6 MB</span></div>${['Fazer backup em arquivo','Restaurar backup'].map((t,i)=>`<button class="srow" data-aviso="${i&&a.conta?'Com a conta ligada, avisaria: vale para os dois aparelhos':'Como é hoje'}"><span>${t}</span><span class="sv">›</span></button>`).join('')}<button class="srow" data-aviso="Como é hoje"><span>Lixeira</span><span class="sv">0 itens ›</span></button></div>
+  <p class="meta" style="margin:8px 4px">${a.conta?'Seus livros ficam neste aparelho e no seu Drive.':'Seus livros ficam só neste aparelho. Faça backup de vez em quando.'}</p>
+  <div class="r">Personalização</div><div class="set"><div class="srow"><span>Vidro fosco</span><i class="tgl on"></i></div><div class="srow"><span>Tema<small>Vale só neste aparelho</small></span><span class="sv">${E.tema==='escuro'?'Escuro':'Claro'}</span></div></div></div>`+barra(a)},
+ conta:a=>{
+  if(!a.conta)return topo(a,'Ajustes','Conta Google','ajustes')+`<div class="scroll"><svg class="arte" viewBox="0 0 330 128" role="img" aria-label="Celular e computador ligados por uma nuvem"><path d="M70 70q50-56 95-44t95 38" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/><path d="M143 52h46a15 15 0 0 0 2-30 23 23 0 0 0-44-3 17 17 0 0 0-4 33z" fill="var(--accent)"/><path d="M157 37l7 7 13-14" fill="none" stroke="var(--on)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="46" width="42" height="76" rx="8" fill="var(--raised)" stroke="var(--forte)" stroke-width="2"/><rect x="44" y="56" width="30" height="54" rx="3" fill="#efe3c4"/><path d="M49 65h20M49 72h20M49 79h14M49 89h20M49 96h17" stroke="#a88f5a" stroke-width="2"/><rect x="214" y="50" width="92" height="60" rx="6" fill="var(--raised)" stroke="var(--forte)" stroke-width="2"/><rect x="221" y="57" width="78" height="46" rx="2" fill="#efe3c4"/><path d="M234 66h52M234 73h52M234 80h36M234 90h52" stroke="#a88f5a" stroke-width="2"/><path d="M204 114h112l-6 8H210z" fill="var(--forte)"/></svg>
+   <div class="nome">Comece no celular, continue no computador</div>
+   ${[['livro','Os textos ficam com você','Numa pasta do app, dentro do seu próprio Google Drive. Não passam por nós.'],['cadeado','O app só abre essa pasta','Não vê seus outros arquivos, e-mails nem fotos.'],['nuvemfora','Funciona sem internet','Você escreve igual, e tudo se acerta quando ela volta.']].map(p=>`<div class="pto">${I(p[0])}<span><b>${p[1]}</b><span class="meta">${p[2]}</span></span></div>`).join('')}
+   <div class="pilha"><button class="bt" data-folha="google">Entrar com o Google</button><button class="bt g" data-aviso="Abriria a política, já atualizada">Política de privacidade</button></div></div>`+barra(a);
+  const s=situacao(a),im=E.imgs;
+  return topo(a,'Ajustes','Conta Google','ajustes')+`<div class="scroll"><div class="cd"><div class="eu"><span class="av">E</span><span><b>Conta de exemplo</b><span class="meta" style="display:block">exemplo@gmail.com</span></span></div><div class="sit"><span class="nv ${s[0]}">${I(s[1])}</span><span><b>${s[2]}</b><span class="meta">${s[3]}</span></span></div><div class="pilha"><button class="bt ${pedeToque(a)?'':'g'}" ${pedeToque(a)?'data-continua':'data-agora'}>${pedeToque(a)?'Continuar':'Sincronizar agora'}</button></div></div>
+   ${a.conf?`<div class="r">Mudou nos dois aparelhos</div><div class="set"><button class="srow" data-ir="editor"><span>Cap. 2 · O mar recuado<small>O farol de Iracema</small></span><span class="sv">Ver ›</span></button></div>`:''}
+   <div class="r">Aparelhos</div><div class="set">${N.aps.map(k=>`<div class="srow"><span style="display:flex;gap:12px;align-items:center">${I(k==='cel'?'celular':'computador')}<span>${k===a.k?`Este ${NOME[k]}`:NOME[k][0].toUpperCase()+NOME[k].slice(1)}</span></span><span class="sv">hoje, ${A[k].hora}</span></div>`).join('')}</div>
+   <div class="r">O que vai junto</div><div class="set"><div class="srow"><span>Textos, fichas e ideias</span><span class="sv">Sempre</span></div><button class="srow" role="switch" aria-checked="${im!=='nao'}" data-imgs><span>Imagens<small>${{todas:'12 imagens, 3,9 MB, nos dois aparelhos',abrir:'Miniaturas; a inteira desce ao abrir',nao:'Cada uma fica só no aparelho onde entrou'}[im]}</small></span><i class="tgl ${im!=='nao'?'on':''}"></i></button></div>
+   <div class="r">Espaço no seu Drive</div><div class="cd"><b>${im==='nao'?'0,7':'4,6'} MB</b> <span class="meta">dos 15 GB grátis do Google</span><div class="fio"><i style="width:.1%"></i></div></div>
+   <div class="set" style="margin-top:20px"><button class="srow" data-folha="sair"><span>Sair da conta Google</span><span class="sv">›</span></button><button class="srow ruim" data-folha="apagar"><span>Apagar a cópia do Drive</span><span class="sv">›</span></button></div></div>`+barra(a)},
+ editor:a=>{const c=a.conf,o=c&&NOME[c.velho.de];
+  return topo(a,'Capítulos','Cap. 2','biblioteca',`<span class="salvo"><i></i>Salvo</span>`)+`<div class="scroll">${c?{junta:`<div class="card"><b>Este capítulo mudou nos dois aparelhos</b><p>Aqui está o texto do ${NOME[c.novo.de]}, das ${c.novo.em}, o mais novo. O do ${o} está guardado.</p><div class="dois"><button class="bt" data-folha="comparar">Comparar</button><button class="bt g" data-certo>Está certo assim</button></div></div>`,pergunta:`<div class="card"><b>Qual texto fica?</b><p>Este capítulo mudou no celular e no computador. Aqui você vê o do ${NOME[a.k]}. Até escolher, só ele fica sem sincronizar.</p><button class="bt" data-folha="comparar">Comparar e escolher</button></div>`,novo:`<div class="card ruim"><b>O texto do ${o} foi trocado</b><p>Ficou o do ${NOME[c.novo.de]}, das ${c.novo.em}, o mais novo. O outro não foi guardado.</p><button class="bt g" data-certo>Entendi</button></div>`}[c.modo]:''}<div class="papel" lang="pt-BR"><h3>O mar recuado</h3>${PAR.map(p=>`<p>${p}</p>`).join('')}<p contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Texto do capítulo, no ${NOME[a.k]}" data-fim>${esc(a.fim)}</p></div></div>`+barra(a)},
+ imagens:a=>topo(a,'Fichas','Imagens','biblioteca')+`<div class="scroll"><div class="gal">${IMG.map(m=>{const meu=a.k==='cel'||!a.conta||E.imgs==='todas'||a.abertas.includes(m.id);
+   return meu?`<button data-aviso="Abriria a página da imagem">${fig(m)}</button>`:E.imgs==='abrir'?`<button class="mini" data-abre="${m.id}" aria-label="Trazer ${esc(m.t)}">${fig(m)}<u>${I('baixar')}</u></button>`:`<button class="sem" data-aviso="Para ver aqui: ligue Imagens na Conta Google, ou traga num backup">${I('celular')}Está no celular</button>`}).join('')}</div><p class="meta" style="margin:12px 4px">${a.k==='cel'?'6 imagens, 1,9 MB neste aparelho.':{todas:'6 imagens, 1,9 MB neste aparelho.',abrir:'6 imagens. Toque para trazer a inteira do Drive.',nao:'6 imagens, nenhuma neste aparelho.'}[E.imgs]}</p></div>`+barra(a)};
+/* ---------- folhas ---------- */
+const marca=(t,o)=>{let i=0;while(i<t.length&&t[i]===o[i])i++;while(i&&/\S/.test(t[i-1]))i--;return i===t.length?esc(t):`${esc(t.slice(0,i))}<mark>${esc(t.slice(i))}</mark>`};
+const F={
+ google:a=>`<h5>Aqui abre a janela do Google</h5><p>Ela é do Google, não do app. A sua senha nunca passa pelo BookStation. A janela mostra:</p><div class="gjan"><dl><div><dt>A conta</dt><dd>Você escolhe qual usar. A mesma nos dois aparelhos.</dd></div><div><dt>A permissão</dt><dd>Ver e gerenciar os dados do próprio app no seu Drive</dd></div><div><dt>Contato do app</dt><dd>${E.dono==='novo'?'O Gmail só dos apps':'O seu Gmail pessoal'}</dd></div></dl></div><div class="pilha"><button class="bt" data-permitir>Permitir (de mentira)</button><button class="bt g" data-fecha>Cancelar</button></div>`,
+ juntar:a=>{const t=[...new Set([...N.livros,...a.livros])];return `<h5>Juntar os livros?</h5><p>Já há livros no seu Drive. Juntando, os dois aparelhos ficam com os ${t.length}. Nada é apagado.</p><div class="set">${t.map(k=>`<div class="srow"><span>${LIVROS[k].t}</span><span class="sv">${N.livros.includes(k)?a.livros.includes(k)?'nos dois':'vem do Drive':`deste ${NOME[a.k]}`}</span></div>`).join('')}</div><div class="pilha"><button class="bt" data-juntar>Juntar</button><button class="bt g" data-desiste>Agora não</button></div>`},
+ comparar:a=>{const c=a.conf,q=c.modo==='pergunta';return `<h5>O mar recuado</h5><p>O que está diferente aparece marcado.${q?' O texto que não ficar vai para o Histórico.':''}</p>${[c.novo,c.velho].map((x,i)=>`<div class="versao"><header><span>Do ${NOME[x.de]}, hoje às ${x.em}</span>${i||q?'':'<em>No capítulo</em>'}</header><p>${marca(x.fim,(i?c.novo:c.velho).fim)}</p>${q||i?`<button class="bt" data-escolhe="${x.de}">${q?'Ficar com este':'Trocar por este'}</button>`:''}</div>`).join('')}${q?'':'<div class="pilha"><button class="bt g" data-certo>Está certo assim</button></div>'}`},
+ historico:a=>`<h5>Histórico do capítulo</h5><p>O texto que perdeu a vez fica aqui, com o nome do aparelho.</p><div class="set">${N.hist.map(h=>`<button class="srow" data-aviso="Abriria a versão, com Restaurar"><span>Do ${NOME[h.de]}<small>hoje às ${h.em}</small></span><span class="pill">novo</span></button>`).join('')}<button class="srow" data-aviso="Como é hoje"><span>Cópia automática<small>ontem às 21:10</small></span><span class="sv">›</span></button></div>`,
+ sair:a=>`<h5>Sair da conta neste ${NOME[a.k]}?</h5><p>A cópia do Drive e o outro aparelho não mudam. Eles só param de se acertar com este.</p><div class="pilha"><button class="bt" data-sai="fica">Sair e manter os livros aqui</button><button class="bt g" data-sai="tira">Sair e tirar os livros daqui<small>Para aparelho emprestado. Só depois de tudo estar no Drive.</small></button><button class="bt g" data-fecha>Cancelar</button></div>`,
+ apagar:a=>`<h5>Apagar a cópia do Drive?</h5><p>Os livros continuam em cada aparelho, e os dois saem da conta. Entrando de novo, a cópia é refeita.</p><div class="pilha"><button class="bt" data-apaga>Apagar a cópia</button><button class="bt g" data-fecha>Cancelar</button></div>`};
+/* ---------- desenhar ---------- */
+function desenha(a,doAlto){
+ const el=$('#'+a.k),y=doAlto?0:el.querySelector('.scroll')?.scrollTop??0,foco=el.querySelector('[data-fim]')===document.activeElement&&!a.folha&&a.tela==='editor';
+ if(foco&&!a.conf&&el.querySelector('[data-fim]').textContent===a.fim)return pinta(a);
+ el.className=`fone tela ${a.k==='pc'?'pc':''} ${E.tema} ${a.tela==='editor'?'papelclaro':''}`;
+ el.innerHTML=T[a.tela](a)+(a.menu?`<button class="fundo" aria-label="Fechar" data-fecha style="background:none"></button><div class="pop">${(a.tela==='editor'?[['relogio','Histórico de versões','data-folha="historico"'],['livro','Ler']]:[]).concat(a.conta?[['nuvemvai','Sincronizar agora','data-agora',1]]:[],[['ajuda','Como usar']],a.tela==='ajustes'?[]:[['ajustes','Ajustes','data-ir="ajustes"']],[['globo','Comunidade']]).map(m=>`<button ${m[2]||'data-aviso="Como é hoje"'}>${I(m[0])}${m[1]}${m[3]?'<em>novo</em>':''}</button>`).join('')}</div>`:'')+(a.folha?`<button class="fundo" aria-label="Fechar" data-fecha></button><div class="folha" role="dialog" aria-label="Opções">${F[a.folha](a)}</div>`:'');
+ el.querySelector('.scroll').scrollTop=y;
+ if(foco){const p=el.querySelector('[data-fim]');p.focus({preventScroll:true});getSelection().selectAllChildren(p);getSelection().collapseToEnd()}
+}
+/** Só a nuvem, para não atrapalhar quem está escrevendo. */
+function pinta(a){const l=$(`#${a.k} [data-lugar]`);if(l)l.innerHTML=nuvem(a);if(['conta','ajustes'].includes(a.tela)&&!a.folha)desenha(a);lados()}
+function lados(){
+ A[E.ativo].novo=false;
+ for(const k in A){const a=A[k];$('#ctl-'+k).innerHTML=`<button data-net="${k}" class="${a.net?'':'fora'}" aria-pressed="${!a.net}">${I(a.net?'wifi':'semwifi')}${a.net?'Com internet':'Sem internet'}</button><button data-frase="${k}">${I('caneta')}Escrever uma frase</button>`}
+ $('#troca').innerHTML=['cel','pc'].map(k=>`<button data-ativo="${k}" class="${E.ativo===k?'on':''}" aria-pressed="${E.ativo===k}">${I(NOME[k])}${NOME[k][0].toUpperCase()+NOME[k].slice(1)}${A[k].novo?'<em role="img" aria-label="chegou texto novo"></em>':''}</button>`).join('');
+ $('#par').dataset.ativo=E.ativo;
+ const cheio=N.livros.length;
+ const html=`<h2>${I('clima')}No Drive da pessoa</h2><p>${cheio?'Pasta escondida: não aparece na lista do Drive, só o BookStation abre.':'Ainda vazio. Ninguém entrou com a conta.'}</p>${cheio?`<ul>${N.livros.map(k=>`<li><span>${LIVROS[k].t}</span><span>${k==='farol'?`${N.em}, pelo ${NOME[N.por]}`:'ontem'}</span></li>`).join('')}<li><span>Imagens</span><span>${E.imgs==='nao'?'não vão':'12 arquivos, 3,9 MB'}</span></li></ul>`:''}`;if(html!==ultimo){$('#drive').innerHTML=ultimo=html;if(N.pisca)$('#drive li')?.classList.add('novo')}N.pisca=0;
+}
+function opcoes(){
+ for(const k in OP){$(`#op-${k}`).innerHTML=OP[k].map(o=>`<button data-k="${k}" data-v="${o[0]}" class="${E[k]===o[0]?'on':''}" aria-pressed="${E[k]===o[0]}">${o[1]}</button>`).join('');const d=$(`#diz-${k}`);if(d)d.innerHTML=OP[k].find(o=>o[0]===E[k])[2]}
+ $('#telas').innerHTML=Object.keys(CENAS).map(c=>`<button data-cena="${c}" class="${E.cena===c?'on':''}" aria-pressed="${E.cena===c}">${CENAS[c][0]}</button>`).join('');$('#diz-tela').innerHTML=CENAS[E.cena][1];
+}
+function tudo(doAlto){desenha(A.cel,doAlto);desenha(A.pc,doAlto);lados();opcoes()}
+function avisa(a,t){const el=$('#'+a.k);el.querySelector('.aviso')?.remove();el.insertAdjacentHTML('beforeend',`<div class="aviso" role="status">${esc(t)}</div>`);clearTimeout(a.tempo);a.tempo=setTimeout(()=>el.querySelector('.aviso')?.remove(),2800)}
+function liga1(a){a.conta=true;a.folha=null;if(!N.aps.includes(a.k))N.aps.push(a.k)}
+/* ---------- toques ---------- */
+document.addEventListener('input',e=>{const p=e.target.closest('[data-fim]');if(!p)return;const a=A[p.closest('.fone').id];escreve(a,p.textContent);pinta(a)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest?.('[data-fim]'))e.preventDefault();if(e.key==='Escape')for(const k in A)if(A[k].menu||A[k].folha){A[k].menu=0;A[k].folha=null;desenha(A[k])}});
+document.addEventListener('paste',e=>{if(!e.target.closest?.('[data-fim]'))return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\s+/g,' '))});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cena)return vaiCena(d.cena,true),$(`[data-cena="${d.cena}"]`).focus({preventScroll:true});
+ if(d.ver!==undefined)return sobe();
+ if(d.ativo){E.ativo=d.ativo;return lados()}
+ if(d.k){E[d.k]=d.v;if(d.k==='conf')vaiCena('conflito');else if(d.k==='toque')vaiCena('toque');else if(d.k==='imgs')vaiCena('imagens');else if(d.k==='dono'){vaiCena('entrar');A.cel.folha='google';desenha(A.cel)}else tudo();return $(`[data-k="${d.k}"][data-v="${d.v}"]`).focus({preventScroll:true})}
+ if(d.net){const a=A[d.net];a.net=!a.net;desenha(a);lados();$(`[data-net="${d.net}"]`).focus({preventScroll:true});if(a.net)acerta(a,300);return}
+ if(d.frase){const a=A[d.frase];if(!a.livros.includes('farol'))return avisa(a,'Os livros saíram deste aparelho');a.folha=null;a.menu=0;a.tela='editor';const f=FRASES[a.k][a.frase++%3];escreve(a,`${a.fim.trim()} ${f}`);desenha(a);const s=$('#'+a.k+' .scroll');s.scrollTop=s.scrollHeight;return pinta(a)}
+ const el=b.closest('.fone');if(!el)return;const a=A[el.id];
+ if(d.fecha!==undefined){a.menu=0;a.folha=null;return desenha(a)}
+ if(d.menu!==undefined){a.menu=!a.menu;return desenha(a)}
+ const doMenu=a.menu;a.menu=0;
+ if(d.aviso){if(doMenu)desenha(a);return avisa(a,d.aviso)}
+ if(d.folha){a.folha=d.folha;return desenha(a)}
+ if(d.ir){a.tela=d.ir;a.folha=null;return desenha(a,true)}
+ if(d.nuvem!==undefined){a.tela='conta';return desenha(a,true)}
+ if(d.continua!==undefined){a.toque=false;desenha(a);avisa(a,'A janela do Google abre e costuma fechar sozinha');return acerta(a,900)}
+ if(d.agora!==undefined){if(a.toque){a.toque=false}desenha(a);avisa(a,a.net?a.conf?.modo==='pergunta'?'Falta escolher qual texto fica':'Conferindo o Drive':'Sem internet. Fica para quando ela voltar.');return acerta(a,300)}
+ if(d.imgs!==undefined){E.imgs=E.imgs==='nao'?'todas':'nao';opcoes();desenha(A.cel);desenha(A.pc);return lados()}
+ if(d.abre){a.abertas.push(d.abre);desenha(a);return avisa(a,a.net?'Trouxe a imagem do Drive':'Sem internet')}
+ if(d.permitir!==undefined){if(N.livros.length&&a.livros.length){a.folha='juntar';return desenha(a)}
+  liga1(a);a.tela='conta';if(!N.livros.length){N.livros=[...a.livros];Object.assign(N,{fim:a.fim,em:hh(),por:a.k,v:a.v,pisca:1});a.base=a.v;a.hora=hh()}else acerta(a,200);desenha(a,true);lados();return avisa(a,`Pronto. Agora entre com a mesma conta no ${NOME[outro(a.k)]}.`)}
+ if(d.juntar!==undefined){N.livros=[...new Set([...N.livros,...a.livros])];a.livros=[...N.livros];liga1(a);a.tela='biblioteca';a.hora=hh();a.base=a.v===N.v?a.v:a.base;N.pisca=1;desenha(a,true);lados();avisa(a,`Juntou: ${a.livros.length} livros nos dois aparelhos`);return acerta(A[outro(a.k)],700)}
+ if(d.desiste!==undefined){a.folha=null;desenha(a);return avisa(a,'Continua sem a conta neste aparelho')}
+ if(d.certo!==undefined){N.conf=null;A.cel.conf=A.pc.conf=null;a.folha=null;const o=A[outro(a.k)];desenha(a);desenha(o);return lados()}
+ if(d.escolhe)return escolhe(a,d.escolhe);
+ if(d.sai){a.conta=false;a.folha=null;a.conf=null;N.aps=N.aps.filter(k=>k!==a.k);if(d.sai==='tira')a.livros=[];a.tela=d.sai==='tira'?'biblioteca':'ajustes';desenha(a,true);lados();return avisa(a,d.sai==='tira'?'Os livros saíram deste aparelho e continuam no Drive':'Saiu. Os livros continuam aqui.')}
+ if(d.apaga!==undefined){N.livros=[];N.aps=[];N.conf=null;for(const k in A)Object.assign(A[k],{conta:false,conf:null,folha:null});a.tela='ajustes';if(A[outro(a.k)].tela==='conta')A[outro(a.k)].tela='ajustes';tudo();return avisa(a,'Cópia apagada. Os livros continuam nos aparelhos.')}
+ if(doMenu)desenha(a);
+});
+$('#copiar').onclick=async()=>{const n=k=>OP[k].find(o=>o[0]===E[k])[1];const t=`Escolhi a sincronização (F10): mudou nos dois "${n('conf')}", imagens "${n('imgs')}", aviso do toque "${n('toque')}", dono do projeto "${n('dono')}".`;const b=$('#copiar');try{await navigator.clipboard.writeText(t);b.textContent='Copiado. Cole na conversa.'}catch{b.textContent=t}setTimeout(()=>b.textContent='Copiar minha escolha',4000)};
+vaiCena('escrever');
+}
+</script>
+</body>
+</html>

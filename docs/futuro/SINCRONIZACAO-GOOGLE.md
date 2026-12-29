@@ -1,4 +1,6 @@
-# Sincronização com a conta Google (ideia, 18/11/2026)
+# Sincronização com a conta Google (F10; ideia de 18/11/2026)
+
+**Situação (29/12/2026):** prévia pronta (P12, https://claude.ai/artifact/UruHCFcaP8uoHHcuxeAQ7S), aguardando aprovação. Nada construído.
 
 ## A ideia
 Entrar com a conta Google para ter os mesmos livros no celular e no computador (PWA instalado
@@ -19,10 +21,9 @@ nos dois), do jeito que o CP Hub já faz.
 Boa ideia. Esse Gmail vira o **dono** dos projetos no Google Cloud (onde se cria o "login com Google").
 - **Um projeto do Google Cloud por app** (BookStation separado do CP Hub), todos no mesmo Gmail.
   Assim um não afeta o outro, coerente com a regra de manter os dois independentes.
-- Cada projeto tem uma **tela de consentimento** (nome do app, logo, link da política de privacidade).
-  Enquanto está "em teste", só até 100 pessoas cadastradas como testadoras conseguem entrar. Para abrir
-  ao público, o Google pede uma **verificação** (simples para o escopo da pasta do app; precisa de
-  política de privacidade e de um domínio/site do app).
+- Cada projeto tem uma **tela de consentimento** (nome do app, contato, link da política de privacidade). Enquanto está **"em teste"**,
+  só até 100 pessoas cadastradas entram, e a permissão **vence a cada 7 dias**. Por isso, depois de testar, **publicar** o projeto.
+  A permissão da pasta do app é das simples ("não sensível") e não passa pela revisão pesada; para mostrar nome e logo na janela, o Google pede uma conferência da marca.
 - O mesmo Gmail pode ser dono da conta da IA (ver `IA.md`) e de um Supabase/Firebase (ver `COMUNIDADE.md`).
 
 ## Atenção sobre o CP Hub
@@ -32,3 +33,33 @@ quem usa o CP Hub precisaria entrar de novo. **Nada disso será feito agora** e 
 ## Para a comunidade
 Se a comunidade existir, o login Google serve para as duas coisas: sincronizar (Drive da pessoa)
 e entrar na comunidade (servidor). São permissões separadas, pedidas só quando a pessoa usar cada uma.
+
+## O que foi conferido para a prévia (29/12/2026)
+- **O acesso do Google dura cerca de 1 hora** e, sem servidor nosso, só se renova com um toque da pessoa: o Google não deixa mais renovar sozinho.
+  Por isso a prévia tem a situação "Falta um toque". Sem o toque, o app funciona igual e guarda tudo no aparelho.
+- O CP Hub já funciona assim (login no navegador, espera uns segundos depois de cada mudança, confere ao abrir, ao voltar e a cada 5 minutos).
+  Lá, no mesmo item mudado nos dois, **vale o mais novo e o outro se perde**. Para capítulo de livro a sugestão é outra: guardar os dois.
+- Os dois apps ficam no mesmo endereço (`leoemfs.github.io`), mas com projetos do Google, pastas do Drive e nomes de dados separados. Nenhum lê o que é do outro.
+- Fontes: [modelo de acesso do Google](https://developers.google.com/identity/oauth2/web/guides/use-token-model),
+  [renovação](https://developers.google.com/identity/oauth2/web/guides/overview), [permissões do Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth),
+  [modo em teste](https://support.google.com/cloud/answer/15549945).
+
+## Para quando for construir (só depois da prévia aprovada)
+**Partes sugeridas, uma sessão por parte:**
+1. **Preparar os dados** (não muda nada na tela). Hoje faltam: data de mudança nas ideias e nas ligações, no reordenar capítulos e em "onde parou de ler";
+   e um registro do que foi excluído de vez, para não voltar pelo outro aparelho.
+2. **Conta, textos e "mudou nos dois"**: entrar, juntar, nuvem no alto, tela da conta, sair.
+3. **Imagens** e "tirar os livros deste aparelho".
+
+**Cuidados:**
+- Um arquivo por livro no Drive, imagens separadas e uma lista com a data de cada um, para só mandar o que mudou.
+- O texto que perde a vez entra no Histórico como versão **com nome** ("Do celular, 14:31"): as automáticas são apagadas depois de 20.
+- Rascunho, ficha e guia não têm Histórico: decidir onde fica o outro texto deles (sugestão: na lista "Mudou nos dois aparelhos" da tela da conta, por 30 dias).
+- **Restaurar backup** com a conta ligada vale para os dois aparelhos: avisar antes.
+- Aparelho com o app **mais antigo** não pode gravar por cima de dados do mais novo: pedir para atualizar.
+- Livro **importado** de arquivo ganha outra identidade: ao juntar, aparece repetido.
+- Atualizar junto: a frase "ficam só neste aparelho" em Ajustes, a Política de privacidade e o guia "Guardar seus livros".
+
+**O que o Leonardo faz uma vez (uns 10 minutos, com o passo a passo na hora):** criar o Gmail dos apps (se for a escolha), criar o projeto **BookStation** no Google Cloud,
+ligar a API do Drive, preencher a tela de consentimento com a permissão `drive.appdata`, criar o cliente para `https://leoemfs.github.io` e mandar o **ID do cliente**
+(não é senha; a "chave secreta" nunca se manda).

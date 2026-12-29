@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **F12x**: a Comunidade só com conteúdo de exemplo, **sem servidor** (v0.18.0, 29/12). **A fila aprovada terminou.** **Próximo:** escolher o que vem depois; a sugestão é a **prévia da F10** (sincronização com o Google), numa sessão nova.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **F12x**: a Comunidade só com conteúdo de exemplo, **sem servidor** (v0.18.0, 29/12). **A fila aprovada terminou.** **Próximo:** aprovar a **prévia da F10** (P12, sincronização com o Google), pronta em 29/12. Nada foi construído ainda.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -17,7 +17,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | F7 | Imagens (climas e cenas já existem; a cena passa a usar os climas das fichas) | M | **feito** (v0.16.0 e v0.17.0) |
 | F8 | Leitor do livro (páginas, gestos, folhear) | G | **feito** (v0.14.0) |
 | F9 | Linha do tempo, mapa de relações, continuidade, quadro | G | anotado |
-| F10 | Sincronização com a conta Google (Drive da pessoa, igual ao CP Hub) | M | anotado (`futuro/SINCRONIZACAO-GOOGLE.md`) |
+| F10 | Sincronização com a conta Google (Drive da pessoa, igual ao CP Hub) | M | **prévia P12 aguardando aprovação** (`futuro/SINCRONIZACAO-GOOGLE.md`) |
 | F11 | IA: chave da própria pessoa (depois do copiar e colar da F6) | M | anotado (`futuro/IA.md`) |
 | F12a | Diretrizes da comunidade e LGPD prontas e revisadas por advogado (antes da F12) | P | rascunho (`futuro/DIRETRIZES-COMUNIDADE.md`, `futuro/LGPD.md`) |
 | F12 | Comunidade: publicar e ler livros de outros autores (precisa de servidor; opção preferida: Cloudflare) | G | anotado (`futuro/COMUNIDADE.md`) |
@@ -36,6 +36,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | P7 | Comunidade a fundo (página do livro publicado, perfil de autor, denúncia, idade) | `previas/comunidade.html` | **aprovada** |
 | P8 | Nova barra, menu ⋮ em todas as telas, menu do +, vidro fosco e visual igual ao do CP Hub | `previas/barra-navegacao.html` | **aprovada** (24/12) |
 | P9 | Tutoriais de uso: tutorial da barra, “Como usar o app” e guia de cada área | `previas/tutoriais.html` | **aprovada** (24/12) |
+| P12 | Sincronizar com o Google: conta, juntar, mudou nos dois aparelhos, imagens, sair (F10) | `previas/sincronizacao.html` | **aguardando aprovação** (29/12) |
 
 ## Fila aprovada (18/11/2026: todas as prévias P1 a P7 aprovadas)
 Ordem de construção, uma fase por PR, seguindo as prévias como planta:
