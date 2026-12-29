@@ -1,26 +1,45 @@
-/** Leitor do próprio livro (F8, prévia P6): páginas de verdade, tela limpa e os controles ao tocar no meio. */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as PonteiroReact } from 'react';
+/** Leitor (F8, prévia P6): páginas de verdade, tela limpa e os controles ao tocar no meio. Lê o próprio livro e os da Comunidade. */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as PonteiroReact, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { doLivro, numero } from '../capitulos.ts';
-import type { Capitulo, Leitura, Livro, Ponto } from '../data.ts';
+import type { Imagem, Leitura, Lendo, Ponto } from '../data.ts';
 import { ativo } from '../editorAtivo.ts';
 import { Figura } from '../Figura.tsx';
 import { imagensDoLivro } from '../imagens.ts';
 import { LETRA_IMAGEM } from '../imagensDoc.ts';
-import { comTexto, inicioDePalavra, localizar, marcasEm, ponto, porcento } from '../leitura.ts';
+import { comTexto, inicioDePalavra, localizar, marcasEm, ponto, porcento, rotuloCap, type CapLido } from '../leitura.ts';
 import { medir, type Medidas } from '../paginas.ts';
-import { mapaFichas } from '../refsDoc.ts';
+import { mapaFichas, type MapaFichas } from '../refsDoc.ts';
 import { ir, useApp } from '../store.tsx';
 import { TextoLeitura } from '../TextoLeitura.tsx';
 import { Topo } from '../Topo.tsx';
 import { avisar, Icon, Sheet, TelaCheia, Vidro } from '../ui.tsx';
 
 export function Leitor({ livroId }: { livroId: string }) {
-  const { dados } = useApp();
+  const { dados, mudar } = useApp();
   const livro = dados.livros.find((l) => l.id === livroId && l.excluidoEm === null);
   const todos = useMemo(() => doLivro(dados.capitulos, livroId), [dados.capitulos, livroId]);
   const caps = useMemo(() => comTexto(todos), [todos]);
-  if (livro && caps.length) return <Paginas livro={livro} todos={todos} caps={caps} />;
+  // só muda quando um nome muda: guardar o lugar da leitura não pode refazer as páginas
+  const doLivroAqui = dados.fichas.filter((f) => f.livroId === livroId);
+  const nomes = JSON.stringify(doLivroAqui.map((f) => [f.id, f.nome]));
+  const fichas = useMemo(() => mapaFichas(doLivroAqui), [nomes]);
+  const imagens = useMemo(() => new Map(imagensDoLivro(dados.imagens, livroId).map((x) => [x.id, x])), [dados.imagens, livroId]);
+  if (livro && caps.length) {
+    return (
+      <Paginas
+        titulo={livro.titulo} todos={todos} caps={caps} numeroDe={(c) => numero(todos, c)} fichas={fichas} imagens={imagens}
+        lendo={livro.lendo}
+        mudarLendo={(fn) => mudar((d) => ({ ...d, livros: d.livros.map((l) => (l.id === livroId ? { ...l, lendo: fn(l.lendo) } : l)) }))}
+        acoes={(cap, letra) => (
+          <>
+            <button className="btn ghost" onClick={() => { ativo.alvo = { chave: cap, letra }; ir({ tela: 'editor', id: livroId, cap }); }}>Editar este trecho</button>
+            <button className="btn ghost" onClick={() => ir({ tela: 'ia', id: livroId, alvo: `cap.${cap}` })}>Copiar p/ IA</button>
+          </>
+        )}
+      />
+    );
+  }
   return (
     <>
       <Topo cima={livro?.titulo ?? 'Biblioteca'} tela="Ler" casa />
@@ -40,22 +59,33 @@ const MARGENS = { estreita: 16, media: 26, larga: 40 };
 const LINHAS = { junto: 1.45, normal: 1.65, solto: 1.9 };
 type Onde = { pos: number; trecho?: string } | 'fim';
 
-function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps: Capitulo[] }) {
+/** O que o leitor precisa de um livro. `caps`: os que têm texto; `todos`, com os vazios, é para o índice. Tudo aqui precisa ser o mesmo entre uma página e outra. */
+interface LivroAberto<C extends CapLido> {
+  titulo: string;
+  todos: C[];
+  caps: C[];
+  /** Número do capítulo; 0 = sem número (um prólogo). */
+  numeroDe: (c: C) => number;
+  fichas: MapaFichas;
+  imagens: ReadonlyMap<string, Imagem>;
+  lendo: Lendo;
+  mudarLendo: (fn: (l: Lendo) => Lendo) => void;
+  /** Aviso ao passar da última página. */
+  fim?: string;
+  /** Botões embaixo dos controles. `letra`: a primeira que se vê na página. */
+  acoes: (cap: string, letra: number) => ReactNode;
+}
+export function Paginas<C extends CapLido>({ titulo, todos, caps, numeroDe, fichas, imagens, lendo, mudarLendo, fim = 'Fim do livro', acoes }: LivroAberto<C>) {
   const { dados, mudar } = useApp();
   const ap = dados.ajustes.leitura;
-  // só muda quando um nome muda: guardar o lugar da leitura não pode refazer as páginas
-  const doLivroAqui = dados.fichas.filter((f) => f.livroId === livro.id);
-  const nomes = JSON.stringify(doLivroAqui.map((f) => [f.id, f.nome]));
-  const fichas = useMemo(() => mapaFichas(doLivroAqui), [nomes]);
-  const imagens = useMemo(() => new Map(imagensDoLivro(dados.imagens, livro.id).map((x) => [x.id, x])), [dados.imagens, livro.id]);
 
   // abre onde pediram (editor, página do capítulo) ou onde a leitura parou
-  const [inicio] = useState<{ cap: string; pos: number; trecho?: string } | null>(() => ativo.ler ?? livro.lendo.onde);
+  const [inicio] = useState<{ cap: string; pos: number; trecho?: string } | null>(() => ativo.ler ?? lendo.onde);
   useEffect(() => { ativo.ler = null; }, []);
   const [capId, setCapId] = useState(() => (caps.find((c) => c.id === inicio?.cap) ?? caps[0]).id);
   const i = Math.max(0, caps.findIndex((c) => c.id === capId));
   const cap = caps[i];
-  const n = numero(todos, cap);
+  const n = numeroDe(cap);
   /** O lugar da leitura. A página é consequência dele: muda com a letra e com a tela, o lugar não. */
   const onde = useRef<Onde>(inicio?.cap === cap.id ? inicio : { pos: 0 });
 
@@ -99,9 +129,9 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
   guardar.current = () => {
     const m = medidas.current, o = onde.current;
     if (!m || o === 'fim') return;
-    const de = m.texto.length, p = { ...ponto(cap.id, m.texto, o.pos), ate: Math.min(v.fim, de), de }, a = livro.lendo.onde;
+    const de = m.texto.length, p = { ...ponto(cap.id, m.texto, o.pos), ate: Math.min(v.fim, de), de }, a = lendo.onde;
     if (a && a.cap === p.cap && a.pos === p.pos && a.trecho === p.trecho && a.ate === p.ate && a.de === p.de) return;
-    mudar((d) => ({ ...d, livros: d.livros.map((l) => (l.id === livro.id ? { ...l, lendo: { ...l.lendo, onde: p } } : l)) }));
+    mudarLendo((l) => ({ ...l, onde: p }));
   };
   useEffect(() => {
     const t = setTimeout(() => guardar.current(), 500);
@@ -116,7 +146,7 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
   /* ---------- virar a página ---------- */
   const [controles, setControles] = useState(false);
   const [folha, setFolha] = useState<null | 'aa' | 'indice'>(null);
-  const [dica, setDica] = useState(() => !livro.lendo.onde);
+  const [dica, setDica] = useState(() => !lendo.onde);
   useEffect(() => {
     if (!dica) return;
     const t = setTimeout(() => setDica(false), 3200);
@@ -136,7 +166,9 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
     const dentro = p >= 0 && p < v.total;
     setDica(false);
     setControles(false);
-    if (!dentro && !vizinho) return avisar(d > 0 ? 'Fim do livro' : 'Início do livro');
+    // passou da última página depressa: o fim do capítulo também conta como lido
+    if (!dentro && d > 0) guardar.current();
+    if (!dentro && !vizinho) return avisar(d > 0 ? fim : 'Início do livro');
     const mudou = () => (dentro ? mostrar(medidas.current!, p) : abrir(vizinho.id, d > 0 ? { pos: 0 } : 'fim'));
     const tipo = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'nenhuma' : ap.virada;
     if (tipo === 'nenhuma') return mudou();
@@ -154,9 +186,9 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
     const animacoes = tipo === 'deslizar'
       ? [velha.animate(lado(0, -100 * d), opcoes), nova.animate(lado(100 * d, 0), opcoes)]
       : [folhaQueVira!.animate(d > 0 ? virada : [...virada].reverse(), opcoes)];
-    const fim = () => { terminar.current = () => {}; animacoes.forEach((a) => a.cancel()); nova.classList.remove('virando'); velha.remove(); };
-    terminar.current = fim;
-    animacoes[0].onfinish = fim;
+    const acaba = () => { terminar.current = () => {}; animacoes.forEach((a) => a.cancel()); nova.classList.remove('virando'); velha.remove(); };
+    terminar.current = acaba;
+    animacoes[0].onfinish = acaba;
   }
   useEffect(() => () => terminar.current(), []);
 
@@ -199,16 +231,11 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
 
   /* ---------- marcadores ---------- */
   const texto = medidas.current?.texto ?? '';
-  const aqui = marcasEm(livro.lendo.marcas, cap.id, texto, v.ini, v.fim);
+  const aqui = marcasEm(lendo.marcas, cap.id, texto, v.ini, v.fim);
   function marcar() {
     const nova = ponto(cap.id, texto, inicioDePalavra(texto, v.ini, v.fim));
-    mudar((d) => ({ ...d, livros: d.livros.map((l) => (l.id === livro.id ? { ...l, lendo: { ...l.lendo, marcas: aqui.length ? l.lendo.marcas.filter((m) => !aqui.includes(m)) : [...l.lendo.marcas, nova] } } : l)) }));
+    mudarLendo((l) => ({ ...l, marcas: aqui.length ? l.marcas.filter((m) => !aqui.includes(m)) : [...l.marcas, nova] }));
     avisar(aqui.length ? 'Marcador removido' : 'Marcador adicionado');
-  }
-  function editar() {
-    // a página pode começar no espaço que sobrou do parágrafo anterior: vale a primeira letra que se vê
-    ativo.alvo = { chave: cap.id, letra: v.ini + Math.max(0, texto.slice(v.ini, v.fim).search(/\S/)) };
-    ir({ tela: 'editor', id: livro.id, cap: cap.id });
   }
   const irPara = (id: string, o: Onde) => { terminar.current(); abrir(id, o); setFolha(null); setControles(false); };
   const setAp = (p: Partial<Leitura>) => mudar((d) => ({ ...d, ajustes: { ...d.ajustes, leitura: { ...d.ajustes.leitura, ...p } } }));
@@ -217,7 +244,7 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
     <div className={`leitor pg-${ap.pagina} f-${ap.fonte}`}>
       <button className="leitor-chamar" onClick={() => setControles(true)}>Mostrar os controles da leitura</button>
       <div className="leitor-folha" onPointerDown={desce} onPointerUp={sobe} onPointerCancel={() => { toque.current = null; }} onClick={() => { if (tocada.current) setCheia(tocada.current); tocada.current = null; }}>
-        <div className="leitor-alto" aria-hidden="true">{v.pagina === 0 ? livro.titulo : `Cap. ${n}${cap.titulo ? ` · ${cap.titulo}` : ''}`}</div>
+        <div className="leitor-alto" aria-hidden="true">{v.pagina === 0 ? titulo : rotuloCap(n, cap.titulo)}</div>
         <div className="leitor-palco">
           <div className="leitor-vp" ref={vp} onScroll={(e) => { e.currentTarget.scrollLeft = 0; e.currentTarget.scrollTop = 0; }}>
             <div
@@ -226,7 +253,7 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
               lang="pt-BR"
               style={{ '--m': `${MARGENS[ap.margem]}px`, fontSize: ap.tamanho, lineHeight: LINHAS[ap.linhas], transform: `translateX(calc(var(--w) * ${-v.pagina}))` } as React.CSSProperties}
             >
-              <header><span>Capítulo {n}</span>{cap.titulo && <h2>{cap.titulo}</h2>}</header>
+              <header>{n > 0 && <span>Capítulo {n}</span>}{cap.titulo && <h2>{cap.titulo}</h2>}</header>
               <div ref={corpo}><TextoLeitura doc={cap.conteudo} fichas={fichas} imagens={imagens} /></div>
             </div>
           </div>
@@ -239,8 +266,8 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
       {controles && (
         <>
           <Topo
-            cima={livro.titulo}
-            tela={`Cap. ${n}`}
+            cima={titulo}
+            tela={rotuloCap(n, n ? '' : cap.titulo)}
             casa
             direita={
               <>
@@ -255,32 +282,33 @@ function Paginas({ livro, todos, caps }: { livro: Livro; todos: Capitulo[]; caps
             <div className="linha"><span>Página {v.pagina + 1} de {v.total} do capítulo</span><b>{porcento(caps, i, Math.min(1, v.fim / Math.max(1, texto.length)))}% do livro</b></div>
             <input type="range" min={0} max={v.total - 1} value={v.pagina} disabled={v.total < 2} aria-label="Página do capítulo" aria-valuetext={`Página ${v.pagina + 1} de ${v.total}`} onChange={(e) => mostrar(medidas.current!, Number(e.target.value))} />
             <div className="row2">
-              <button className="btn ghost" onClick={editar}>Editar este trecho</button>
-              <button className="btn ghost" onClick={() => ir({ tela: 'ia', id: livro.id, alvo: `cap.${cap.id}` })}>Copiar p/ IA</button>
+              {/* a página pode começar no espaço que sobrou do parágrafo anterior: vale a primeira letra que se vê */}
+              {acoes(cap.id, v.ini + Math.max(0, texto.slice(v.ini, v.fim).search(/\S/)))}
             </div>
           </div>
         </>
       )}
 
       {cheia && imagens.has(cheia.id) && <TelaCheia titulo={cheia.legenda || imagens.get(cheia.id)!.titulo.trim()} onClose={() => setCheia(null)}><Figura imagem={imagens.get(cheia.id)!} inteira /></TelaCheia>}
-      {folha === 'indice' && <Indice livro={livro} todos={todos} atual={cap.id} onIr={irPara} onClose={() => setFolha(null)} />}
+      {folha === 'indice' && <Indice titulo={titulo} todos={todos} numeroDe={numeroDe} marcadores={lendo.marcas} atual={cap.id} onIr={irPara} onClose={() => setFolha(null)} />}
       {folha === 'aa' && <Aparencia ap={ap} set={setAp} onClose={() => setFolha(null)} />}
     </div>
   );
 }
 
-function Indice({ livro, todos, atual, onIr, onClose }: { livro: Livro; todos: Capitulo[]; atual: string; onIr: (cap: string, onde: Onde) => void; onClose: () => void }) {
+function Indice<C extends CapLido>({ titulo, todos, numeroDe, marcadores, atual, onIr, onClose }: Pick<LivroAberto<C>, 'titulo' | 'todos' | 'numeroDe'> & { marcadores: Ponto[]; atual: string; onIr: (cap: string, onde: Onde) => void; onClose: () => void }) {
   const legiveis = new Set(comTexto(todos).map((c) => c.id));
   const ordem = new Map(todos.map((c, k) => [c.id, k]));
-  const marcas = livro.lendo.marcas.filter((m) => legiveis.has(m.cap)).sort((a, b) => ordem.get(a.cap)! - ordem.get(b.cap)! || a.pos - b.pos);
+  const marcas = marcadores.filter((m) => legiveis.has(m.cap)).sort((a, b) => ordem.get(a.cap)! - ordem.get(b.cap)! || a.pos - b.pos);
+  const rotuloMarca = (id: string) => { const c = todos[ordem.get(id)!], n = numeroDe(c); return rotuloCap(n, n ? '' : c.titulo); };
   // o trecho guardado pode acabar no meio de uma palavra
   const trecho = (m: Ponto) => m.trecho.replaceAll(LETRA_IMAGEM, ' ').trim().replace(/(?<=\s\S+\s.*)\s\S*$/, '');
   return (
-    <Sheet titulo={`Índice · ${livro.titulo}`} onClose={onClose}>
+    <Sheet titulo={`Índice · ${titulo}`} onClose={onClose}>
       <div className="leitor-indice">
-        {todos.map((c, k) => (
+        {todos.map((c) => (
           <button key={c.id} className={c.id === atual ? 'on' : ''} aria-current={c.id === atual || undefined} disabled={!legiveis.has(c.id)} onClick={() => onIr(c.id, { pos: 0 })}>
-            <span>{k + 1}. {c.titulo || 'Sem título'}</span><small>{!legiveis.has(c.id) ? 'sem texto' : c.id === atual ? 'lendo' : ''}</small>
+            <span>{numeroDe(c) ? `${numeroDe(c)}. ` : ''}{c.titulo || 'Sem título'}</span><small>{!legiveis.has(c.id) ? 'sem texto' : c.id === atual ? 'lendo' : ''}</small>
           </button>
         ))}
       </div>
@@ -288,7 +316,7 @@ function Indice({ livro, todos, atual, onIr, onClose }: { livro: Livro; todos: C
         <>
           <div className="lbl">Marcadores</div>
           <div className="leitor-indice">
-            {marcas.map((m) => <button key={`${m.cap}.${m.pos}`} onClick={() => onIr(m.cap, m)}><span>Cap. {ordem.get(m.cap)! + 1}{trecho(m) && <em> · “{trecho(m)}…”</em>}</span><small>ir</small></button>)}
+            {marcas.map((m) => <button key={`${m.cap}.${m.pos}`} onClick={() => onIr(m.cap, m)}><span>{rotuloMarca(m.cap)}{trecho(m) && <em> · “{trecho(m)}…”</em>}</span><small>ir</small></button>)}
           </div>
         </>
       )}

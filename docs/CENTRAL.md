@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **Próximo:** **F12x**, a comunidade só com conteúdo de exemplo, **sem servidor** (confirmado em 29/12), numa sessão nova.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **F12x**: a Comunidade só com conteúdo de exemplo, **sem servidor** (v0.18.0, 29/12). **A fila aprovada terminou.** **Próximo:** escolher o que vem depois; a sugestão é a **prévia da F10** (sincronização com o Google), numa sessão nova.
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -21,6 +21,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | F11 | IA: chave da própria pessoa (depois do copiar e colar da F6) | M | anotado (`futuro/IA.md`) |
 | F12a | Diretrizes da comunidade e LGPD prontas e revisadas por advogado (antes da F12) | P | rascunho (`futuro/DIRETRIZES-COMUNIDADE.md`, `futuro/LGPD.md`) |
 | F12 | Comunidade: publicar e ler livros de outros autores (precisa de servidor; opção preferida: Cloudflare) | G | anotado (`futuro/COMUNIDADE.md`) |
+| F12x | Comunidade só com conteúdo de exemplo, dentro do app, sem servidor | M | **feito** (v0.18.0) |
 | F13 | IA embutida com servidor e limite de uso (precisa de cobrança) | G | anotado (`futuro/IA.md`) |
 
 ## Roteiro de prévias (antes de construir)
@@ -52,7 +53,7 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
 8. ~~**F7** Imagens (P11)~~ · M, em 2 partes, uma sessão por parte:
    - ~~parte 1: galeria, fotos nas fichas, referência ao escrever, clima da cena~~ feito v0.16.0
    - ~~parte 2: imagem no texto do capítulo e na leitura (tamanhos, legenda)~~ feito v0.17.0
-9. **F12x** Comunidade como **experiência dentro do app** (P1, P7) · M, **baixa prioridade**
+9. ~~**F12x** Comunidade como **experiência dentro do app** (P1, P7) · M~~ feito v0.18.0
 
 Depois (sem prévia ou precisa de servidor): F10 sincronização Google, F11 IA com chave própria, F9 linha do tempo/mapa/quadro,
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
@@ -63,6 +64,10 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - **Testar no celular de verdade (v0.14.0):** virar páginas (tocar e deslizar), o folhear num capítulo longo e a tela com recorte da câmera.
 - **Testar no celular de verdade (v0.16.0):** escolher foto da galeria do celular, a referência no cantinho com o teclado aberto e o backup com imagens (o arquivo é grande).
 - **Testar no celular de verdade (v0.17.0):** pôr uma imagem no texto, escrever a legenda com o teclado aberto, apagar com o cursor logo abaixo da imagem e virar uma página com imagem.
+- **Testar no celular de verdade (v0.18.0):** a Comunidade inteira: a data de nascimento, a barra violeta ao rolar o Feed, escrever a prévia com o teclado aberto e publicar um capítulo.
+- **Prévia com imagem da galeria:** hoje a prévia usa sempre a capa do livro. A P1 fala em “uma imagem”; ver se vale escolher uma imagem da galeria do livro.
+- **Idade mínima da Comunidade:** o app usa **12 anos** (P7 e LGPD); o rascunho das diretrizes sugere 13. Não muda nada enquanto for só exemplo; decidir na F12a.
+- **Marcar fanfic ao publicar:** as diretrizes pedem, mas a P7 não tem esse campo.
 - **Imagem no texto nos rascunhos:** o + dos rascunhos não tem “Imagem no texto” (a P11 só desenhou o capítulo). Copiar e colar uma imagem de um capítulo já funciona. Ver se vale pôr no +.
 - **Mover a imagem do texto no celular:** hoje é tirar e pôr de novo, ou mover os parágrafos em volta (no computador, ↑↓ da faixa já move). Ver botões de subir e descer, com prévia.
 - **Página da imagem mostrar em que capítulos ela está no texto**, igual ao “Aparece em” das fichas.
@@ -140,3 +145,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
   Correção junto: “Editar este trecho” podia destacar o parágrafo anterior ao que estava no alto da página.
 - **Uma sessão por implementação** (27/12/2026), igual ao CP Hub: ver “Fluxo” no `CLAUDE.md`.
 - Comandos de sessão (S1 a S4): `/iniciar-sessao`, `/nova-sessao`, `/encerrar-sessao` e `/excluir-sessao`, em `.claude/commands/` (23/12/2026).
+- **F12x, Comunidade de exemplo**, v0.18.0 (29/12/2026), pelas P1 e P7: segundo ambiente em violeta, com barra própria (Início · Descobrir · Feed · Salvos · Perfil); entrada com idade e aceites, Feed, Descobrir, livro, autor, leitura, salvos, perfil, painel, publicar capítulo ou livro, nova prévia, denunciar e bloquear. 6 livros e 4 autores inventados.
+  Decisões (29/12): **nada sai do aparelho**, e as telas dizem isso (na entrada, ao publicar, ao denunciar). Publicar guarda uma **cópia** (título, capa, sinopse e texto); o texto de trabalho continua igual. Livro na lixeira esconde a publicação; excluído de vez, ela some. Os números dos exemplos são inventados, os do painel levam o aviso “Números de exemplo”, e nas páginas da própria pessoa só há contas de verdade (capítulos, palavras, tempo de leitura). Tudo entra no backup. **Sair da Comunidade** apaga só o que é dela.
+  Junto: Ajustes ganhou “Privacidade e Comunidade” com a política e as diretrizes; “Como usar” ganhou o guia da Comunidade.

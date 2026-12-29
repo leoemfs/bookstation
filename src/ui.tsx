@@ -45,6 +45,8 @@ const P = {
   ligar: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   arquivo: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
   desfazer: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  feed: '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/>',
+  coracao: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   livro: '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>',
 };
 export type IconName = keyof typeof P;
@@ -212,7 +214,7 @@ export function Sheet({ titulo, onClose, vidro, children }: { titulo?: ReactNode
   );
 }
 
-/* ---------- menu de lista: o ⋮ do topo e o + da barra (copiado do CP Hub, E49) ---------- */
+/* ---------- menu de lista: o ⋮ do topo e o + da barra (copiado do CP Hub, E49); `meio`: o + do centro, na Comunidade ---------- */
 export interface ItemMenu {
   ic: IconName;
   t: string;
@@ -224,7 +226,7 @@ export interface ItemMenu {
   /** Não dá para usar agora. */
   off?: boolean;
 }
-export function MenuLista({ grupos, rotulo, lado, onClose }: { grupos: ItemMenu[][]; rotulo: string; lado: 'cima' | 'baixo'; onClose: () => void }) {
+export function MenuLista({ grupos, rotulo, lado, onClose }: { grupos: ItemMenu[][]; rotulo: string; lado: 'cima' | 'baixo' | 'meio'; onClose: () => void }) {
   const janela = useJanela(onClose);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
@@ -273,10 +275,11 @@ export function TelaCheia({ titulo, onClose, children }: { titulo: string; onClo
 }
 
 /* ---------- capa do livro ---------- */
-export function Capa({ livro, w, h, fonte = 12 }: { livro: Pick<Livro, 'titulo' | 'capa' | 'capaImg'>; w: number; h: number; fonte?: number }) {
+/** `cores`: o degradê de um livro de exemplo da Comunidade, que não usa as capas prontas. */
+export function Capa({ livro, w, h, fonte = 12 }: { livro: Pick<Livro, 'titulo' | 'capa' | 'capaImg'> & { cores?: string }; w: number | string; h: number; fonte?: number }) {
   if (livro.capaImg) return <div className="capa img" style={{ width: w, height: h, backgroundImage: `url(${livro.capaImg})` }} role="img" aria-label={`Capa de ${livro.titulo}`} />;
   return (
-    <div className="capa" style={{ width: w, height: h, fontSize: fonte, background: `linear-gradient(160deg,${CAPAS[livro.capa] ?? CAPAS[0]})` }} aria-hidden="true">
+    <div className="capa" style={{ width: w, height: h, fontSize: fonte, background: `linear-gradient(160deg,${livro.cores ?? CAPAS[livro.capa] ?? CAPAS[0]})` }} aria-hidden="true">
       {livro.titulo}
     </div>
   );

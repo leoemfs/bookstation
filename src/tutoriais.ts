@@ -44,7 +44,7 @@ export const depoisDe = (passo: number, s: Sinal | null) => (s && PASSOS[passo]?
 
 /* ---------- guia de cada área ---------- */
 
-export type IdGuia = 'biblioteca' | 'capitulos' | 'editor' | 'leitor' | 'fichas' | 'imagens' | 'guia' | 'ideias' | 'ia' | 'backup';
+export type IdGuia = 'biblioteca' | 'capitulos' | 'editor' | 'leitor' | 'fichas' | 'imagens' | 'guia' | 'ideias' | 'ia' | 'comunidade' | 'backup';
 export interface Guia { n: string; ic: IconName; s: string; p: [IconName, string, string][] }
 
 export const GUIAS: Record<IdGuia, Guia> = {
@@ -102,6 +102,13 @@ export const GUIAS: Record<IdGuia, Guia> = {
     ['enviar', 'Colar no chat', 'Cole no ChatGPT, no Claude ou em outro. O BookStation não envia nada sozinho.'],
     ['rascunho', 'Trazer a resposta', 'Cole a resposta de volta: ela vira um **rascunho**. O seu texto nunca é trocado.'],
   ] },
+  comunidade: { n: 'Comunidade', ic: 'globo', s: 'Ler prévias e livros de exemplo, e publicar os seus.', p: [
+    ['globo', 'Um lugar de exemplo', 'Aqui o app fica **violeta**. Os autores e os livros são inventados, e o que você faz fica **só neste aparelho**.'],
+    ['feed', 'Ver prévias', 'O botão do meio é o **Feed**: trechos por cima da capa. Dá para curtir, salvar e tocar em **Ler** para abrir o capítulo.'],
+    ['bussola', 'Achar livros e autores', '**Descobrir** tem a busca e os capítulos novos. Na página do livro, **Salvar na estante** guarda em **Salvos**, junto com onde você parou.'],
+    ['mais', 'Publicar o seu', 'No Feed, o botão do meio vira **+**: prévia, capítulo ou livro. Vai uma **cópia**; se você mudar o texto depois, é só atualizar.'],
+    ['casa', 'Voltar a escrever', '**Início** leva à Biblioteca. Para tirar algo do ar ou sair daqui: **Perfil › Meu painel**.'],
+  ] },
   backup: { n: 'Guardar seus livros', ic: 'baixar', s: 'Backup em arquivo, para não perder nada.', p: [
     ['baixar', 'Fazer backup', 'Os livros ficam **só neste aparelho**. Em **Ajustes › Fazer backup em arquivo**, baixe uma cópia de vez em quando e guarde em outro lugar.'],
     ['enviar', 'Trazer de volta', '**Ajustes › Restaurar backup** troca tudo pelo que está no arquivo. O arquivo de um livro só é somado aos outros.'],
@@ -120,6 +127,7 @@ export function guiaDaTela(r: Rota): IdGuia | null {
     case 'imagem': return 'imagens';
     case 'rascunho': case 'ideias': return 'ideias';
     case 'ia': return 'ia';
+    case 'comunidade': return r.sub === 'ler' ? 'leitor' : 'comunidade';
     case 'area':
       if (r.area === 'imagens') return 'imagens';
       if (ABAS_FICHAS.includes(r.area)) return 'fichas';

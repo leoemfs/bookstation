@@ -10,13 +10,14 @@ import { espacoDasImagens, imagensNaLixeira, tamanhoEmTexto } from '../imagens.t
 import { Importar } from '../Importar.tsx';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
-import { avisar, baixarArquivo, Sheet } from '../ui.tsx';
+import { avisar, baixarArquivo } from '../ui.tsx';
 import { VERSAO } from '../versao.ts';
+import { useTextos } from './comunidade/textos.tsx';
 
 export function Ajustes() {
   const { dados, mudar } = useApp();
   const [espaco, setEspaco] = useState<number | null>(null);
-  const [politica, setPolitica] = useState(false);
+  const textos = useTextos();
   useEffect(() => { espacoUsado().then(setEspaco); }, [dados]);
   const set = (p: Partial<A>) => mudar((d) => ({ ...d, ajustes: { ...d.ajustes, ...p } }));
   const lixo = naLixeira(dados.livros).length + capsNaLixeira(dados.capitulos).length + fichasNaLixeira(dados.fichas).length + imagensNaLixeira(dados.imagens).length;
@@ -54,21 +55,14 @@ export function Ajustes() {
           <button className="srow" onClick={() => ir({ tela: 'lixeira' })}><span>Lixeira</span><span className="sv">{lixo} {lixo === 1 ? 'item' : 'itens'} ›</span></button>
         </div>
         <div className="meta" style={{ margin: '8px 2px' }}>Seus livros ficam só neste aparelho. Faça backup de vez em quando.</div>
-        <div className="lbl">Privacidade</div>
-        <div className="set"><button className="srow" onClick={() => setPolitica(true)}><span>Política de privacidade</span><span className="sv">›</span></button></div>
+        <div className="lbl">Privacidade e Comunidade</div>
+        <div className="set">
+          <button className="srow" onClick={() => textos.abrir('politica')}><span>Política de privacidade</span><span className="sv">›</span></button>
+          <button className="srow" onClick={() => textos.abrir('diretrizes')}><span>Diretrizes da comunidade</span><span className="sv">›</span></button>
+        </div>
         <div className="meta" style={{ textAlign: 'center', margin: '24px 0 8px' }}>BookStation · versão {VERSAO}</div>
       </main>
-      {politica && (
-        <Sheet titulo="Política de privacidade" onClose={() => setPolitica(false)}>
-          <div style={{ fontSize: 14, lineHeight: 1.6 }}>
-            <p style={{ marginTop: 0 }}>O BookStation guarda seus livros e imagens <b>somente neste aparelho</b>, no armazenamento do navegador.</p>
-            <p>Nada é enviado para servidores, e não há contas, anúncios ou rastreamento.</p>
-            <p>Ao guardar uma foto, o app tira dela os dados escondidos, como o lugar onde foi feita.</p>
-            <p>O backup é um arquivo que você baixa e guarda onde quiser.</p>
-            <p style={{ marginBottom: 0 }} className="meta">Quando houver sincronização com o Google ou comunidade, esta política será atualizada antes, e você poderá escolher se quer usar.</p>
-          </div>
-        </Sheet>
-      )}
+      {textos.janela}
     </>
   );
 }

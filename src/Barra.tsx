@@ -189,7 +189,7 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
 }
 
 /** A barra some ao rolar para baixo e volta ao subir ou ao trocar de tela. */
-function useSomeAoRolar(recolhe: boolean, rota: Rota): boolean {
+export function useSomeAoRolar(recolhe: boolean, rota: Rota): boolean {
   const [some, setSome] = useState(false);
   useEffect(() => setSome(false), [rota]);
   useEffect(() => {

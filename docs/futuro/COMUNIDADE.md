@@ -25,7 +25,7 @@ têm que aparecer para as outras.
   publicado sobe.
 
 ## Qual servidor (comparado em 29/12/2026)
-**Nada disso será feito agora:** a comunidade segue só com conteúdo de exemplo (F12x). Os limites mudam; conferir de novo na época.
+**Nada disso será feito agora:** a comunidade segue só com conteúdo de exemplo (F12x, v0.18.0). Os limites mudam; conferir de novo na época.
 
 | | Cloudflare | Supabase |
 |---|---|---|
@@ -58,7 +58,7 @@ têm que aparecer para as outras.
 - **Descobrir:** capas em cartões (em alta, novos capítulos). **Salvos:** livros e prévias guardados,
   com "continuar lendo". **Perfil:** livros publicados e seguidores.
 - Leitura com virada de página (efeito leve; no app, deslizar).
-- No app, até ser construída, a Comunidade aparece como **"Em breve"**.
+- **Construído na v0.18.0 (29/12/2026)**, só com conteúdo de exemplo. Como funciona por dentro: `docs/ARQUITETURA.md`.
 
 ## Barras
 - A de **cima** fica sempre visível: é o guia do caminho ("Comunidade / Feed").
@@ -69,7 +69,7 @@ têm que aparecer para as outras.
 A comunidade **não é o foco** do app. Primeiro entra como **experiência dentro do app** (F12x): as telas das prévias P1 e P7
 funcionando com conteúdo de exemplo e "publicar" só no próprio aparelho, **sem servidor, sem contas e sem dados de outras
 pessoas** (por isso sem exigências da LGPD nessa etapa). A comunidade real (servidor, contas) fica para depois, se fizer sentido.
-**Confirmado em 29/12/2026:** seguimos só com o exemplo, nada de servidor ainda.
+**Confirmado em 29/12/2026:** seguimos só com o exemplo, nada de servidor ainda. **Construída no mesmo dia (v0.18.0).**
 
 ## Ordem sugerida
 Fica **depois** de o app de escrita estar pronto (F1 a F8). Primeiro só leitura de publicados;
