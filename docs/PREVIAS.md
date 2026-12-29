@@ -15,7 +15,7 @@
 | 24/12/2026 | P9: tutoriais de uso (tutorial da barra, “Como usar o app”, guia de cada área) | https://claude.ai/artifact/RApYaX54iXVGunYdwKXJJ7 | `docs/previas/tutoriais.html` | **aprovada** (24/12), com as opções recomendadas; construída na v0.13.0 |
 | 27/12/2026 | P10: botão Ler no Painel (3 lugares, tocar na capa) | https://claude.ai/artifact/5Y8hBAxCF6mRA61bcbpAGQ | `docs/previas/painel-ler.html` | **aprovada** (27/12), com as opções recomendadas, construída na v0.15.0 |
 | 27/12/2026 | P11: imagens do livro (galeria, foto na ficha, referência ao escrever, imagem no texto e na leitura, clima da cena) | https://claude.ai/artifact/9YGMSfhS26RcYaX1JmCgFZ | `docs/previas/imagens.html` | **aprovada** (27/12), com as opções recomendadas; construída na v0.16.0 (parte 1) e na v0.17.0 (parte 2) |
-| 29/12/2026 | P12: sincronizar com o Google (conta, juntar, mudou nos dois aparelhos, imagens, um toque, sair) | https://claude.ai/artifact/UruHCFcaP8uoHHcuxeAQ7S | `docs/previas/sincronizacao.html` | v1, **aguardando aprovação** |
+| 29/12/2026 | P12: sincronizar com o Google (conta, juntar, mudou nos dois aparelhos, imagens, um toque, sair) | https://claude.ai/artifact/UruHCFcaP8uoHHcuxeAQ7S | `docs/previas/sincronizacao.html` | v1, **aprovada** (29/12), com as opções recomendadas |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -197,9 +197,11 @@ Climas e cenas já existem no app (F4 e F5). O que falta na F7 são as **imagens
 - **Construir em 2 partes (sugestão):** 1) galeria, fotos nas fichas, referência e clima da cena; 2) imagem no texto e na leitura.
 - **Cuidados:** diminuir ao guardar, mostrar o espaço ocupado, e o backup passa a levar as imagens (o arquivo fica maior).
 
-## P12: sincronizar com o Google, F10 (v1, aguardando aprovação)
+## P12: sincronizar com o Google, F10 (v1, aprovada em 29/12)
+**Escolhido:** guarda os dois · imagens vão junto · linha na Biblioteca · um Gmail só dos apps.
+
 A prévia tem **um celular e um computador que conversam entre si**: dá para desligar a internet de um, escrever nos dois e ver o resultado.
-- **Para escolher:**
+- **Opções mostradas:**
   - *Os dois mudaram o mesmo capítulo:* **guarda os dois** (recomendado: fica o mais novo, o outro vai para o Histórico, com aviso para comparar e trocar),
     pergunta, ou vale o mais novo. Capítulos e fichas diferentes entram os dois sozinhos, em qualquer opção.
   - *Imagens:* **vão junto** (recomendado), só ao abrir, ou não vão.
