@@ -2,8 +2,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { normalize, type Dados } from './data.ts';
 import { dbGet, dbSet, gravarEmergencia, lerEmergencia, pedirPersistencia } from './db.ts';
 import { apagarArquivos, limparArquivos } from './arquivos.ts';
-import { arquivosSoltos, arquivosUsados, arrumarImagens, limparImagensLixeira } from './imagens.ts';
-import { limparLixeira } from './livros.ts';
+import { arquivosSoltos, arquivosUsados, arrumarImagens } from './imagens.ts';
+import { carimbar, limparVencidos } from './mudancas.ts';
 import { Barra } from './Barra.tsx';
 import { BarraComunidade } from './BarraComunidade.tsx';
 import { arrumarComunidade } from './comunidade.ts';
@@ -35,9 +35,9 @@ import { Relacoes } from './telas/Relacoes.tsx';
 import { Imagens } from './telas/Imagens.tsx';
 import { ImagemTela } from './telas/ImagemTela.tsx';
 import { FichaTela } from './telas/FichaTela.tsx';
-import { limparFichasLixeira, tipoDaArea } from './fichas.ts';
+import { tipoDaArea } from './fichas.ts';
 import { semVinculosSoltos } from './relacoes.ts';
-import { limparCapsLixeira, semOrfaos } from './capitulos.ts';
+import { semOrfaos } from './capitulos.ts';
 import { semOrfas } from './versoes.ts';
 
 const CHAVE = 'dados';
@@ -59,7 +59,7 @@ export function App() {
       const e = emerg ? normalize(emerg) : null;
       const d = e && e.salvoEm > banco.salvoEm ? e : banco;
       if (d === e) dbSet(CHAVE, e);
-      const ok = arrumarComunidade(arrumarImagens(semVinculosSoltos({ ...d, livros: limparLixeira(d.livros, Date.now()), capitulos: limparCapsLixeira(d.capitulos, Date.now()), fichas: limparFichasLixeira(d.fichas, Date.now()), imagens: limparImagensLixeira(d.imagens, Date.now()) }, d.fichas)));
+      const ok = arrumarComunidade(arrumarImagens(semVinculosSoltos(limparVencidos(d, Date.now()), d.fichas)));
       // só com uma galeria lida de verdade: se a leitura falhou, nenhum arquivo é apagado
       if (ok.imagens.length) limparArquivos(arquivosUsados(ok.imagens)).catch(() => undefined);
       atual.current = ok;
@@ -122,8 +122,9 @@ export function App() {
 
   // Cada mudança é gravada na hora (também ao fechar o app no meio da digitação).
   const mudar = (fn: (d: Dados) => Dados) => {
-    const d = atual.current!;
-    let n = { ...fn(d), salvoEm: Date.now() };
+    const d = atual.current!, agora = Date.now();
+    // primeiro as datas do que a pessoa mudou; o que o app arruma a seguir não conta como mudança
+    let n = { ...carimbar(d, fn(d), agora), salvoEm: agora };
     // capítulos de livros que saíram de vez também saem
     if (n.livros !== d.livros) n = { ...n, capitulos: semOrfaos(n.capitulos, new Set(n.livros.map((l) => l.id))) };
     if (n.livros !== d.livros) {

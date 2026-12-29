@@ -5,7 +5,7 @@ Ambiente para organizar, planejar, escrever e acompanhar livros, do primeiro rab
 Cada livro é um **pequeno universo independente**: capítulos, cenas, rascunhos, ideias, personagens,
 locais, climas, imagens e referências pertencem a uma obra e se ligam entre si, sem misturar com outras.
 
-**Situação:** versão 0.18.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra, N2 tutoriais, F8 leitor, F7 imagens, F12x Comunidade de exemplo). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
+**Situação:** versão 0.19.0 (F1 esqueleto, F2 editor, F3 ideias e rascunhos, F3b Copiar para IA, F4 capítulos, cenas e estrutura, F5 fichas, relações, ligações e `/` no editor, F6 guia do livro, N1 nova barra, N2 tutoriais, F8 leitor, F7 imagens, F12x Comunidade de exemplo, F10 parte 1: dados prontos para sincronizar). No ar em https://leoemfs.github.io/bookstation/ (atualiza sozinho ao mesclar no `main`).
 
 ## O que já funciona (F1)
 - **Biblioteca:** livros em cartões com capa, gênero, descrição, última edição e situação; filtros por situação e
@@ -121,7 +121,7 @@ locais, climas, imagens e referências pertencem a uma obra e se ligam entre si,
 | Pasta / arquivo | O que é |
 |---|---|
 | `src/data.ts` | modelo de dados e `normalize()` (todo campo novo precisa de padrão aqui) |
-| `src/livros.ts`, `src/capitulos.ts`, `src/versoes.ts`, `src/busca.ts`, `src/ideias.ts`, `src/ia.ts`, `src/guia.ts`, `src/comunidade.ts`, `src/cenas.ts`, `src/fichas.ts`, `src/relacoes.ts`, `src/referencias.ts`, `src/refsDoc.ts`, `src/backup.ts`, `src/router.ts` | regras puras, com testes em `src/*.test.ts` |
+| `src/livros.ts`, `src/capitulos.ts`, `src/versoes.ts`, `src/busca.ts`, `src/ideias.ts`, `src/ia.ts`, `src/guia.ts`, `src/comunidade.ts`, `src/cenas.ts`, `src/fichas.ts`, `src/relacoes.ts`, `src/mudancas.ts`, `src/referencias.ts`, `src/refsDoc.ts`, `src/backup.ts`, `src/router.ts` | regras puras, com testes em `src/*.test.ts` |
 | `src/db.ts` | banco local (base copiada do CP Hub) |
 | `src/ui.tsx`, `src/Topo.tsx`, `src/Texto.tsx`, `src/Importar.tsx` | componentes de tela |
 | `src/Editor.tsx` | editor de texto (TipTap, base copiada do CP Hub) |
