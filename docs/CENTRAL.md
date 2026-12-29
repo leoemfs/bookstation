@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **F12x**: a Comunidade só com conteúdo de exemplo, **sem servidor** (v0.18.0, 29/12). A **prévia da F10** (P12, sincronização com o Google) foi **aprovada** em 29/12. **Próximo:** construir a **F10 parte 1** (preparar os dados), numa sessão nova.
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **F12x**: a Comunidade só com conteúdo de exemplo, **sem servidor** (v0.18.0, 29/12). A **prévia da F10** (P12, sincronização com o Google) foi **aprovada** em 29/12, e a **parte 1** (dados prontos para sincronizar, nada muda na tela) está feita (v0.19.0, 29/12). **Próximo:** **F10 parte 2** (conta, textos e “mudou nos dois”), numa sessão nova. Antes, o Leonardo cria o Gmail dos apps e o projeto no Google Cloud (passo a passo na hora).
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -17,7 +17,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | F7 | Imagens (climas e cenas já existem; a cena passa a usar os climas das fichas) | M | **feito** (v0.16.0 e v0.17.0) |
 | F8 | Leitor do livro (páginas, gestos, folhear) | G | **feito** (v0.14.0) |
 | F9 | Linha do tempo, mapa de relações, continuidade, quadro | G | anotado |
-| F10 | Sincronização com a conta Google (Drive da pessoa, igual ao CP Hub) | M | **prévia P12 aprovada** (29/12), a construir em 3 partes (`futuro/SINCRONIZACAO-GOOGLE.md`) |
+| F10 | Sincronização com a conta Google (Drive da pessoa, igual ao CP Hub) | M | **parte 1 feita** (v0.19.0); faltam as partes 2 e 3, pela prévia P12 (`futuro/SINCRONIZACAO-GOOGLE.md`) |
 | F11 | IA: chave da própria pessoa (depois do copiar e colar da F6) | M | anotado (`futuro/IA.md`) |
 | F12a | Diretrizes da comunidade e LGPD prontas e revisadas por advogado (antes da F12) | P | rascunho (`futuro/DIRETRIZES-COMUNIDADE.md`, `futuro/LGPD.md`) |
 | F12 | Comunidade: publicar e ler livros de outros autores (precisa de servidor; opção preferida: Cloudflare) | G | anotado (`futuro/COMUNIDADE.md`) |
@@ -56,13 +56,13 @@ Ordem de construção, uma fase por PR, seguindo as prévias como planta:
    - ~~parte 2: imagem no texto do capítulo e na leitura (tamanhos, legenda)~~ feito v0.17.0
 9. ~~**F12x** Comunidade como **experiência dentro do app** (P1, P7) · M~~ feito v0.18.0
 10. **F10** Sincronização com o Google (P12) · M, em 3 partes (divisão sugerida pelo Claude), uma sessão por parte:
-   - **parte 1: preparar os dados** (data de mudança no que falta e registro do que foi excluído de vez; nada muda na tela)
+   - ~~parte 1: preparar os dados (data de mudança no que falta e registro do que foi excluído de vez; nada muda na tela)~~ feito v0.19.0
    - parte 2: conta, textos e “mudou nos dois aparelhos” (antes dela, o Leonardo cria o Gmail dos apps e o projeto no Google Cloud)
    - parte 3: imagens e “tirar os livros deste aparelho”
 
    Decisões (29/12, prévia aprovada com as recomendadas): capítulo mudado nos dois **guarda os dois** (fica o mais novo, o outro vai para o Histórico, com aviso para comparar e trocar);
    as **imagens vão junto**; quando o Google pede um toque, aparece uma **linha na Biblioteca** (no editor, só a nuvem); o dono do projeto no Google é
-   **um Gmail só dos apps**, com o Gmail de hoje como segundo dono. **Falta decidir na parte 2:** onde fica o outro texto de rascunho, ficha e guia, que não têm Histórico.
+   **um Gmail só dos apps**, com o Gmail de hoje como segundo dono. **Falta decidir na parte 2:** onde fica o outro texto de rascunho, ficha e guia, que não têm Histórico; e o que fazer, na primeira vez que junta, com um livro que um aparelho excluiu e o outro ainda tem.
 
 Depois (sem prévia ou precisa de servidor): F11 IA com chave própria, F9 linha do tempo/mapa/quadro,
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
@@ -157,3 +157,6 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - **F12x, Comunidade de exemplo**, v0.18.0 (29/12/2026), pelas P1 e P7: segundo ambiente em violeta, com barra própria (Início · Descobrir · Feed · Salvos · Perfil); entrada com idade e aceites, Feed, Descobrir, livro, autor, leitura, salvos, perfil, painel, publicar capítulo ou livro, nova prévia, denunciar e bloquear. 6 livros e 4 autores inventados.
   Decisões (29/12): **nada sai do aparelho**, e as telas dizem isso (na entrada, ao publicar, ao denunciar). Publicar guarda uma **cópia** (título, capa, sinopse e texto); o texto de trabalho continua igual. Livro na lixeira esconde a publicação; excluído de vez, ela some. Os números dos exemplos são inventados, os do painel levam o aviso “Números de exemplo”, e nas páginas da própria pessoa só há contas de verdade (capítulos, palavras, tempo de leitura). Tudo entra no backup. **Sair da Comunidade** apaga só o que é dela.
   Junto: Ajustes ganhou “Privacidade e Comunidade” com a política e as diretrizes; “Como usar” ganhou o guia da Comunidade.
+- **F10 parte 1, dados prontos para sincronizar**, v0.19.0 (29/12/2026): cada mudança passa a ter data, parte por parte (o texto, a ordem, onde parou de ler, cada campo do guia e das fichas…), e o que é excluído de vez fica anotado. **Nada muda na tela** e nada vai para a internet.
+  Decisões: as datas são postas num lugar só, comparando o antes e o depois, para nenhuma tela esquecer; “última edição” continua como era; o que vence na Lixeira fica com a data da exclusão, para não apagar o que foi recuperado no outro aparelho.
+  Conferido no navegador: dados criados na v0.18.0 abrem iguais nas 19 telas testadas, o backup antigo restaura igual e a v0.18.0 ainda abre os dados novos.

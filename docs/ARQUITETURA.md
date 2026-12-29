@@ -24,9 +24,25 @@ exportado/importado sozinho.
 | ligacoes | id, livroId, aId, bId (“Ligado a”, sem lado certo) |
 | imagens | id, livroId, arquivo (id do arquivo), titulo, categoria, descricao, tags, largura, altura, bytes, fichas[], capitulos[], cenas[], excluidoEm, criadoEm, editadoEm (regras em `src/imagens.ts`) |
 | historico | id, livroId, alvoId, conteudo, data |
+| excluidos | tabela, id, livroId, em (o que saiu de vez; ver “Datas de mudança”) |
 | comunidade (um só, não é lista) | nascimento e aceites, perfil (nome, frase), publicacoes[] (cópias), previas[], curtidas/salvos/seguindo/bloqueados (ids), lendo{livro → onde parou}, privacidade (regras em `src/comunidade.ts`) |
 
 `excluidoEm` em tudo = lixeira (recuperar em vez de apagar de vez).
+Todo registro das listas de cima (menos o histórico) tem também `mudou`, com as datas da sincronização.
+
+## Datas de mudança e excluídos (F10 parte 1, v0.19.0)
+Prepara os dados para juntar dois aparelhos; nada disso aparece na tela. Regras em `src/mudancas.ts`, com testes.
+- **Um lugar só:** `mudar()` (`src/App.tsx`) passa toda mudança por `carimbar(antes, depois)`, que compara os dois e põe as datas. As telas e as regras
+  **não** preenchem nada. Campo novo já entra sozinho; **lista nova** precisa entrar em `TABELAS` (`src/data.ts`) e em `DONOS` (`src/mudancas.ts`).
+- **`mudou` = uma data por parte:** `tudo` vale para o que não tem data própria; depois `conteudo`, `ordem`, `titulo`… No guia, nos campos da ficha, na estrutura e na
+  leitura, uma data por item (`guia.premissa`, `lendo.onde`, `lendo.marcas`). Ler com `dataDe(registro, parte)`. **0 = não se sabe** (mudanças de antes da v0.19.0 que não deixavam data).
+- **`editadoEm` continua sendo o que a pessoa vê** (“última edição”, ordem dos rascunhos): reordenar ou ler não mexe nele.
+- Gravar igual ao que já estava não conta. Palavras, caracteres e trecho não têm data: acompanham `conteudo`.
+- Toda mudança fica mais nova do que o que ela mudou, mesmo com o relógio do aparelho atrasado.
+- **`excluidos`:** o que a pessoa apagou de vez, e o que venceu na Lixeira (com a data da última mudança, não a do dia da limpeza: se foi recuperado no outro aparelho, a recuperação vale).
+  O que sai junto com o dono (capítulos de um livro, cenas de um capítulo, vínculos de uma ficha) não entra: basta o dono.
+- O que o app arruma sozinho depois (nome no lugar da ficha apagada, imagem que some do texto) não ganha data: cada aparelho refaz igual.
+- **Backup:** leva `mudou` e `excluidos`; backup antigo abre igual. Ao restaurar, o que volta deixa de estar em `excluidos` e fica mais novo que a exclusão.
 
 ## Arquivos das imagens (`src/arquivos.ts`)
 Ficam **fora** dos dados, no mesmo banco, em duas chaves: `img:<id>` (inteira, até 1600 px, JPEG) e `mini:<id>` (para a grade). Um arquivo

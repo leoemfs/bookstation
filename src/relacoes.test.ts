@@ -33,8 +33,8 @@ test('normalize: dados antigos ganham listas vazias; vínculos quebrados saem', 
     ],
     ligacoes: [{ id: '1', aId: 'a', bId: 'c' }, { id: '2', aId: 'c', bId: 'a' }, { id: '3', aId: 'c', bId: 'm' }, { id: '4', aId: 'c', bId: 'c' }, 7],
   }, T0);
-  assert.deepEqual(d.relacoes, [{ id: '1', livroId: 'L', deId: 'a', paraId: 'b', tipo: 'outra', descricao: '', criadoEm: T0, editadoEm: T0 }]);
-  assert.deepEqual(d.ligacoes, [{ id: '1', livroId: 'L', aId: 'a', bId: 'c' }]);
+  assert.deepEqual(d.relacoes, [{ id: '1', livroId: 'L', deId: 'a', paraId: 'b', tipo: 'outra', descricao: '', criadoEm: T0, editadoEm: T0, mudou: { tudo: T0 } }]);
+  assert.deepEqual(d.ligacoes, [{ id: '1', livroId: 'L', aId: 'a', bId: 'c', mudou: { tudo: 0 } }]);
 });
 
 test('a relação e a ligação aparecem nas duas fichas', () => {

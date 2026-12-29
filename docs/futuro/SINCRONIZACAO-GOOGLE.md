@@ -1,6 +1,6 @@
 # Sincronização com a conta Google (F10; ideia de 18/11/2026)
 
-**Situação (29/12/2026):** prévia (P12, https://claude.ai/artifact/UruHCFcaP8uoHHcuxeAQ7S), **aprovada com as opções recomendadas**. Nada construído ainda.
+**Situação (29/12/2026):** prévia (P12, https://claude.ai/artifact/UruHCFcaP8uoHHcuxeAQ7S), **aprovada com as opções recomendadas**. **Parte 1 construída** (v0.19.0): os dados já guardam as datas e o que foi excluído. Nada vai para a internet ainda.
 **Decidido:** guarda os dois textos · imagens vão junto · linha na Biblioteca quando falta um toque · um Gmail só dos apps, com o Gmail de hoje como segundo dono.
 
 ## A ideia
@@ -47,10 +47,17 @@ e entrar na comunidade (servidor). São permissões separadas, pedidas só quand
 
 ## Para quando for construir
 **Em 3 partes, uma sessão por parte:**
-1. **Preparar os dados** (não muda nada na tela). Hoje faltam: data de mudança nas ideias e nas ligações, no reordenar capítulos e em "onde parou de ler";
-   e um registro do que foi excluído de vez, para não voltar pelo outro aparelho.
+1. ~~**Preparar os dados**~~ **feito na v0.19.0** (29/12): data de cada mudança, parte por parte, e registro do que foi excluído de vez. Como funciona: `docs/ARQUITETURA.md`, "Datas de mudança e excluídos".
 2. **Conta, textos e "mudou nos dois"**: entrar, juntar, nuvem no alto, tela da conta, sair.
 3. **Imagens** e "tirar os livros deste aparelho".
+
+**Para a parte 2, a partir do que a parte 1 deixou:**
+- Os dados que chegam da nuvem **não** passam por `carimbar()`: já trazem as datas deles, e carimbar de novo faria tudo parecer mudado agora.
+- Um registro em `excluidos` só apaga o item se a data dele for **igual ou mais nova** que `ultimaMudanca(item)`. Se o item mudou depois, ele fica.
+- **Falta decidir:** ao juntar um aparelho pela **primeira vez**, o que fazer com um livro que um excluiu e o outro ainda tem (sugestão: não apagar sozinho, perguntar).
+- Comparar os textos depois do `normalize()`: o nome de uma ficha renomeada só é trocado no texto ao abrir o app.
+- A mesma ligação criada nos dois aparelhos tem dois ids: `normalize()` já deixa uma só por par de fichas.
+- O Histórico se junta por id e depois passa pela regra das 20 automáticas. A Comunidade e os Ajustes ficam em cada aparelho (P12).
 
 **Cuidados:**
 - Um arquivo por livro no Drive, imagens separadas e uma lista com a data de cada um, para só mandar o que mudou.

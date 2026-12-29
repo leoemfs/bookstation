@@ -64,7 +64,20 @@ export interface Leitura extends Aparencia {
 }
 export const LEITURA_PADRAO: Leitura = { ...APARENCIA_PADRAO, margem: 'media', linhas: 'normal', justificado: true, virada: 'folhear' };
 
-export interface Livro {
+/**
+ * Quando cada parte de um registro mudou, para juntar dois aparelhos (F10). `tudo` vale para as partes sem data própria; 0 = não se sabe.
+ * Quem cria ou muda um registro não preenche: `carimbar()` (mudancas.ts) põe. `editadoEm` é outra coisa: é o que a pessoa vê na tela.
+ */
+export type Datas = Record<string, number>;
+export interface ComDatas { mudou?: Datas }
+
+/** O que sincroniza, item por item. O Histórico fica de fora: cada versão nunca muda, e as que sobram saem pela regra das 20. */
+export const TABELAS = ['livros', 'capitulos', 'cenas', 'ideias', 'rascunhos', 'fichas', 'relacoes', 'ligacoes', 'imagens'] as const;
+export type Tabela = (typeof TABELAS)[number];
+/** Registro excluído de vez: sem isto, ele voltaria pelo outro aparelho. `livroId`: null para livros e ideias soltas. */
+export interface Excluido { tabela: Tabela; id: string; livroId: string | null; em: number }
+
+export interface Livro extends ComDatas {
   id: string;
   titulo: string;
   generos: string[];
@@ -103,7 +116,7 @@ export const SITUACOES_CAP: { v: SituacaoCap; l: string; tom: 'azul' | 'ambar' |
 /** Documento do editor (formato JSON do TipTap). */
 export type Doc = { type: string; content?: Doc[]; text?: string; attrs?: Record<string, unknown>; marks?: { type: string; attrs?: Record<string, unknown> }[] };
 
-export interface Capitulo {
+export interface Capitulo extends ComDatas {
   id: string;
   livroId: string;
   /** Posição no livro (o número do capítulo acompanha a ordem). */
@@ -129,7 +142,7 @@ export interface Capitulo {
 }
 
 /** Cena: unidade de planejamento dentro do capítulo (o texto fica no capítulo). */
-export interface Cena {
+export interface Cena extends ComDatas {
   id: string;
   livroId: string;
   capituloId: string;
@@ -150,7 +163,7 @@ export interface Cena {
 export const PERGUNTAS_CENA = ['Onde a cena acontece?', 'Quem participa?', 'O que a personagem deseja agora?', 'Qual obstáculo aparece?', 'O que acontece?', 'O que muda depois dela?'];
 
 /** Ideia da caixa de entrada: livroId null = ideia solta (ainda sem livro). */
-export interface Ideia {
+export interface Ideia extends ComDatas {
   id: string;
   livroId: string | null;
   texto: string;
@@ -159,7 +172,7 @@ export interface Ideia {
   criadoEm: number;
 }
 
-export interface Rascunho {
+export interface Rascunho extends ComDatas {
   id: string;
   livroId: string;
   titulo: string;
@@ -182,7 +195,7 @@ export const FASES: { v: Fase; l: string; titulo: string }[] = [
   { v: 'depois', l: 'Depois', titulo: 'Depois da história' },
 ];
 /** Ficha do universo do livro. As seções e os nomes dos campos ficam em fichas.ts. */
-export interface Ficha {
+export interface Ficha extends ComDatas {
   id: string;
   livroId: string;
   tipo: TipoFicha;
@@ -223,7 +236,7 @@ export const TIPOS_RELACAO: { v: TipoRelacao; l: string; tom: 'verde' | 'azul' |
   { v: 'outra', l: 'Outra', tom: 'cinza' },
 ];
 /** Relação entre dois personagens do mesmo livro. É uma só e aparece nas duas fichas. */
-export interface Relacao {
+export interface Relacao extends ComDatas {
   id: string;
   livroId: string;
   deId: string;
@@ -234,7 +247,7 @@ export interface Relacao {
   editadoEm: number;
 }
 /** "Ligado a": duas fichas quaisquer do mesmo livro, sem lado certo. */
-export interface Ligacao {
+export interface Ligacao extends ComDatas {
   id: string;
   livroId: string;
   aId: string;
@@ -253,7 +266,7 @@ export const CATEGORIAS_IMAGEM: { v: CategoriaImagem; l: string }[] = [
   { v: 'outra', l: 'Outras' },
 ];
 /** Imagem da galeria do livro. Aqui ficam só as informações: o arquivo mora à parte (arquivos.ts), para salvar o texto continuar leve. */
-export interface Imagem {
+export interface Imagem extends ComDatas {
   id: string;
   livroId: string;
   /** Id do arquivo guardado. O arquivo nunca muda: trocar a imagem cria outro, e um livro duplicado usa o mesmo sem ocupar mais espaço. */
@@ -373,6 +386,7 @@ export interface Dados {
   relacoes: Relacao[];
   ligacoes: Ligacao[];
   imagens: Imagem[];
+  excluidos: Excluido[];
   comunidade: Comunidade;
   ajustes: Ajustes;
 }
@@ -426,6 +440,22 @@ function normalizeLendo(v: unknown): Lendo {
   const o = ponto(l.onde)[0], { ate, de } = (l.onde ?? {}) as Record<string, unknown>;
   const conta = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0;
   return { onde: o ? { ...o, ...(conta(ate) && conta(de) ? { ate, de } : {}) } : null, marcas: Array.isArray(l.marcas) ? l.marcas.flatMap(ponto) : [] };
+}
+
+/** Datas guardadas. Registro de antes da v0.19.0 não tem: vale `tudo` e fica 0 no que mudava sem deixar data (`semData`). A Lixeira sempre teve a dela. */
+function lerDatas(r: Record<string, unknown>, tudo: number, ...semData: string[]): Datas {
+  const m = objeto(r.mudou);
+  if (typeof m.tudo === 'number') return Object.fromEntries(Object.entries(m).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1])));
+  return { tudo, ...Object.fromEntries(semData.map((k) => [k, 0])), ...(semData.includes('excluidoEm') ? { excluidoEm: num(r.excluidoEm, 0) } : {}) };
+}
+
+function normalizeExcluidos(v: unknown): Excluido[] {
+  const out = new Map<string, Excluido>();
+  for (const x of Array.isArray(v) ? v : []) {
+    const e = objeto(x), id = str(e.id), em = num(e.em, 0), tabela = TABELAS.find((t) => t === e.tabela);
+    if (tabela && id && em > (out.get(id)?.em ?? 0)) out.set(id, { tabela, id, livroId: str(e.livroId) || null, em });
+  }
+  return [...out.values()];
 }
 
 const objeto = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -489,6 +519,7 @@ export function normalizeLivro(raw: unknown, agora = Date.now()): Livro | null {
     excluidoEm: typeof r.excluidoEm === 'number' ? r.excluidoEm : null,
     criadoEm,
     editadoEm: num(r.editadoEm, criadoEm),
+    mudou: lerDatas(r, num(r.editadoEm, criadoEm), 'lendo.onde', 'lendo.marcas', 'aparencia', 'referencia', 'excluidoEm'),
   };
 }
 
@@ -519,6 +550,7 @@ export function normalizeCapitulo(raw: unknown, agora = Date.now()): Capitulo | 
     excluidoEm: typeof r.excluidoEm === 'number' ? r.excluidoEm : null,
     criadoEm,
     editadoEm: num(r.editadoEm, criadoEm),
+    mudou: lerDatas(r, num(r.editadoEm, criadoEm), 'ordem', 'excluidoEm'),
   };
 }
 
@@ -545,14 +577,14 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     if (!i || !str(i.id) || !str(i.texto).trim()) return [];
     const livroId = typeof i.livroId === 'string' && ids.has(i.livroId) ? i.livroId : null;
     if (i.livroId && !livroId) return [];
-    return [{ id: str(i.id), livroId, texto: str(i.texto), tags: tags(i.tags), arquivada: i.arquivada === true, criadoEm: num(i.criadoEm, agora) }];
+    return [{ id: str(i.id), livroId, texto: str(i.texto), tags: tags(i.tags), arquivada: i.arquivada === true, criadoEm: num(i.criadoEm, agora), mudou: lerDatas(i, num(i.criadoEm, agora)) }];
   });
   const rascunhos: Rascunho[] = (Array.isArray(r.rascunhos) ? r.rascunhos : []).flatMap((x) => {
     const i = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
     if (!i || !str(i.id) || !ids.has(str(i.livroId))) return [];
     const criadoEm = num(i.criadoEm, agora);
     const capituloId = typeof i.capituloId === 'string' && capitulos.some((c) => c.id === i.capituloId && c.livroId === i.livroId) ? i.capituloId : null;
-    return [{ id: str(i.id), livroId: str(i.livroId), titulo: str(i.titulo), conteudo: normalizeDoc(i.conteudo), tags: tags(i.tags), capituloId, palavras: Math.max(0, num(i.palavras, 0)), criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+    return [{ id: str(i.id), livroId: str(i.livroId), titulo: str(i.titulo), conteudo: normalizeDoc(i.conteudo), tags: tags(i.tags), capituloId, palavras: Math.max(0, num(i.palavras, 0)), criadoEm, editadoEm: num(i.editadoEm, criadoEm), mudou: lerDatas(i, num(i.editadoEm, criadoEm), 'capituloId') }];
   });
   const cenas: Cena[] = (Array.isArray(r.cenas) ? r.cenas : []).flatMap((x) => {
     const i = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
@@ -560,7 +592,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     const cap = capitulos.find((c) => c.id === i.capituloId)!;
     const criadoEm = num(i.criadoEm, agora);
     const pg = Array.isArray(i.perguntas) ? i.perguntas : [];
-    return [{ id: str(i.id), livroId: cap.livroId, capituloId: cap.id, ordem: num(i.ordem, 0), titulo: str(i.titulo), momento: str(i.momento), clima: str(i.clima), resumo: str(i.resumo), fichas: lista(i.fichas), perguntas: PERGUNTAS_CENA.map((_, k) => str(pg[k])), mostrarModelo: i.mostrarModelo !== false, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+    return [{ id: str(i.id), livroId: cap.livroId, capituloId: cap.id, ordem: num(i.ordem, 0), titulo: str(i.titulo), momento: str(i.momento), clima: str(i.clima), resumo: str(i.resumo), fichas: lista(i.fichas), perguntas: PERGUNTAS_CENA.map((_, k) => str(pg[k])), mostrarModelo: i.mostrarModelo !== false, criadoEm, editadoEm: num(i.editadoEm, criadoEm), mudou: lerDatas(i, num(i.editadoEm, criadoEm), 'ordem') }];
   });
   const vistosFicha = new Set<string>();
   const lidas: Ficha[] = (Array.isArray(r.fichas) ? r.fichas : []).flatMap((x) => {
@@ -569,7 +601,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     if (!i || !tipo || !str(i.id) || !ids.has(str(i.livroId)) || vistosFicha.has(str(i.id))) return [];
     vistosFicha.add(str(i.id));
     const criadoEm = num(i.criadoEm, agora);
-    return [{ id: str(i.id), livroId: str(i.livroId), tipo, nome: str(i.nome), categoria: str(i.categoria), ficticio: i.ficticio === true, dentroDe: typeof i.dentroDe === 'string' ? i.dentroDe : null, fase: oneOf(i.fase, FASES.map((x) => x.v), 'durante'), ordem: num(i.ordem, 0), resumo: str(i.resumo), campos: normalizeCampos(i.campos), cor: Math.max(0, Math.floor(num(i.cor, 0))), foto: str(i.foto) || null, arquivada: i.arquivada === true, excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+    return [{ id: str(i.id), livroId: str(i.livroId), tipo, nome: str(i.nome), categoria: str(i.categoria), ficticio: i.ficticio === true, dentroDe: typeof i.dentroDe === 'string' ? i.dentroDe : null, fase: oneOf(i.fase, FASES.map((x) => x.v), 'durante'), ordem: num(i.ordem, 0), resumo: str(i.resumo), campos: normalizeCampos(i.campos), cor: Math.max(0, Math.floor(num(i.cor, 0))), foto: str(i.foto) || null, arquivada: i.arquivada === true, excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm), mudou: lerDatas(i, num(i.editadoEm, criadoEm), 'ordem', 'excluidoEm') }];
   });
   // "fica dentro de" só vale para um local do mesmo livro
   const fichas = lidas.map((f) => (f.dentroDe && !(f.tipo === 'local' && lidas.some((p) => p.id === f.dentroDe && p.id !== f.id && p.tipo === 'local' && p.livroId === f.livroId)) ? { ...f, dentroDe: null } : f));
@@ -586,7 +618,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     if (!i || !p || !str(i.id) || vistosRel.has(str(i.id)) || p.some((f) => f.tipo !== 'personagem')) return [];
     vistosRel.add(str(i.id));
     const criadoEm = num(i.criadoEm, agora);
-    return [{ id: str(i.id), livroId: p[0].livroId, deId: p[0].id, paraId: p[1].id, tipo: oneOf(i.tipo, TIPOS_RELACAO.map((t) => t.v), 'outra'), descricao: str(i.descricao), criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+    return [{ id: str(i.id), livroId: p[0].livroId, deId: p[0].id, paraId: p[1].id, tipo: oneOf(i.tipo, TIPOS_RELACAO.map((t) => t.v), 'outra'), descricao: str(i.descricao), criadoEm, editadoEm: num(i.editadoEm, criadoEm), mudou: lerDatas(i, num(i.editadoEm, criadoEm)) }];
   });
   const vistosLig = new Set<string>();
   const ligacoes: Ligacao[] = (Array.isArray(r.ligacoes) ? r.ligacoes : []).flatMap((x) => {
@@ -596,7 +628,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     const chave = JSON.stringify([p[0].id, p[1].id].sort());
     if (vistosLig.has(chave)) return [];
     vistosLig.add(chave);
-    return [{ id: str(i.id), livroId: p[0].livroId, aId: p[0].id, bId: p[1].id }];
+    return [{ id: str(i.id), livroId: p[0].livroId, aId: p[0].id, bId: p[1].id, mudou: lerDatas(i, 0) }];
   });
   const vistosImg = new Set<string>();
   const imagens: Imagem[] = (Array.isArray(r.imagens) ? r.imagens : []).flatMap((x) => {
@@ -604,7 +636,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     if (!i || !str(i.id) || !str(i.arquivo) || !ids.has(str(i.livroId)) || vistosImg.has(str(i.id))) return [];
     vistosImg.add(str(i.id));
     const criadoEm = num(i.criadoEm, agora), tamanho = (v: unknown) => Math.max(0, Math.floor(num(v, 0)));
-    return [{ id: str(i.id), livroId: str(i.livroId), arquivo: str(i.arquivo), titulo: str(i.titulo), categoria: oneOf(i.categoria, CATEGORIAS_IMAGEM.map((c) => c.v), 'outra'), descricao: str(i.descricao), tags: tags(i.tags), largura: tamanho(i.largura), altura: tamanho(i.altura), bytes: tamanho(i.bytes), fichas: lista(i.fichas), capitulos: lista(i.capitulos), cenas: lista(i.cenas), excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm) }];
+    return [{ id: str(i.id), livroId: str(i.livroId), arquivo: str(i.arquivo), titulo: str(i.titulo), categoria: oneOf(i.categoria, CATEGORIAS_IMAGEM.map((c) => c.v), 'outra'), descricao: str(i.descricao), tags: tags(i.tags), largura: tamanho(i.largura), altura: tamanho(i.altura), bytes: tamanho(i.bytes), fichas: lista(i.fichas), capitulos: lista(i.capitulos), cenas: lista(i.cenas), excluidoEm: typeof i.excluidoEm === 'number' ? i.excluidoEm : null, criadoEm, editadoEm: num(i.editadoEm, criadoEm), mudou: lerDatas(i, num(i.editadoEm, criadoEm), 'fichas', 'capitulos', 'cenas', 'excluidoEm') }];
   });
   // fichas citadas no texto ou ligadas a capítulos e cenas: só as do mesmo livro (as da lixeira contam); a que não existe vira texto comum
   const porLivro = new Map<string, Map<string, Ficha>>(livros.map((l) => [l.id, new Map()]));
@@ -627,6 +659,7 @@ export function normalize(raw: unknown, agora = Date.now()): Dados {
     relacoes,
     ligacoes,
     imagens,
+    excluidos: normalizeExcluidos(r.excluidos),
     comunidade: normalizeComunidade(r.comunidade, agora),
     ajustes: {
       barraRecolhe: typeof a.barraRecolhe === 'boolean' ? a.barraRecolhe : AJUSTES_PADRAO.barraRecolhe,
