@@ -1,6 +1,7 @@
-/** Barra de baixo (prévia P8, medidas do CP Hub): casa · peça com 3 atalhos e gaveta · +. Também abre o que o + cria. */
+/** Barra de baixo (prévia P13, no desenho da Comunidade): Início · principal · + · dois atalhos, com gaveta. Também abre o que o + cria.
+ * Cada atalho num lugar só: o que está na barra não se repete na gaveta nem no ⋮. */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { AREAS_LIVRO } from './areas.ts';
+import { AREAS_GAVETA } from './areas.ts';
 import { novoCapitulo } from './capitulos.ts';
 import { TIPOS_FICHA, type TipoFicha } from './data.ts';
 import { ativo as edAtivo } from './editorAtivo.ts';
@@ -8,9 +9,10 @@ import { tipoDaArea, tipoInfo, TIPOS } from './fichas.ts';
 import { useImportar } from './Importar.tsx';
 import { novoId } from './livros.ts';
 import { ABAS_FICHAS, aceso, areaAberta, continuar, livrosRecentes } from './navegacao.ts';
+import { quantosNaLixeira } from './mudancas.ts';
 import { mostrarReferencia } from './ReferenciaCanto.tsx';
 import { conferirRefs, mapaFichas } from './refsDoc.ts';
-import { hashDe, type Rota } from './router.ts';
+import { com, hashDe, type Rota } from './router.ts';
 import { categoriaDaFicha, porReferencia, type Alvo } from './imagens.ts';
 import { fatos, ordens } from './sinais.ts';
 import { ir, useApp } from './store.tsx';
@@ -23,7 +25,7 @@ import { avisar, Capa, Icon, MenuLista, Sheet, Vidro, type IconName, type ItemMe
 
 type Aberto = null | 'mais' | 'gaveta' | 'ideia' | 'trazer' | 'relacao' | 'referencia' | 'noTexto' | TipoFicha;
 
-export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: boolean; onBuscar: () => void }) {
+export function Barra({ rota, onBuscar }: { rota: Rota; onBuscar: () => void }) {
   const { dados, mudar } = useApp();
   const [aberto, setAberto] = useState<Aberto>(null);
   const some = useSomeAoRolar(dados.ajustes.barraRecolhe, rota);
@@ -57,8 +59,8 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
   const irArea = (area: string) => ir({ tela: 'area', id: livroId, area });
   const abaFichas = (rota.tela === 'area' && ABAS_FICHAS.includes(rota.area)) || rota.tela === 'ficha' ? rota.area : rota.tela === 'imagem' ? 'imagens' : null;
 
-  const atalho = (ic: IconName, nome: string, fn: () => void, ligado: boolean, meio = false) => (
-    <button key={nome} className={`tb${ligado ? ' on' : ''}${meio ? ' meio' : ''}`} aria-current={ligado ? 'page' : undefined} onClick={fn}><i><Icon n={ic} /></i>{nome}</button>
+  const atalho = (ic: IconName, nome: string, fn: () => void, ligado: boolean, classe = '') => (
+    <button key={nome} className={`tb${ligado ? ' on' : ''}${classe && ` ${classe}`}`} aria-current={ligado ? 'page' : undefined} onClick={fn}><i><Icon n={ic} /></i>{nome}</button>
   );
 
   /* o que o + cria em cada lugar */
@@ -104,47 +106,50 @@ export function Barra({ rota, buscando, onBuscar }: { rota: Rota; buscando: bool
         ],
         [breve('estrela', 'Categorias', 'Ainda sem fase definida')],
       ]
-    : [[{ ic: 'livro', t: 'Novo livro', fn: () => ir({ tela: 'novo' }) }, ideia, { ic: 'enviar', t: 'Importar backup', fn: importar.escolher }]];
+    : [[{ ic: 'livro', t: 'Novo livro', fn: () => ir({ tela: 'novo' }) }, ideia]];
 
+  const lixo = quantosNaLixeira(dados);
   const novaFicha = TIPOS_FICHA.find((t) => t === aberto);
   const outros = livrosRecentes(dados).filter((l) => l.id !== livroId).slice(0, 2);
 
   return (
     <>
       <nav className={`tabbar${some ? ' some' : ''}${aberto === 'gaveta' ? ' fora' : ''}`} aria-label="Navegação" {...arrasto}>
-        <button className={`casa${on === 'casa' ? ' on' : ''}`} aria-label="Biblioteca (início)" aria-current={on === 'casa' ? 'page' : undefined} onClick={() => (on === 'casa' ? scrollTo({ top: 0, behavior: 'smooth' }) : ir({ tela: 'biblioteca' }))}><Vidro /><Icon n="casa" /></button>
         <div className="peca">
           <Vidro />
-          <button className="alca" aria-label={livroId ? 'Abrir as áreas do livro' : 'Abrir o menu'} onClick={() => setAberto('gaveta')} />
+          <button className="alca" aria-label={livroId ? 'Abrir as outras áreas do livro' : 'Abrir o menu'} onClick={() => setAberto('gaveta')} />
+          {atalho('casa', 'Início', () => (on === 'casa' ? scrollTo({ top: 0, behavior: 'smooth' }) : ir({ tela: 'biblioteca' })), on === 'casa', 'casa')}
+          {livroId
+            ? atalho('livro', 'Painel', () => ir({ tela: 'livro', id: livroId }), on === 'painel')
+            : atalho('caneta', 'Continuar', () => ir(continuar(dados)), false)}
+          <span className="vao" />
           {livroId ? (
             <>
-              {atalho('lista', 'Capítulos', () => irArea('capitulos'), on === 'capitulos')}
-              {atalho('livro', 'Painel', () => ir({ tela: 'livro', id: livroId }), on === 'painel', true)}
+              {atalho('lista', 'Capítulos', () => irArea('capitulos'), on === 'capitulos', 'capitulos')}
               {atalho('pessoa', 'Fichas', () => irArea('fichas'), on === 'fichas')}
             </>
           ) : (
             <>
               {atalho('ideia', 'Ideias', () => ir({ tela: 'ideias' }), on === 'ideias')}
-              {atalho('caneta', 'Continuar', () => ir(continuar(dados)), false)}
-              {atalho('busca', 'Buscar', onBuscar, buscando)}
+              {atalho('globo', 'Comunidade', () => ir(com()), false)}
             </>
           )}
+          <button className={`mais aqui${aberto === 'mais' ? ' on' : ''}`} aria-label={rota.tela === 'editor' ? 'Inserir no capítulo' : 'Criar'} aria-expanded={aberto === 'mais'} onClick={() => setAberto('mais')}><Icon n="mais" /></button>
         </div>
-        <button className={`mais${aberto === 'mais' ? ' on' : ''}`} aria-label={rota.tela === 'editor' ? 'Inserir no capítulo' : 'Criar'} aria-expanded={aberto === 'mais'} onClick={() => setAberto('mais')}><Icon n="mais" /></button>
       </nav>
 
-      {aberto === 'mais' && <MenuLista lado="baixo" rotulo={rota.tela === 'editor' ? 'Inserir no capítulo' : 'Criar'} grupos={criar} onClose={fechar} />}
+      {aberto === 'mais' && <MenuLista lado="meio" rotulo={rota.tela === 'editor' ? 'Inserir no capítulo' : 'Criar'} grupos={criar} onClose={fechar} />}
       {aberto === 'gaveta' && (
         <Sheet vidro titulo={livro?.titulo ?? 'Menu'} onClose={fechar}>
           <div className="acts">
-            {livroId ? AREAS_LIVRO.map(([ic, nome, area]) => {
+            {livroId ? AREAS_GAVETA.map(([ic, nome, area]) => {
               const nesta = areaAberta(rota) === area;
               return <button key={area} className={`act${nesta ? ' on' : ''}`} aria-current={nesta ? 'page' : undefined} onClick={() => { fechar(); irArea(area); }}><Icon n={ic} />{nome}</button>;
             }) : (
               <>
-                <button className="act" onClick={() => { fechar(); ir(continuar(dados)); }}><Icon n="caneta" />Continuar</button>
-                <button className={`act${on === 'ideias' ? ' on' : ''}`} onClick={() => { fechar(); ir({ tela: 'ideias' }); }}><Icon n="ideia" />Ideias soltas</button>
-                <button className={`act${rota.tela === 'lixeira' ? ' on' : ''}`} onClick={() => { fechar(); ir({ tela: 'lixeira' }); }}><Icon n="lixo" />Lixeira</button>
+                <button className="act" disabled={!dados.livros.some((l) => l.excluidoEm === null)} onClick={() => { fechar(); onBuscar(); }}><Icon n="busca" />Buscar livros</button>
+                <button className={`act${rota.tela === 'lixeira' ? ' on' : ''}`} aria-current={rota.tela === 'lixeira' ? 'page' : undefined} onClick={() => { fechar(); ir({ tela: 'lixeira' }); }}><Icon n="lixo" />{lixo ? `Lixeira (${lixo})` : 'Lixeira'}</button>
+                <button className="act" onClick={() => { fechar(); importar.escolher(); }}><Icon n="enviar" />Importar backup</button>
               </>
             )}
           </div>

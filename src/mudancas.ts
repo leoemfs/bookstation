@@ -2,11 +2,11 @@
  * Preparo para sincronizar (F10, parte 1): a data de cada mudança e o registro do que foi excluído de vez. Sem tela, sem banco.
  * Toda mudança do app passa por `carimbar()` (em App.tsx), que compara o antes e o depois: quem muda os dados não precisa se lembrar de nada.
  */
-import { limparCapsLixeira } from './capitulos.ts';
+import { capsNaLixeira, limparCapsLixeira } from './capitulos.ts';
 import { TABELAS, type ComDatas, type Dados, type Datas, type Excluido, type Tabela } from './data.ts';
-import { limparFichasLixeira } from './fichas.ts';
-import { limparImagensLixeira } from './imagens.ts';
-import { limparLixeira } from './livros.ts';
+import { fichasNaLixeira, limparFichasLixeira } from './fichas.ts';
+import { imagensNaLixeira, limparImagensLixeira } from './imagens.ts';
+import { limparLixeira, naLixeira } from './livros.ts';
 
 type Registro = ComDatas & { id: string; livroId?: string | null; excluidoEm?: number | null };
 const tabela = (d: Dados, t: Tabela) => d[t] as Registro[];
@@ -102,3 +102,7 @@ export function limparVencidos(d: Dados, agora: number): Dados {
   const n = { ...d, livros: limparLixeira(d.livros, agora), capitulos: limparCapsLixeira(d.capitulos, agora), fichas: limparFichasLixeira(d.fichas, agora), imagens: limparImagensLixeira(d.imagens, agora) };
   return { ...n, excluidos: [...d.excluidos, ...saidas(d, n, (x) => Math.max(x.excluidoEm ?? 0, ultimaMudanca(x)))] };
 }
+
+/** Tudo o que está na Lixeira: livros, capítulos, fichas e imagens. */
+export const quantosNaLixeira = (d: Pick<Dados, 'livros' | 'capitulos' | 'fichas' | 'imagens'>) =>
+  naLixeira(d.livros).length + capsNaLixeira(d.capitulos).length + fichasNaLixeira(d.fichas).length + imagensNaLixeira(d.imagens).length;

@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { SITUACOES } from '../data.ts';
-import { contagens, filtrar, naLixeira, ordenar, quando, type Filtro, type Ordem } from '../livros.ts';
+import { contagens, filtrar, ordenar, quando, type Filtro, type Ordem } from '../livros.ts';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
 import { ConviteBarra } from '../Tutoriais.tsx';
 import { Capa, Icon, PillSituacao, Sheet } from '../ui.tsx';
-import { useImportar } from '../Importar.tsx';
-import { capsNaLixeira, totais } from '../capitulos.ts';
-import { fichasNaLixeira } from '../fichas.ts';
-import { imagensNaLixeira } from '../imagens.ts';
+import { totais } from '../capitulos.ts';
+import { quantosNaLixeira } from '../mudancas.ts';
 
 const ORDENS: { v: Ordem; l: string }[] = [
   { v: 'edicao', l: 'Última edição' },
@@ -22,10 +20,9 @@ export function Biblioteca({ buscando, setBuscando }: { buscando: boolean; setBu
   const [ordem, setOrdem] = useState<Ordem>(() => (localStorage.getItem('bookstation:ordem') as Ordem) || 'edicao');
   const [q, setQ] = useState('');
   const [ordenando, setOrdenando] = useState(false);
-  const importar = useImportar();
   useEffect(() => { if (!buscando) setQ(''); }, [buscando]);
   const c = contagens(dados.livros);
-  const lixo = naLixeira(dados.livros).length + capsNaLixeira(dados.capitulos).length + fichasNaLixeira(dados.fichas).length + imagensNaLixeira(dados.imagens).length;
+  const lixo = quantosNaLixeira(dados);
   const temLivros = dados.livros.some((l) => l.excluidoEm === null);
   const lista = ordenar(filtrar(dados.livros, filtro, q), ordem);
   const agora = Date.now();
@@ -37,10 +34,7 @@ export function Biblioteca({ buscando, setBuscando }: { buscando: boolean; setBu
         tela="BookStation"
         menu={[
           { ic: 'ordem', t: 'Ordenar livros', off: !temLivros, fn: () => setOrdenando(true) },
-          { ic: 'lixo', t: lixo ? `Lixeira (${lixo})` : 'Lixeira', fn: () => ir({ tela: 'lixeira' }) },
-          { ic: 'enviar', t: 'Importar backup', fn: importar.escolher },
         ]}
-        busca={{ ic: 'busca', t: 'Buscar livros', off: !temLivros, fn: () => setBuscando(true) }}
       />
       {buscando && (
         <div className="busca">
@@ -93,7 +87,6 @@ export function Biblioteca({ buscando, setBuscando }: { buscando: boolean; setBu
           </div>
         </Sheet>
       )}
-      {importar.janela}
     </>
   );
 }

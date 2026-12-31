@@ -23,14 +23,14 @@ export interface Passo {
 }
 
 export const PASSOS: Passo[] = [
-  { t: 'Os atalhos do livro', x: '**Capítulos**, **Painel** e **Fichas**. O que tem o fundo cheio é onde você está.', faz: 'Toque em Capítulos', alvo: 'atalho', espera: 'ir:capitulos' },
-  { t: 'Puxe a barra para cima', x: 'Abre todas as áreas do livro e os seus outros livros. Tocar no tracinho também abre.', faz: 'Puxe a barra ou toque no tracinho', alvo: 'peca', espera: 'abre:gaveta' },
-  { t: 'Todas as áreas num lugar só', x: 'Toque em uma para ir direto, ou **puxe para baixo** para fechar.', mouse: 'Clique em uma para ir direto, ou **clique fora** para fechar.', alvo: 'gaveta', espera: 'fecha:gaveta' },
+  { t: 'Os atalhos do livro', x: '**Painel**, **Capítulos** e **Fichas**. O que tem o fundo cheio é onde você está.', faz: 'Toque em Capítulos', alvo: 'atalho', espera: 'ir:capitulos' },
+  { t: 'Puxe a barra para cima', x: 'Abre as outras áreas do livro e os seus outros livros. Tocar no tracinho também abre.', faz: 'Puxe a barra ou toque no tracinho', alvo: 'peca', espera: 'abre:gaveta' },
+  { t: 'O que não coube na barra', x: 'Toque em uma para ir direto, ou **puxe para baixo** para fechar.', mouse: 'Clique em uma para ir direto, ou **clique fora** para fechar.', alvo: 'gaveta', espera: 'fecha:gaveta' },
   { t: 'O + cria', x: 'O que aparece nele muda com a tela: capítulo, ideia, ficha. No editor, ele **insere no texto**.', faz: 'Toque no +', alvo: 'mais', espera: 'abre:mais' },
   { t: 'Para fechar qualquer menu', x: 'Puxe para baixo, toque fora ou use o **voltar do celular**. Experimente.', mouse: 'Clique fora ou aperte a tecla **Esc**. Experimente.', alvo: 'menu', espera: 'fecha:mais' },
   { t: 'O resto fica nos três pontinhos', x: 'As ações da tela, **Ajustes**, estes tutoriais e, em algumas telas, a **busca**.', faz: 'Abra os ⋮ e feche quando quiser', alvo: 'pontos', espera: 'fecha:pontos' },
-  { t: 'A casa leva à Biblioteca', x: 'De qualquer tela, **até do editor**, com um toque.', faz: 'Toque na casa', alvo: 'casa', espera: 'ir:biblioteca' },
-  { t: 'Pronto, é só isso', x: 'Fora do livro os atalhos são outros: **Ideias**, **Continuar** (abre onde você parou) e **Buscar**. Para rever: **⋮ › Como usar**.', alvo: 'peca' },
+  { t: 'Início leva à Biblioteca', x: 'De qualquer tela, **até do editor**, com um toque.', faz: 'Toque em Início', alvo: 'casa', espera: 'ir:biblioteca' },
+  { t: 'Pronto, é só isso', x: 'Fora do livro os atalhos são outros: **Continuar** (abre onde você parou), **Ideias** e **Comunidade**. **Buscar** e a **Lixeira** aparecem ao puxar a barra. Para rever: **⋮ › Como usar**.', alvo: 'peca' },
 ];
 
 /** O sinal que uma tela dá ao abrir. */
@@ -50,8 +50,8 @@ export interface Guia { n: string; ic: IconName; s: string; p: [IconName, string
 export const GUIAS: Record<IdGuia, Guia> = {
   biblioteca: { n: 'Biblioteca', ic: 'livro', s: 'Criar, achar e recuperar livros.', p: [
     ['mais', 'Criar um livro', 'Toque no **+** e em **Novo livro**. Só o título é necessário; o resto você muda depois.'],
-    ['busca', 'Achar um livro', '**Buscar**, na barra, procura no título, no gênero e na descrição. As etiquetas do alto filtram pela situação, e a ordem se muda no **⋮**.'],
-    ['lixo', 'Recuperar o que excluiu', 'Livros, capítulos, fichas e imagens excluídos ficam **30 dias** na Lixeira, que está no **⋮**.'],
+    ['busca', 'Achar um livro', 'Puxe a barra para cima e toque em **Buscar livros**: procura no título, no gênero e na descrição. As etiquetas do alto filtram pela situação, e a ordem se muda no **⋮**.'],
+    ['lixo', 'Recuperar o que excluiu', 'Livros, capítulos, fichas e imagens excluídos ficam **30 dias** na **Lixeira**: puxe a barra para cima para achar.'],
   ] },
   capitulos: { n: 'Capítulos', ic: 'lista', s: 'Criar, acompanhar e mudar a ordem.', p: [
     ['mais', 'Começar um capítulo', '**+ › Capítulo** já abre o texto. Não precisa salvar: o app guarda sozinho.'],

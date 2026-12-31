@@ -78,7 +78,8 @@ Cada tela aberta é uma entrada do histórico, e `src/trilha.ts` guarda a lista 
 volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta ‹ (`subir()`) nunca empilha. Uma folha aberta
 (`Sheet`) ocupa uma entrada a mais. Por isso, **navegar sempre por `ir()` ou `subir()`**, nunca mexendo em `location.hash`.
 
-## Barra de baixo, menus e vidro fosco (N1, v0.12.0)
+## Barra de baixo, menus e vidro fosco (N1, v0.12.0; barra única na v0.20.0)
+- **Cada atalho num lugar só:** o que está na barra não entra na gaveta (`AREAS_GAVETA`, em `src/areas.ts`) nem no ⋮. A barra da Comunidade (`BarraComunidade.tsx`) usa o mesmo desenho.
 - `src/Barra.tsx`: a barra, a gaveta e tudo o que o + abre. As regras (botão aceso, “Continuar”) ficam em `src/navegacao.ts`, com testes.
 - `src/Topo.tsx`: toda tela usa `<Topo>`, que já põe o ⋮. Ações da tela entram em `menu`; a busca, em `busca` (fica por último).
   Tela nova com função extra: pôr no ⋮, não espalhar botões. ‹ de Ajustes, Comunidade e Lixeira volta para onde a pessoa estava (`recuar()`).
@@ -121,7 +122,7 @@ volta até a tela se ela já está na trilha, em vez de empilhar de novo; a seta
 | `src/ui.tsx` (Sheet, Fullscreen, Segmented, Toggle, Progress, notify, Chips) | componentes de tela |
 | `src/styles.css` (tokens preto/verde, cartões) | ponto de partida do visual (tom próprio do livro) |
 | `src/router.ts` + `src/navStack.ts` (rotas por hash, voltar do celular) | navegação com trilha |
-| `src/BarPull.tsx` + `src/moduleBar.ts` (barra de baixo e gaveta) | copiado o desenho: casa, peça do meio com gaveta e + (N1) |
+| `src/BarPull.tsx` + `src/moduleBar.ts` (barra de baixo e gaveta) | copiado o desenho: gaveta e medidas (N1); desde a v0.20.0 a barra é uma peça só (P13) |
 | `src/db.ts` / `normalize()` de `src/data.ts` | banco local e dados antigos |
 | `public/sw.js` + manifest | PWA offline |
 

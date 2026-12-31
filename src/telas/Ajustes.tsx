@@ -3,10 +3,8 @@ import type { Ajustes as A, Tema } from '../data.ts';
 import { comImagens } from '../arquivos.ts';
 import { exportar, nomeArquivo } from '../backup.ts';
 import { espacoUsado } from '../db.ts';
-import { naLixeira } from '../livros.ts';
-import { capsNaLixeira } from '../capitulos.ts';
-import { fichasNaLixeira } from '../fichas.ts';
-import { espacoDasImagens, imagensNaLixeira, tamanhoEmTexto } from '../imagens.ts';
+import { quantosNaLixeira } from '../mudancas.ts';
+import { espacoDasImagens, tamanhoEmTexto } from '../imagens.ts';
 import { Importar } from '../Importar.tsx';
 import { ir, useApp } from '../store.tsx';
 import { Topo } from '../Topo.tsx';
@@ -20,7 +18,7 @@ export function Ajustes() {
   const textos = useTextos();
   useEffect(() => { espacoUsado().then(setEspaco); }, [dados]);
   const set = (p: Partial<A>) => mudar((d) => ({ ...d, ajustes: { ...d.ajustes, ...p } }));
-  const lixo = naLixeira(dados.livros).length + capsNaLixeira(dados.capitulos).length + fichasNaLixeira(dados.fichas).length + imagensNaLixeira(dados.imagens).length;
+  const lixo = quantosNaLixeira(dados);
   const nImg = dados.imagens.length;
   const backup = async () => {
     const agora = Date.now();
@@ -32,7 +30,7 @@ export function Ajustes() {
   const breve = <span className="pill t-azul">Em breve</span>;
   return (
     <>
-      <Topo cima="Biblioteca" tela="Ajustes" menu={[{ ic: 'lixo', t: lixo ? `Lixeira (${lixo})` : 'Lixeira', fn: () => ir({ tela: 'lixeira' }) }]} />
+      <Topo cima="Biblioteca" tela="Ajustes" />
       <main className="scroll">
         <div className="lbl primeiro">Personalização</div>
         <div className="set">
