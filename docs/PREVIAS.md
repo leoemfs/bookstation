@@ -16,6 +16,7 @@
 | 27/12/2026 | P10: botão Ler no Painel (3 lugares, tocar na capa) | https://claude.ai/artifact/5Y8hBAxCF6mRA61bcbpAGQ | `docs/previas/painel-ler.html` | **aprovada** (27/12), com as opções recomendadas, construída na v0.15.0 |
 | 27/12/2026 | P11: imagens do livro (galeria, foto na ficha, referência ao escrever, imagem no texto e na leitura, clima da cena) | https://claude.ai/artifact/9YGMSfhS26RcYaX1JmCgFZ | `docs/previas/imagens.html` | **aprovada** (27/12), com as opções recomendadas; construída na v0.16.0 (parte 1) e na v0.17.0 (parte 2) |
 | 29/12/2026 | P12: sincronizar com o Google (conta, juntar, mudou nos dois aparelhos, imagens, um toque, sair) | https://claude.ai/artifact/UruHCFcaP8uoHHcuxeAQ7S | `docs/previas/sincronizacao.html` | v1, **aprovada** (29/12), com as opções recomendadas |
+| 31/12/2026 | P13: barra única com o + no meio, igual à da Comunidade, sem atalhos repetidos | https://claude.ai/artifact/QJhirdpGcz8jucJ86BAcVE | `docs/previas/barra-unica.html` | v1, **aguardando aprovação** |
 
 ## Decisões mostradas na prévia
 - Barra fixa no topo: ‹ voltar, título em dois níveis ("Livro / Tela"), busca.
@@ -212,3 +213,11 @@ A prévia tem **um celular e um computador que conversam entre si**: dá para de
 - **Primeira vez com livros nos dois:** mostra a lista e junta. Nada é apagado.
 - **Sair:** mantém os livros no aparelho, ou tira (para aparelho emprestado, só depois de tudo estar no Drive).
 - **Fica em cada aparelho:** tema, vidro, letra da leitura e a Comunidade de exemplo (as telas dela prometem que nada sai do aparelho).
+
+## P13: barra única (v1, aguardando aprovação)
+Pedido do Leonardo (31/12): a barra principal no estilo da barra da Comunidade, mantendo a tecla de Início; a Comunidade na barra principal; nada repetido entre a barra e os menus.
+- **Biblioteca:** Início · Continuar · **+** · Ideias · Comunidade. **Livro:** Início · Painel · **+** · Capítulos · Fichas. A barra da Comunidade não muda.
+- **Opções mostradas:** Início dentro da barra (recomendado) ou redondo e separado · ao lado do Início, Continuar (recomendado) ou Comunidade.
+- **Gaveta:** continua ao puxar para cima, só com o que não está na barra. No livro saem Capítulos e Personagens; na Biblioteca ficam Buscar, Lixeira e Importar backup.
+- **+:** abre no centro, só com o que cria (“Importar backup” sai). **⋮:** saem Comunidade, Buscar livros, Lixeira e Importar backup.
+- **Ao construir:** acertar os tutoriais e guias que citam a barra, a casa, Buscar e a Lixeira.

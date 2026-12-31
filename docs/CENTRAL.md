@@ -37,6 +37,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | P8 | Nova barra, menu ⋮ em todas as telas, menu do +, vidro fosco e visual igual ao do CP Hub | `previas/barra-navegacao.html` | **aprovada** (24/12) |
 | P9 | Tutoriais de uso: tutorial da barra, “Como usar o app” e guia de cada área | `previas/tutoriais.html` | **aprovada** (24/12) |
 | P12 | Sincronizar com o Google: conta, juntar, mudou nos dois aparelhos, imagens, sair (F10) | `previas/sincronizacao.html` | **aprovada** (29/12) |
+| P13 | Barra única com o + no meio, Comunidade na barra e nenhum atalho repetido | `previas/barra-unica.html` | **aguardando aprovação** (31/12) |
 
 ## Fila aprovada (18/11/2026: todas as prévias P1 a P7 aprovadas)
 Ordem de construção, uma fase por PR, seguindo as prévias como planta:
@@ -68,6 +69,7 @@ Depois (sem prévia ou precisa de servidor): F11 IA com chave própria, F9 linha
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
+- **Barra única (P13):** prévia feita em 31/12, esperando o Leonardo aprovar. Só depois construir.
 - **Voltar do celular no passo 2 de Novo livro** sai da tela em vez de voltar ao passo 1 (desde a v0.12.0 o que foi digitado fica guardado).
 - **Testar no celular de verdade (v0.12.0 e v0.13.0):** puxar a barra para cima, puxar os menus para baixo, o vidro fosco ao rolar e o tutorial da barra inteiro.
 - **Testar no celular de verdade (v0.14.0):** virar páginas (tocar e deslizar), o folhear num capítulo longo e a tela com recorte da câmera.
