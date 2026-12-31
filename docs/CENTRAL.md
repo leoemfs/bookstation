@@ -1,7 +1,7 @@
 # Central do BookStation
 
 ## Situação
-F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **F12x**: a Comunidade só com conteúdo de exemplo, **sem servidor** (v0.18.0, 29/12). A **prévia da F10** (P12, sincronização com o Google) foi **aprovada** em 29/12, e a **parte 1** (dados prontos para sincronizar, nada muda na tela) está feita (v0.19.0, 29/12). **Próximo:** **F10 parte 2** (conta, textos e “mudou nos dois”), numa sessão nova. Antes, o Leonardo cria o Gmail dos apps e o projeto no Google Cloud (passo a passo na hora).
+F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**: fichas (personagem, local, clima, objeto, evento), relações, `/` no editor e “Aparece em” (v0.7.0 a v0.10.0, 24/12); **F6** guia do livro e guia no Copiar para IA (v0.11.0, 24/12). **N1**: nova barra, ⋮ em todas as telas e vidro fosco, junto com a correção do voltar do celular (v0.12.0, 24/12). **N2**: tutoriais de uso (v0.13.0, 24/12). **F8**: leitor do livro (v0.14.0, 27/12) e botão Ler no Painel (v0.15.0, 27/12). **F7 completa**: imagens do livro (v0.16.0, 27/12) e imagem no texto e na leitura (v0.17.0, 28/12). **F12x**: a Comunidade só com conteúdo de exemplo, **sem servidor** (v0.18.0, 29/12). A **prévia da F10** (P12, sincronização com o Google) foi **aprovada** em 29/12, e a **parte 1** (dados prontos para sincronizar, nada muda na tela) está feita (v0.19.0, 29/12). **Barra única** em todo o app, com o + no meio e sem atalhos repetidos (v0.20.0, 31/12). **Próximo:** **F10 parte 2** (conta, textos e “mudou nos dois”), numa sessão nova. Antes, o Leonardo cria o Gmail dos apps e o projeto no Google Cloud (passo a passo na hora).
 
 ## Fases sugeridas (cada uma é um item; tamanho P/M/G)
 | # | Item | Tamanho | Situação |
@@ -37,7 +37,7 @@ F4 construída (v0.5.0, 19/11/2026); editor v2 (v0.6.0, 23/12); **F5 completa**:
 | P8 | Nova barra, menu ⋮ em todas as telas, menu do +, vidro fosco e visual igual ao do CP Hub | `previas/barra-navegacao.html` | **aprovada** (24/12) |
 | P9 | Tutoriais de uso: tutorial da barra, “Como usar o app” e guia de cada área | `previas/tutoriais.html` | **aprovada** (24/12) |
 | P12 | Sincronizar com o Google: conta, juntar, mudou nos dois aparelhos, imagens, sair (F10) | `previas/sincronizacao.html` | **aprovada** (29/12) |
-| P13 | Barra única com o + no meio, Comunidade na barra e nenhum atalho repetido | `previas/barra-unica.html` | **aguardando aprovação** (31/12) |
+| P13 | Barra única com o + no meio, Comunidade na barra e nenhum atalho repetido | `previas/barra-unica.html` | **aprovada** (31/12), construída na v0.20.0 |
 
 ## Fila aprovada (18/11/2026: todas as prévias P1 a P7 aprovadas)
 Ordem de construção, uma fase por PR, seguindo as prévias como planta:
@@ -69,7 +69,7 @@ Depois (sem prévia ou precisa de servidor): F11 IA com chave própria, F9 linha
 F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 
 ## Caixa de entrada
-- **Barra única (P13):** prévia feita em 31/12, esperando o Leonardo aprovar. Só depois construir.
+- **Testar no celular de verdade (v0.20.0):** puxar a barra nova para cima, tocar no tracinho em cima do + e o + no editor.
 - **Voltar do celular no passo 2 de Novo livro** sai da tela em vez de voltar ao passo 1 (desde a v0.12.0 o que foi digitado fica guardado).
 - **Testar no celular de verdade (v0.12.0 e v0.13.0):** puxar a barra para cima, puxar os menus para baixo, o vidro fosco ao rolar e o tutorial da barra inteiro.
 - **Testar no celular de verdade (v0.14.0):** virar páginas (tocar e deslizar), o folhear num capítulo longo e a tela com recorte da câmera.
@@ -162,3 +162,5 @@ F12 comunidade real com servidor (só com F12a: diretrizes e LGPD revisadas).
 - **F10 parte 1, dados prontos para sincronizar**, v0.19.0 (29/12/2026): cada mudança passa a ter data, parte por parte (o texto, a ordem, onde parou de ler, cada campo do guia e das fichas…), e o que é excluído de vez fica anotado. **Nada muda na tela** e nada vai para a internet.
   Decisões: as datas são postas num lugar só, comparando o antes e o depois, para nenhuma tela esquecer; “última edição” continua como era; o que vence na Lixeira fica com a data da exclusão, para não apagar o que foi recuperado no outro aparelho.
   Conferido no navegador: dados criados na v0.18.0 abrem iguais nas 19 telas testadas, o backup antigo restaura igual e a v0.18.0 ainda abre os dados novos.
+- **Barra única**, v0.20.0 (31/12/2026), pela P13: a barra da Comunidade em todo o app. Biblioteca: Início · Continuar · + · Ideias · Comunidade. Livro: Início · Painel · + · Capítulos · Fichas.
+  Decisões: **cada atalho num lugar só** entre barra, gaveta e ⋮. Buscar livros, Lixeira e Importar backup ficam na gaveta; a Comunidade, só na barra da Biblioteca.

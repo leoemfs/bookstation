@@ -162,7 +162,6 @@ export function Escrever({ livroId, capId }: { livroId: string; capId: string })
         direita={<span className={`salvo${salvando ? ' ing' : ''}`} role="status"><i />{salvando ? 'Salvando…' : 'Salvo'}</span>}
         menu={menu}
         busca={{ ic: 'busca', t: 'Buscar e trocar', fn: abrirBusca }}
-        casa
       />
       {buscando && (
         <div className="busca trocar">

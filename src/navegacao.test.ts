@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aceso, areaAberta, continuar } from './navegacao.ts';
+import { AREAS_GAVETA } from './areas.ts';
 import { normalize } from './data.ts';
 import { novoLivro } from './livros.ts';
 import { novoCapitulo } from './capitulos.ts';
@@ -25,6 +26,12 @@ test('gaveta: marca a área aberta', () => {
   assert.equal(areaAberta(lerRota('#/livro/a/fichas')), 'personagens');
   assert.equal(areaAberta(lerRota('#/livro/a/locais/f1')), 'locais');
   assert.equal(areaAberta(lerRota('#/livro/a')), '');
+});
+
+test('gaveta: não repete o que está na barra', () => {
+  const areas = AREAS_GAVETA.map(([, , area]) => area);
+  assert.equal(areas.length, 9);
+  for (const a of ['capitulos', 'fichas', 'personagens']) assert.ok(!areas.includes(a), a);
 });
 
 test('continuar: capítulo mexido por último; sem capítulo, o livro; sem livro, criar', () => {

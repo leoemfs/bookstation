@@ -140,43 +140,36 @@ button.card:hover, a.card:hover { border-color: var(--border-strong); }
 .dica { display: flex; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding: 0; text-align: left; color: var(--text); }
 .dica span:nth-child(2) { flex: 1; font-size: 13.5px; } .dica em { font-style: normal; color: var(--accent-text); font-size: 13px; }
 
-/* barra de baixo (medidas do CP Hub, E49): casa · peça com 3 atalhos · + */
+/* barra de baixo (P13), igual em todo o app: uma peça só, com o botão do meio saltado */
 .tabbar { position: fixed; z-index: 20; left: 0; right: 0; bottom: var(--barra-base); margin: 0 auto; width: calc(100% - 2 * var(--folga)); max-width: var(--barra-max); display: flex; align-items: center; gap: min(10px, calc(var(--folga) - 1px)); touch-action: none; transition: transform .24s ease; }
-.tabbar.some { transform: translateY(calc(100% + var(--barra-base) + 24px)); }
+.tabbar.some { transform: translateY(calc(100% + var(--barra-base) + 56px)); }
 .tabbar.fora { visibility: hidden; }
 .tabbar button { -webkit-user-select: none; user-select: none; }
-.tabbar .casa, .tabbar .mais { flex: none; width: var(--peca); height: var(--peca); padding: 0; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
-.tabbar .casa { position: relative; z-index: 0; border: 0; --beira: 2px solid var(--accent); background: none; color: var(--accent-text); }
-.tabbar .casa.on { --fundo: color-mix(in srgb, var(--accent) 24%, var(--glass)); }
+.tabbar .mais { position: absolute; left: 50%; top: -18px; margin-left: calc(var(--peca) / -2); width: var(--peca); height: var(--peca); padding: 0; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
 .tabbar .mais { border: 0; background: var(--accent); color: var(--on-accent); }
-.tabbar .casa svg, .tabbar .mais svg { width: 26px; height: 26px; }
+.tabbar .mais svg { width: 26px; height: 26px; }
 .tabbar .mais svg { stroke-width: 2.4; transition: transform .2s; }
 .tabbar .mais.on svg { transform: rotate(45deg); }
 .peca { position: relative; z-index: 0; flex: 1; min-width: 0; height: var(--peca); padding: 0 6px; display: flex; align-items: center; border-radius: calc(var(--peca) / 2); box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
 .tb { flex: 1; min-width: 0; height: 100%; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; color: var(--muted); font-size: 10.5px; font-weight: 500; }
-.tb i { width: 52px; max-width: 100%; height: 34px; border-radius: 14px; display: grid; place-items: center; }
-.tb.on, .tb.meio { color: var(--accent-text); }
+.tb i { width: 46px; max-width: 100%; height: 34px; border-radius: 14px; display: grid; place-items: center; }
+.tb.on { color: var(--accent-text); }
 .tb.on i { background: var(--accent-soft); }
-.tb.meio i { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent-text) 45%, transparent); }
-/* tracinho em cima da peça: toque ou puxe para cima e a gaveta abre */
-.alca { position: absolute; left: 50%; top: -27px; width: 120px; height: 27px; margin-left: -60px; padding: 0; background: none; border: 0; }
+/* tracinho em cima do +: toque ou puxe para cima e a gaveta abre */
+.alca { position: absolute; left: 50%; top: -50px; width: 120px; height: 27px; margin-left: -60px; padding: 0; background: none; border: 0; }
 .alca::before { content: ''; position: absolute; left: 50%; bottom: 9px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-strong); }
 [data-theme='escuro'][data-pagina='clara'] .alca::before { background: rgb(0 0 0 / .45); }
 [data-theme='claro'][data-pagina='escura'] .alca::before { background: rgb(255 255 255 / .55); }
 
-/* barra da Comunidade: uma peça só, com o botão do meio saltado */
 .tabbar.da-com { touch-action: auto; }
-.da-com .vao { flex: none; width: calc(var(--peca) + 4px); }
-.da-com .mais { position: absolute; left: 50%; top: -18px; margin-left: calc(var(--peca) / -2); }
-.da-com .mais.aqui { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), 0 8px 24px rgb(0 0 0 / .4); }
-.da-com .tb i { width: 46px; }
+.tabbar .vao { flex: none; width: calc(var(--peca) + 4px); }
+.tabbar .mais.aqui { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), 0 8px 24px rgb(0 0 0 / .4); }
 
 /* menu de lista: o ⋮ do topo e o + da barra */
 .menu-fundo.cima { background: none; }
-.menu-fundo.baixo, .menu-fundo.meio { background: rgb(0 0 0 / .35); }
+.menu-fundo.meio { background: rgb(0 0 0 / .35); }
 .menu-lista { position: fixed; z-index: 41; min-width: 236px; max-width: min(300px, calc(100vw - 24px)); display: flex; border-radius: 16px; --fundo: var(--glass-panel); box-shadow: 0 14px 34px rgb(0 0 0 / .5); animation: abre-menu .14s ease-out; }
 .menu-lista.cima { top: calc(var(--top-h) - 2px); right: max(8px, env(safe-area-inset-right, 0px)); max-height: calc(100dvh - var(--top-h) - 16px); transform-origin: top right; }
-.menu-lista.baixo { right: max(var(--folga), calc((100% - var(--barra-max)) / 2)); bottom: calc(var(--barra-base) + var(--peca) + 12px); max-height: calc(100dvh - var(--top-h) - var(--barra-base) - var(--peca) - 24px); transform-origin: bottom right; }
 .menu-lista.meio { left: 0; right: 0; width: fit-content; margin: 0 auto; bottom: calc(var(--barra-base) + var(--peca) + 32px); max-height: calc(100dvh - var(--top-h) - var(--barra-base) - var(--peca) - 44px); transform-origin: bottom center; }
 .menu-rola { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; }
 /* sem mexer na transparência: com ela o vidro para de embaçar durante a animação */
@@ -207,6 +200,7 @@ button.card:hover, a.card:hover { border-color: var(--border-strong); }
 .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .act { min-height: 84px; background: color-mix(in srgb, var(--surface) 78%, transparent); border: 1px solid var(--border); border-radius: 18px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font-size: 13px; line-height: 1.2; text-align: center; color: var(--text); }
 .act svg { color: var(--accent-text); }
+.act:disabled { opacity: .45; }
 .act.on { border-color: var(--accent); background: var(--accent-soft); }
 .outros { display: flex; gap: 10px; }
 .outros button { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px; background: color-mix(in srgb, var(--surface) 78%, transparent); border: 1px solid var(--border); border-radius: 16px; color: var(--text); font-size: 13px; line-height: 1.25; text-align: left; }
@@ -253,7 +247,7 @@ textarea.inp { min-height: 80px; resize: vertical; line-height: 1.5; }
 .seg button.on { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* toast */
-.toast { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(var(--barra-base) + var(--peca) + 20px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 13.5px; max-width: calc(100% - 32px); text-align: center; animation: fade .2s; }
+.toast { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(var(--barra-base) + var(--peca) + 40px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 13.5px; max-width: calc(100% - 32px); text-align: center; animation: fade .2s; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
@@ -536,27 +530,27 @@ body.kb-open .tabbar { display: none !important; }
 .pontinhos { display: flex; justify-content: center; gap: 6px; margin: 14px 0; } .pontinhos i { width: 7px; height: 7px; border-radius: 9px; background: var(--border-strong); } .pontinhos .on { width: 20px; background: var(--accent); }
 .guia-todos { display: block; width: 100%; min-height: 44px; margin-top: 6px; }
 /* balão do tutorial da barra: em cima dela; com um menu dela aberto, vai para o alto e encolhe */
-.balao { position: fixed; z-index: 45; left: var(--folga); right: var(--folga); bottom: calc(var(--barra-base) + var(--peca) + 22px); max-width: var(--barra-max); margin: 0 auto; padding: 14px 16px 12px; border-radius: 20px; border: 1px solid var(--accent); background: var(--surface); box-shadow: 0 14px 40px rgb(0 0 0 / .55); animation: fade .16s; }
+.balao { position: fixed; z-index: 45; left: var(--folga); right: var(--folga); bottom: calc(var(--barra-base) + var(--peca) + 46px); max-width: var(--barra-max); margin: 0 auto; padding: 14px 16px 12px; border-radius: 20px; border: 1px solid var(--accent); background: var(--surface); box-shadow: 0 14px 40px rgb(0 0 0 / .55); animation: fade .16s; }
 .balao small { color: var(--accent-text); font-weight: 600; font-size: 13px; }
 .balao h4 { margin: 2px 0 4px; font: 600 18px/1.25 var(--f-book); }
 .balao p { font-size: 14.5px; }
 .balao .bts { margin-top: 12px; } .balao .btn { min-height: 44px; }
 .faz { display: flex; align-items: center; gap: 9px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; font-size: 14.5px; } .faz svg { width: 19px; height: 19px; }
 body:has(.menu-lista) .balao .faz, body:has(.sheet.de-vidro) .balao .faz { display: none; }
-body:has(.menu-lista.baixo) .balao, body:has(.sheet.de-vidro) .balao { bottom: auto; top: calc(6px + env(safe-area-inset-top, 0px)); padding: 8px 14px; }
-body:has(.menu-lista.baixo) .balao .bts, body:has(.sheet.de-vidro) .balao .bts { margin-top: 8px; }
+body:has(.menu-lista.meio) .balao, body:has(.sheet.de-vidro) .balao { bottom: auto; top: calc(6px + env(safe-area-inset-top, 0px)); padding: 8px 14px; }
+body:has(.menu-lista.meio) .balao .bts, body:has(.sheet.de-vidro) .balao .bts { margin-top: 8px; }
 /* sai da frente de formulários, do teclado e do modo sem distrações */
 body:has(.sheet:not(.de-vidro)) .balao, body.kb-open .balao, body.modo-foco .balao { display: none; }
 /* enquanto dura: a barra não se recolhe, os convites somem e os menus cabem ao lado do balão */
 body[data-tutorial] .tabbar.some { transform: none; }
 body[data-tutorial] .convite { display: none; }
 body[data-tutorial] .menu-lista.cima { max-height: calc(100dvh - var(--top-h) - 300px); }
-body[data-tutorial] .menu-lista.baixo { max-height: calc(100dvh - var(--barra-base) - var(--peca) - 212px); }
+body[data-tutorial] .menu-lista.meio { max-height: calc(100dvh - var(--barra-base) - var(--peca) - 232px); }
 body[data-tutorial] .sheet.de-vidro { max-height: calc(100dvh - 196px - env(safe-area-inset-top, 0px)); }
 /* anel: mostra onde tocar */
-body[data-tutorial='atalho'] .alca + .tb, body[data-tutorial='peca'] .peca, body[data-tutorial='mais'] .tabbar .mais, body[data-tutorial='casa'] .tabbar .casa,
-body[data-tutorial='pontos'] .top > .ib:last-child, body[data-tutorial='pontos'] .menu-lista.cima, body[data-tutorial='menu'] .menu-lista.baixo, body[data-tutorial='gaveta'] .sheet.de-vidro { outline: 3px solid var(--accent); outline-offset: 3px; animation: anel 1.3s ease-in-out infinite; }
-body[data-tutorial='atalho'] .alca + .tb { outline-width: 2px; outline-offset: 0; border-radius: 26px; }
+body[data-tutorial='atalho'] .tb.capitulos, body[data-tutorial='peca'] .peca, body[data-tutorial='mais'] .tabbar .mais, body[data-tutorial='casa'] .tb.casa,
+body[data-tutorial='pontos'] .top > .ib:last-child, body[data-tutorial='pontos'] .menu-lista.cima, body[data-tutorial='menu'] .menu-lista.meio, body[data-tutorial='gaveta'] .sheet.de-vidro { outline: 3px solid var(--accent); outline-offset: 3px; animation: anel 1.3s ease-in-out infinite; }
+body[data-tutorial='atalho'] .tb.capitulos, body[data-tutorial='casa'] .tb.casa { outline-width: 2px; outline-offset: 0; border-radius: 26px; }
 body[data-tutorial='pontos'] .top > .ib:last-child { outline-width: 2px; outline-offset: -2px; }
 body[data-tutorial] .menu-lista, body[data-tutorial] .sheet.de-vidro { outline-width: 2px !important; outline-offset: -2px !important; }
 @keyframes anel { 50% { outline-color: color-mix(in srgb, var(--accent) 35%, transparent); } }
@@ -630,7 +624,6 @@ body[data-tutorial] .menu-lista, body[data-tutorial] .sheet.de-vidro { outline-w
 .leitor-cores button { width: 44px; height: 44px; border: 2px solid var(--border-strong); border-radius: 12px; background: var(--pg); }
 .leitor-cores button.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 /* na leitura não há barra de baixo; o balão do tutorial da barra espera a pessoa voltar */
-[data-ambiente='comunidade'] .toast { bottom: calc(var(--barra-base) + var(--peca) + 34px); }
 body:has(.leitor) .toast { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 body:has(.leitor-base) .toast { bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
 body:has(.leitor) .balao { display: none; }

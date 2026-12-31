@@ -214,7 +214,7 @@ export function Sheet({ titulo, onClose, vidro, children }: { titulo?: ReactNode
   );
 }
 
-/* ---------- menu de lista: o ⋮ do topo e o + da barra (copiado do CP Hub, E49); `meio`: o + do centro, na Comunidade ---------- */
+/* ---------- menu de lista: o ⋮ do topo e o + da barra (copiado do CP Hub, E49) ---------- */
 export interface ItemMenu {
   ic: IconName;
   t: string;
@@ -226,7 +226,7 @@ export interface ItemMenu {
   /** Não dá para usar agora. */
   off?: boolean;
 }
-export function MenuLista({ grupos, rotulo, lado, onClose }: { grupos: ItemMenu[][]; rotulo: string; lado: 'cima' | 'baixo' | 'meio'; onClose: () => void }) {
+export function MenuLista({ grupos, rotulo, lado, onClose }: { grupos: ItemMenu[][]; rotulo: string; lado: 'cima' | 'meio'; onClose: () => void }) {
   const janela = useJanela(onClose);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };

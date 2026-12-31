@@ -154,7 +154,7 @@ export function App() {
   };
 
   const buscar = () => {
-    if (rota.tela === 'biblioteca') return setBuscando(!buscando);
+    if (rota.tela === 'biblioteca') return setBuscando(true);
     chegaBuscando.current = true;
     ir({ tela: 'biblioteca' });
   };
@@ -187,7 +187,7 @@ export function App() {
       {rota.tela === 'comunidade' && <Comunidade rota={rota} />}
       {rota.tela === 'ajuda' && <ComoUsar />}
 
-      {rota.tela === 'comunidade' ? <BarraComunidade rota={rota} /> : <Barra rota={rota} buscando={buscando} onBuscar={buscar} />}
+      {rota.tela === 'comunidade' ? <BarraComunidade rota={rota} /> : <Barra rota={rota} onBuscar={buscar} />}
       <Tutoriais rota={rota} />
       <Toasts />
     </Ctx.Provider>
